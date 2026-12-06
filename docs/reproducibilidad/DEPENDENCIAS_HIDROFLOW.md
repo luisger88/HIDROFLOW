@@ -25,6 +25,7 @@ Intérprete real: `C:\Users\User\anaconda3\python.exe` — **Python 3.13.9** (ha
 | pandas | 2.3.3 | conda (defaults) | **Transitiva** (requerida por geopandas); no se importa directamente |
 | pyogrio | 0.13.0 | PyPI | **Transitiva**: motor de E/S por defecto de geopandas 1.x (`geopandas.options.io_engine = None` → pyogrio) |
 | pyproj | 3.7.2 | PyPI | **Transitiva** (geopandas `to_crs` en `mod_04_snap.py`); el motor no la importa directamente |
+| affine, attrs, certifi, click, cligj | 3.0.1, 26.1.0, 2026.11.20, 8.5.1, 0.7.2 | PyPI | **Transitivas** de rasterio (y de pyproj, pyogrio y whitebox). Fijadas en R1b con las versiones del entorno de verificación `hf_r3` (R3) |
 
 Biblioteca estándar usada: `argparse, subprocess, sys, os, json, time, pathlib, datetime, csv, shutil, hashlib, socket, warnings`.
 
@@ -67,7 +68,7 @@ Requisito estructural: `01_APP/HIDROFLOW/package.json` con `"type": "module"` (h
 
 | Ítem | Valor |
 |---|---|
-| GDAL | **3.12.1**, embebido en la rueda de `rasterio` (y de `pyogrio`). No hay GDAL de sistema ni `osgeo`. |
+| GDAL | **3.12.1** embebido en la rueda de `rasterio` (`rasterio.__gdal_version__`) y **3.12.4** embebido en la rueda de `pyogrio` (`pyogrio.__gdal_version_string__`). Cada rueda trae su propia copia. No hay GDAL de sistema ni `osgeo`. *(Corregido en R1b: R1 decía 3.12.1 para las dos; H-R3-03. Medido igual en el Anaconda base y en `hf_r3`.)* |
 | PROJ | **9.5.1** (embebido en `pyproj`) |
 | Drivers necesarios | GTiff (DEM y rásters intermedios), GeoJSON, ESRI Shapefile (`lcp`, `pour_point`, `snapped`), GPKG y OpenFileGDB (lecturas de `streams_urban_1000_medellin.gpkg` y `red_hidrica_aaron.gdb` desde `express-server.js`) |
 
@@ -84,3 +85,15 @@ Requisito estructural: `01_APP/HIDROFLOW/package.json` con `"type": "module"` (h
 - `environment.yml` (raíz): Python 3.13.9 + numpy/pandas/matplotlib/pandoc de conda + `requirements.txt` vía pip.
 - `requirements.txt` (raíz): dependencias Python fijadas a las versiones verificadas.
 - Node: ya cubierto por `01_APP/HIDROFLOW/package.json` y `package-lock.json` existentes (no modificados).
+
+## 7. R1b — canales de conda y lock explícito (2026-12-06)
+
+**Hallazgo H-R3-01 (R3).** `environment.yml` declara `channels: [defaults]`, pero no fija los canales efectivos ni `channel_priority`: conda **suma** los canales del `.condarc` del usuario. En la máquina de R3 (`C:\Users\User\.condarc`: `conda-forge` primero, `channel_priority: strict`) `conda env create` resolvió con `defaults` + `conda-forge`. Ese día todos los paquetes conda vinieron de `defaults` (79 de `defaults`, 11 de PyPI, 0 de `conda-forge`), pero con otro `.condarc` el resultado puede cambiar.
+
+**Ajuste R1b:**
+- `environment.win-64.lock.txt` (raíz): salida de `conda list -n hf_r3 --explicit`. Son 79 URLs exactas de `repo.anaconda.com/pkgs/main` (`@EXPLICIT`). `conda create --file` con ese archivo **no consulta canales**, así que el `.condarc` no influye. Solo vale para `win-64`.
+- `requirements.txt`: fija con `==` las 11 dependencias PyPI de `hf_r3`, incluidas las transitivas `affine`, `attrs`, `certifi`, `click` y `cligj`.
+- Vía recomendada: `conda create -n <env> --file environment.win-64.lock.txt` y luego `<python del env> -m pip install -r requirements.txt`. `environment.yml` queda como vía legible; quien lo use debe revisar antes `conda config --show channels channel_priority`.
+- El lock no incluye hashes MD5/SHA de los paquetes (se generó sin `--md5`).
+
+Verificación: `docs/reproducibilidad/R3_CLON_LIMPIO.md` (entorno `hf_r3b`). Instalación: `docs/reproducibilidad/INSTALACION_DESDE_CLON_LIMPIO.md`.

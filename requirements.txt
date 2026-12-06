@@ -1,20 +1,32 @@
-# HidroFlow — dependencias Python del motor (R1, 2026-12-06)
+# HidroFlow — dependencias Python del motor (R1, 2026-12-06; R1b, 2026-12-06)
 # Solo paquetes importados por el código del motor o por los scripts Python
-# que genera 01_APP/HIDROFLOW/proxy/express-server.js en tiempo de ejecución.
-# Versiones = las instaladas hoy en C:\Users\User\anaconda3.
-# Ver docs/reproducibilidad/DEPENDENCIAS_HIDROFLOW.md
+# que genera 01_APP/HIDROFLOW/proxy/express-server.js en tiempo de ejecución,
+# más sus dependencias PyPI transitivas (R1b).
+# Versiones = las instaladas en el entorno de verificación R3 (hf_r3).
+# Instalación reproducible (R1b): primero el lock de conda, luego este archivo:
+#   conda create -n <env> --file environment.win-64.lock.txt
+#   <python del env> -m pip install -r requirements.txt
+# Ver docs/reproducibilidad/DEPENDENCIAS_HIDROFLOW.md e INSTALACION_DESDE_CLON_LIMPIO.md
 
-# Cálculo numérico
+# Cálculo numérico (en el lock los instala conda desde defaults; pip solo los comprueba)
 numpy==2.3.5
 pandas==2.3.3          # dependencia directa de geopandas
 matplotlib==3.10.6     # mod_08_hipsometria.py, mod_11_perfil.py
 
-# GIS (las ruedas de rasterio/pyogrio traen GDAL 3.12.1 y PROJ 9.5.1 embebidos)
+# GIS (rasterio trae GDAL 3.12.1 y pyogrio GDAL 3.12.4, embebidos; pyproj trae PROJ 9.5.1)
 rasterio==1.5.0
 geopandas==1.1.4
 pyogrio==0.13.0        # motor de E/S por defecto de geopandas 1.x
 shapely==2.1.2
 pyproj==3.7.2
 
-# Hidrología GIS (envoltorio Python de WhiteboxTools; incluye el binario v2.4.0)
+# Hidrología GIS (envoltorio Python de WhiteboxTools; el binario v2.4.0 se descarga
+# en la primera ejecución: ver INSTALACION_DESDE_CLON_LIMPIO.md)
 whitebox==2.3.6
+
+# Dependencias PyPI transitivas fijadas en R1b (H-R3-01), versiones de hf_r3
+affine==3.0.1          # rasterio
+attrs==26.1.0          # rasterio, affine
+certifi==2026.11.20    # rasterio, pyproj, pyogrio
+click==8.5.1           # rasterio, cligj, whitebox
+cligj==0.7.2           # rasterio
