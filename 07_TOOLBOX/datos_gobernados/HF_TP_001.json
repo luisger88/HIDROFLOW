@@ -1,0 +1,21 @@
+{
+  "caso": "La_Iguana_PC80",
+  "datos_padre": {
+    "dt_min": 5.0,
+    "tc_min": 94.795,
+    "tc_sha": "03098e6cc9246498040e53980d84efc71baee6b34a3fce65a972b0c38cf619a6"
+  },
+  "fecha": "2026-09-04",
+  "identificador": "Tp",
+  "metodo_adoptado": "SCS-HU (tp = 0.6·Tc + 0.5·Δt)",
+  "parametros": {
+    "Tlag_min": 56.877,
+    "Tp_min": 59.377
+  },
+  "reproducible": true,
+  "sha256": "24fcb25b12c35ba8de2aa31470338d366a52886648cdf4fbc910ec7cd48f913c",
+  "unidad": "min",
+  "valor_min": 59.377,
+  "variable": "Tp (Tiempo al Pico)",
+  "version": "1.0"
+}

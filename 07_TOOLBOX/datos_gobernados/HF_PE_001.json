@@ -1,0 +1,79 @@
+{
+  "caso": "La_Iguana_PC80",
+  "datos_padre": {
+    "cn": 79.07,
+    "cn_sha": "3235bd2f67b8f9be98c7f55d5904d639c4399f7db704e2528f0b23e1a11ed37b",
+    "idf_estacion": "SAN CRISTOBAL",
+    "idf_sha": "a7edd98e1aa36ea285bbafb6914a227fbc2d6be2c84a679f493e69b60a5de448",
+    "tc_min": 94.795,
+    "tc_sha": "03098e6cc9246498040e53980d84efc71baee6b34a3fce65a972b0c38cf619a6"
+  },
+  "fecha": "2026-09-04",
+  "identificador": "Pe",
+  "metodo": "SCS-CN (TR-55)",
+  "parametros_scs": {
+    "Ia_mm": 13.447,
+    "S_mm": 67.234
+  },
+  "reproducible": true,
+  "resultados": [
+    {
+      "P_total_mm": 57.702,
+      "Pe_mm": 17.567,
+      "c": 0.4,
+      "intensidad_mm_h": 36.522,
+      "k": 69.768,
+      "n": 0.9476,
+      "tr_anos": 10.0
+    },
+    {
+      "P_total_mm": 75.304,
+      "Pe_mm": 29.64,
+      "c": 0.4,
+      "intensidad_mm_h": 47.663,
+      "k": 92.1268,
+      "n": 0.9648,
+      "tr_anos": 100.0
+    },
+    {
+      "P_total_mm": 45.129,
+      "Pe_mm": 10.147,
+      "c": 0.4,
+      "intensidad_mm_h": 28.564,
+      "k": 53.8109,
+      "n": 0.9272,
+      "tr_anos": 2.33
+    },
+    {
+      "P_total_mm": 64.814,
+      "Pe_mm": 22.247,
+      "c": 0.4,
+      "intensidad_mm_h": 41.024,
+      "k": 78.7968,
+      "n": 0.9556,
+      "tr_anos": 25.0
+    },
+    {
+      "P_total_mm": 52.067,
+      "Pe_mm": 14.09,
+      "c": 0.4,
+      "intensidad_mm_h": 32.956,
+      "k": 62.6125,
+      "n": 0.9396,
+      "tr_anos": 5.0
+    },
+    {
+      "P_total_mm": 70.078,
+      "Pe_mm": 25.892,
+      "c": 0.4,
+      "intensidad_mm_h": 44.356,
+      "k": 85.4885,
+      "n": 0.9606,
+      "tr_anos": 50.0
+    }
+  ],
+  "sha256": "a2ad1c3d31de330c78c97b97bb1c9ad3be2586225e6ed40355cd5095cea7e7d3",
+  "unidad": "mm",
+  "variable": "Pe (Precipitación Efectiva)",
+  "version": "1.0"
+}

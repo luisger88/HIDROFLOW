@@ -1,0 +1,71 @@
+{
+  "area_total_km2": 50.665,
+  "caso": "La_Iguana_PC80",
+  "cn_final": 79.07,
+  "datos_padre": {
+    "cobertura": "HF_COVERAGE_001 (coberturas96_wgs84.shp)",
+    "hsg": "HF_HSG_001.json (dominante C)",
+    "tabla_tr55": "CATALOGO_CN_OFICIAL_001"
+  },
+  "fecha": "2026-09-04",
+  "hsg_distribucion_pct": {
+    "A": 0.0,
+    "B": 11.4,
+    "C": 88.6,
+    "D": 0.0
+  },
+  "identificador": "CN",
+  "metodo": "SCS-CN (TR-55), CN ponderado por área",
+  "reproducible": true,
+  "sha256": "3235bd2f67b8f9be98c7f55d5904d639c4399f7db704e2528f0b23e1a11ed37b",
+  "unidad": "adimensional (30-98)",
+  "unidades": [
+    {
+      "area_km2": 40.586,
+      "clase_hf": "Cultivos",
+      "cn_efectivo": 77.2,
+      "cn_hsg_B": 71,
+      "cn_hsg_C": 78,
+      "cobertura": "Agroecosistema Andino",
+      "porcentaje": 80.11
+    },
+    {
+      "area_km2": 8.716,
+      "clase_hf": "Urbano",
+      "cn_efectivo": 89.43,
+      "cn_hsg_B": 85,
+      "cn_hsg_C": 90,
+      "cobertura": "Asentamiento humano capital",
+      "porcentaje": 17.2
+    },
+    {
+      "area_km2": 0.6,
+      "clase_hf": "Bosque",
+      "cn_efectivo": 68.29,
+      "cn_hsg_B": 55,
+      "cn_hsg_C": 70,
+      "cobertura": "Bosque Andino",
+      "porcentaje": 1.18
+    },
+    {
+      "area_km2": 0.629,
+      "clase_hf": "Bosque",
+      "cn_efectivo": 68.29,
+      "cn_hsg_B": 55,
+      "cn_hsg_C": 70,
+      "cobertura": "Bosque Andino fragmentado",
+      "porcentaje": 1.24
+    },
+    {
+      "area_km2": 0.134,
+      "clase_hf": "Bosque",
+      "cn_efectivo": 68.29,
+      "cn_hsg_B": 55,
+      "cn_hsg_C": 70,
+      "cobertura": "Bosque Andino plantado",
+      "porcentaje": 0.26
+    }
+  ],
+  "variable": "CN (Curve Number / Número de Curva)",
+  "version": "1.0"
+}

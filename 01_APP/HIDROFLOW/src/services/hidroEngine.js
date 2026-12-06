@@ -183,63 +183,63 @@ export function calcLluviaEfectiva(hiet, CN) {
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Calcula los seis métodos empíricos de Tiempo de Concentración.
+ * Calcula los 8 métodos empíricos de Tiempo de Concentración
+ * alineados a CATALOGO_TC_OFICIAL_001 (Contrato 260-2022).
+ *
+ * Insumos (unidades):
+ *   - Lcp_div (km), Lcp (km), Área (km²), Sc (m/m), dH (m)
  *
  * Retorna:
- * [
- *   { m: "Témez (1978)", h: ..., min: ... },
- *   ...
- * ]
+ *   [{ m: "Témez (1978)", h: ..., min: ... }, ...]
+ *   (Ventura-Heron con h=null: requiere parámetros regionales α, T1)
  */
 export function calcTc(p) {
-  const L = p.longitud_cauce;
-  const A = p.area;
-  const Sp = p.pendiente_cuenca;
+  const L = p.longitud_cauce;                     // Lcp (km)
+  const L_div = p.longitud_cauce_hasta_divisoria; // Lcp_div (km)
+  const A = p.area;                               // Área (km²)
+  const dH = p.cota_max - p.cota_min;             // desnivel de cuenca (m)
+  const Sc =
+    (p.cota_mayor_cauce - p.cota_menor_cauce) / (L * 1000); // pendiente cauce (m/m)
 
-  const So =
-    ((p.cota_mayor_cauce - p.cota_menor_cauce) / (L * 1000)) * 1000;
-
-  const Lft = L * 3280.84;
-  const Sf =
-    (p.cota_mayor_cauce - p.cota_menor_cauce) / (L * 3280.84);
-
-  const Ss = SCS_RETENCION_MM / p.CN - 254;
-
-  return [
+  const methods = [
     {
       m: "Témez (1978)",
-      h: 0.3 * Math.pow(L / Math.pow(So / 1000, 0.25), 0.76)
+      h: 0.3 * Math.pow(L_div / Math.pow(Sc, 0.25), 0.76)
     },
     {
-      m: "Kirpich (1940)",
-      h: (0.0078 * Math.pow(Lft, 0.77) * Math.pow(Sf, -0.385)) / 60
+      m: "California Culverts (1942)",
+      h: Math.pow((0.87075 * Math.pow(L_div, 3)) / dH, 0.385)
     },
     {
-      m: "California (1942)",
-      h:
-        (0.0195 *
-          Math.pow(L * 1000, 0.77) *
-          Math.pow(So / 1000, -0.385)) / 60
-    },
-    {
-      m: "Giandotti (1934)",
-      h:
-        (4 * Math.sqrt(A) + 1.5 * L) /
-        (0.8 * Math.sqrt(p.cota_max - p.cota_min))
+      m: "Giandotti (1990)",
+      h: (4 * Math.sqrt(A) + 1.5 * L) / (0.8 * Math.sqrt(dH))
     },
     {
       m: "SCS-Ranser (1958)",
-      h:
-        (Math.pow(L * 1000, 0.8) * Math.pow(Ss + 1, 0.7)) /
-        (4655 * Math.pow(Sp, 0.5))
+      h: (0.000325 * Math.pow(L_div * 1000, 0.77)) / Math.pow(Sc, 0.385)
     },
     {
-      m: "Pérez-Montg. (1985)",
-      h: 0.1039 * Math.pow(L, 0.7) * Math.pow(So, -0.3)
+      m: "Johnstone y Cross (1949)",
+      h: 0.1773 * Math.pow(L_div / Math.pow(Sc, 0.5), 0.574)
+    },
+    {
+      m: "Ventura-Heron (1978)",
+      h: null, // requiere parámetros regionales α y T1 no documentados
+      observacion: "Tc = α × T1 × A^0.5; α y T1 pendientes de calibración regional"
+    },
+    {
+      m: "Bransby-Williams",
+      h: (0.083 * Math.pow(A, 0.374)) / Math.pow(Sc, 0.254)
+    },
+    {
+      m: "Pérez-Monteagudo (1985)",
+      h: 0.066 * Math.pow(L_div / Math.pow(Sc, 0.25), 0.77)
     }
-  ].map((r) => ({
+  ];
+
+  return methods.map((r) => ({
     ...r,
-    min: +(r.h * 60).toFixed(3)
+    min: Number.isFinite(r.h) ? +(r.h * 60).toFixed(3) : null
   }));
 }
 
@@ -286,30 +286,26 @@ export function mapTcResultados(tcArray) {
 
   const mapa = {};
 
-  tcArray.forEach(item => {
+  (tcArray || []).forEach(item => {
 
-    if (item.m.includes('Kirpich')) {
-      mapa.Kirpich = item.min;
+    if (item.h === null || !Number.isFinite(item.min)) {
+      return;
     }
 
     if (item.m.includes('Témez')) {
       mapa.Temez = item.min;
-    }
-
-    if (item.m.includes('California')) {
+    } else if (item.m.includes('California')) {
       mapa.California = item.min;
-    }
-
-    if (item.m.includes('Giandotti')) {
+    } else if (item.m.includes('Giandotti')) {
       mapa.Giandotti = item.min;
-    }
-
-    if (item.m.includes('Pérez')) {
-      mapa.Perez = item.min;
-    }
-
-    if (item.m.includes('SCS')) {
+    } else if (item.m.includes('SCS')) {
       mapa.SCS = item.min;
+    } else if (item.m.includes('Johnstone')) {
+      mapa.Johnstone = item.min;
+    } else if (item.m.includes('Bransby')) {
+      mapa.BransbyWilliams = item.min;
+    } else if (item.m.includes('Pérez')) {
+      mapa.Perez = item.min;
     }
   });
 
@@ -481,6 +477,9 @@ export function resumenMotorHidrologico(params = {}) {
     longitud_cauce:
       geometria.longitud_cauce_km ??
       params.longitud_cauce,
+    longitud_cauce_hasta_divisoria:
+      geometria.longitud_cauce_hasta_divisoria_km ??
+      params.longitud_cauce_hasta_divisoria,
     pendiente_cuenca:
       params.pendiente_cuenca ??
       pendienteMediaPct,

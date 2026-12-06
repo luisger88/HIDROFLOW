@@ -1,0 +1,19 @@
+{
+  "Hcmin_msnm": 1479.4,
+  "Hmax_msnm": 3142.3,
+  "caso": "La_Iguana_PC80",
+  "crs": "EPSG:32618",
+  "definicion": "HF_GEO_HYDRO_ESPECIFICACION_REFERENCIA.md linea 40 (dH = Hmax - Hcmin)",
+  "identificador": "dH",
+  "mdt": "HF_MDT_OPERATIVO_001 (DEM_Copernicus_GLO30_Aburra.tif)",
+  "outlet_row_col": [
+    1065,
+    981
+  ],
+  "reproducible": true,
+  "resolucion_m": 30.0,
+  "sha256": "c45585692466a0443b4a913b0d533bc5201a4b17eb59514ba6966330ffeb8ea2",
+  "unidad": "m",
+  "valor_m": 1662.9,
+  "variable": "dH (desnivel de cuenca)"
+}

@@ -1,0 +1,54 @@
+{
+  "caso": "La_Iguana_PC80",
+  "distribucion": "Gumbel",
+  "estacion_adoptada": {
+    "alt_msnm": 1890,
+    "codigo": "2701046",
+    "formula": "I = k/(c+d)^n  (d en horas)",
+    "fuente": "Curvas IDF EPM — 20 Estaciones EPM 2025 (Gumbel, 2000-2023)",
+    "lat": 6.28138889,
+    "lon": -75.63627778,
+    "nombre": "SAN CRISTOBAL",
+    "params": {
+      "10": {
+        "c": 0.4,
+        "k": 69.768,
+        "n": 0.9476
+      },
+      "100": {
+        "c": 0.4,
+        "k": 92.1268,
+        "n": 0.9648
+      },
+      "2.33": {
+        "c": 0.4,
+        "k": 53.8109,
+        "n": 0.9272
+      },
+      "25": {
+        "c": 0.4,
+        "k": 78.7968,
+        "n": 0.9556
+      },
+      "5": {
+        "c": 0.4,
+        "k": 62.6125,
+        "n": 0.9396
+      },
+      "50": {
+        "c": 0.4,
+        "k": 85.4885,
+        "n": 0.9606
+      }
+    }
+  },
+  "fecha": "2026-09-04",
+  "identificador": "IDF",
+  "metodo": "EPM (I = k/(c+d)^n)",
+  "nota_reproducibilidad": "Los parámetros k-n-c provienen de las curvas IDF de EPM (análisis pluviométrico institucional). HF no puede reconstruirlos desde cero (dependen de registros pluviométricos de EPM), pero los transcribe y gobierna como artefacto versionado.",
+  "periodo_analisis": "2000-2023",
+  "reproducible": false,
+  "sha256": "a7edd98e1aa36ea285bbafb6914a227fbc2d6be2c84a679f493e69b60a5de448",
+  "variable": "IDF (Intensidad-Duración-Frecuencia)",
+  "version": "1.0"
+}
