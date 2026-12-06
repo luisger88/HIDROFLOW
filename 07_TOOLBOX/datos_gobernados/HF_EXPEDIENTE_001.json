@@ -1,0 +1,122 @@
+{
+  "00_Control_Documental": {
+    "caso": "La_Iguana_PC80",
+    "configuracion": "La_Iguana_PC80",
+    "fecha": "2026-09-19T00:14:05Z",
+    "motor_version": "HF-GOV-004",
+    "usuario": "HF-FACTORY"
+  },
+  "01_Objeto": {
+    "alcance": "Estudio hidrológico de caudal de diseño (Tr 2.33–100)",
+    "localizacion": "Quebrada La Iguana, Medellín (Valle de Aburrá)"
+  },
+  "02_Trazabilidad_Insumos": {
+    "Cobertura": "coberturas96_wgs84.shp (local)",
+    "HSG": "dominante C ({'A': 0.0, 'B': 11.4, 'C': 88.6, 'D': 0.0})",
+    "IDF": "SAN CRISTOBAL (EPM, Gumbel 2000–2023)",
+    "MDT": "Copernicus GLO30 (30 m, EPSG:32618)"
+  },
+  "03_Geomorfologia": {
+    "area_km2": 50.6718,
+    "dh_m": 1662.9,
+    "lcp_div_km": 15.6665,
+    "perimetro_km": 37.195,
+    "sc_m_m": 0.10567
+  },
+  "04_Hidrologia": {
+    "cn": 79.07,
+    "tc_min": 94.795,
+    "tp_min": 59.377
+  },
+  "05_Lluvia": {
+    "idf_estacion": "SAN CRISTOBAL",
+    "pe_por_tr": {
+      "10.0": 17.567,
+      "100.0": 29.64,
+      "2.33": 10.147,
+      "25.0": 22.247,
+      "5.0": 14.09,
+      "50.0": 25.892
+    }
+  },
+  "06_Transformacion": {
+    "Ia_mm": 13.447,
+    "S_mm": 67.234,
+    "qp_m3s_mm": 10.6541
+  },
+  "07_Resultados": {
+    "por_tr": {
+      "10.0": {
+        "Pe_mm": 17.567,
+        "Qp_m3s": 187.16,
+        "Volumen_m3": 890151.5
+      },
+      "100.0": {
+        "Pe_mm": 29.64,
+        "Qp_m3s": 315.787,
+        "Volumen_m3": 1501912.2
+      },
+      "2.33": {
+        "Pe_mm": 10.147,
+        "Qp_m3s": 108.107,
+        "Volumen_m3": 514166.8
+      },
+      "25.0": {
+        "Pe_mm": 22.247,
+        "Qp_m3s": 237.021,
+        "Volumen_m3": 1127295.5
+      },
+      "5.0": {
+        "Pe_mm": 14.09,
+        "Qp_m3s": 150.116,
+        "Volumen_m3": 713965.7
+      },
+      "50.0": {
+        "Pe_mm": 25.892,
+        "Qp_m3s": 275.855,
+        "Volumen_m3": 1311994.2
+      }
+    }
+  },
+  "08_Auditoria": {
+    "todas_ok": true,
+    "validaciones": {
+      "coherencia_qp": "OK",
+      "coherencia_tc": "OK",
+      "coherencia_tp": "OK",
+      "coherencia_volumen": "OK",
+      "completitud": "OK",
+      "masa_Tr10": "OK",
+      "masa_Tr100": "OK",
+      "masa_Tr2": "OK",
+      "masa_Tr25": "OK",
+      "masa_Tr5": "OK",
+      "masa_Tr50": "OK",
+      "plausibilidad": "OK",
+      "plausibilidad_tc": "OK"
+    }
+  },
+  "09_Decision_Tecnica": {
+    "dictamen": "ESTUDIO DEFENDIBLE",
+    "q_100": 315.79,
+    "vol_100": 1501912.0
+  },
+  "10_Restricciones": [
+    "IDF no reconstruible desde cero (EPM-dependiente)",
+    "Cobertura 1996 (desactualizada)",
+    "Qp por pico triangular (sin convolución temporal)",
+    "HSG uniforme (dominante C)"
+  ],
+  "11_Reproducibilidad": {
+    "hash_insumos": {
+      "cn": "3235bd2f67b8f9be98c7f55d5904d639c4399f7db704e2528f0b23e1a11ed37b",
+      "pe": "a2ad1c3d31de330c78c97b97bb1c9ad3be2586225e6ed40355cd5095cea7e7d3",
+      "qp": "3aefd68f80f20b994629622d130a0b77aa223b55a6a4422e698004cd0629ef75",
+      "tc": "03098e6cc9246498040e53980d84efc71baee6b34a3fce65a972b0c38cf619a6",
+      "tp": "24fcb25b12c35ba8de2aa31470338d366a52886648cdf4fbc910ec7cd48f913c",
+      "volumen": "fc98cdb668428fdfa61b72e29f0bc93b64d96f77a3a433cb9b45f9f2583e953e"
+    },
+    "motor_version": "HF-GOV-004"
+  },
+  "hash_expediente": "cd98512feb2ffca76ffde98f40f6dcce875f461efe098626d06da1f386c7921f"
+}

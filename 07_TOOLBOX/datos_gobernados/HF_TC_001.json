@@ -1,0 +1,82 @@
+{
+  "caso": "La_Iguana_PC80",
+  "coeficiente_variacion": 0.5939,
+  "datos_padre": {
+    "area_km2": 50.6718,
+    "dh_m": 1662.9,
+    "lcp_div_km": 15.6665,
+    "lcp_km": 15.6665,
+    "sc_m_m": 0.10567
+  },
+  "desviacion_estandar_min": 56.296,
+  "excluidos_contraste": [
+    "Kirpich",
+    "Clark",
+    "FAA",
+    "Izzard",
+    "Passini",
+    "Williams & Hann",
+    "Kerby",
+    "NRCS Lag",
+    "Ven Te Chow",
+    "Cuerpo de Ingenieros"
+  ],
+  "fecha": "2026-09-04",
+  "identificador": "Tc",
+  "media_min": 94.795,
+  "metodo_adopcion": "promedio aritmético simple (μ) — CATALOGO_TC_OFICIAL_001",
+  "metodos": [
+    {
+      "metodo": "Témez (1978)",
+      "tc_h": 3.721767,
+      "tc_min": 223.306
+    },
+    {
+      "metodo": "California Culverts (1942)",
+      "tc_h": 1.309237,
+      "tc_min": 78.554
+    },
+    {
+      "metodo": "Giandotti (1990)",
+      "tc_h": 1.593155,
+      "tc_min": 95.589
+    },
+    {
+      "metodo": "SCS-Ranser (1958)",
+      "tc_h": 1.311567,
+      "tc_min": 78.694
+    },
+    {
+      "metodo": "Johnstone y Cross (1949)",
+      "tc_h": 1.63964,
+      "tc_min": 98.378
+    },
+    {
+      "metodo": "Ventura-Heron (1978)",
+      "tc_h": null,
+      "tc_min": null
+    },
+    {
+      "metodo": "Bransby-Williams",
+      "tc_h": 0.637642,
+      "tc_min": 38.259
+    },
+    {
+      "metodo": "Pérez-Monteagudo (1985)",
+      "tc_h": 0.846373,
+      "tc_min": 50.782
+    }
+  ],
+  "n_metodos_computados": 7,
+  "referencias_gobernantes": [
+    "HF_CORE_METHODS_001.md (CATALOGO_TC_OFICIAL_001)",
+    "HF_CORE_DATA_001.md (Área, Lcp_div, dH, Sc)"
+  ],
+  "reproducible": true,
+  "sha256": "03098e6cc9246498040e53980d84efc71baee6b34a3fce65a972b0c38cf619a6",
+  "tc_adoptado_h": 1.5799,
+  "tc_adoptado_min": 94.795,
+  "unidad": "min",
+  "variable": "Tc (Tiempo de Concentración)",
+  "version": "1.0"
+}

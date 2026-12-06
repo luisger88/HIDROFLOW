@@ -1,0 +1,24 @@
+{
+  "caso": "La_Iguana_PC80",
+  "contraste_lcp_main_km": 15.5019,
+  "contraste_lcp_main_n_celdas": 444,
+  "cota_max_camino_msnm": 3134.9,
+  "cota_min_camino_msnm": 1479.4,
+  "crs": "EPSG:32618",
+  "definicion": "HF_LCP_DIV_DEFINITION_001",
+  "identificador": "Lcp_div",
+  "mdt": "HF_MDT_OPERATIVO_001 (DEM_Copernicus_GLO30_Aburra.tif)",
+  "metodo": "camino hidraulico de mayor longitud (longest flow path, D8)",
+  "n_celdas_camino": 447,
+  "outlet_flowacc": 56302,
+  "outlet_row_col": [
+    1065,
+    981
+  ],
+  "reproducible": true,
+  "resolucion_m": 30.0,
+  "sha256": "9fe9cd837aa6dea7db9dbddccf981c357b6692a1e6634afa0b3fd98f36007214",
+  "unidad": "km",
+  "valor_km": 15.6665,
+  "variable": "Lcp_div (longitud de cauce principal hasta divisoria)"
+}

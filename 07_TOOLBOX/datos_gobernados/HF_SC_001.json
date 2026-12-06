@@ -1,0 +1,16 @@
+{
+  "Hcmax_msnm": 3134.9,
+  "Hcmin_msnm": 1479.4,
+  "Lcp_div_km": 15.6665,
+  "Lcp_div_sha256": "9fe9cd837aa6dea7db9dbddccf981c357b6692a1e6634afa0b3fd98f36007214",
+  "caso": "La_Iguana_PC80",
+  "definicion": "HF_GEO_HYDRO_ESPECIFICACION_REFERENCIA.md linea 35 (Sc = (Hcmax-Hcmin)/Lcp)",
+  "identificador": "Sc",
+  "mdt": "HF_MDT_OPERATIVO_001 (DEM_Copernicus_GLO30_Aburra.tif)",
+  "nota": "Sc usa Hcmax (cabecera del cauce), no Hmax (cuenca). Catalogo 260-2022.",
+  "reproducible": true,
+  "sha256": "62cadc91017142eb174b8ad62f1a76ea60d50befea34d6dac423cd5547e73099",
+  "unidad": "m/m",
+  "valor_m_m": 0.10567,
+  "variable": "Sc (pendiente media del cauce)"
+}

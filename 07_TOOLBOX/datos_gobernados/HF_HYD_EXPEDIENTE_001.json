@@ -1,0 +1,70 @@
+{
+  "00_Control_Documental": {
+    "caso": "La_Iguana_PC80",
+    "fecha": "2026-09-19T02:23:38Z",
+    "motor_version": "HF-HYD-001",
+    "usuario": "HF-FACTORY"
+  },
+  "01_Objeto": {
+    "caso": "La_Iguana_PC80",
+    "objeto": "Expediente hidráulico de ríos (Fase II)",
+    "tramo": "Cauce principal La Iguana"
+  },
+  "02_Consumo_HF_EXP": {
+    "fuente": "HF_EXPEDIENTE_001.json",
+    "hash_exp_referencia": "cd98512feb2ffca76ffde98f40f6dcce875f461efe098626d06da1f386c7921f",
+    "regla": "no recalcular hidrología"
+  },
+  "03_Hidrologia_Consumida": {
+    "cn": 79.07,
+    "qp_tr100_m3s": 315.787,
+    "tc_min": 94.795,
+    "tp_min": 59.377,
+    "volumen_tr100_m3": 1501912.2
+  },
+  "04_Metodo": {
+    "ecuacion": "Manning: Q = (1/n) · A · R^(2/3) · S^(1/2)",
+    "variables": [
+      "A (área mojada)",
+      "R (radio hidráulico)",
+      "S (pendiente energía)",
+      "n (rugosidad)"
+    ]
+  },
+  "05_Geometria": {
+    "disponible": {
+      "lcp_km": 15.6665,
+      "sc_m_m": 0.10567
+    },
+    "pendiente": [
+      "sección transversal (ancho, profundidad, taludes)"
+    ]
+  },
+  "06_Condiciones_Contorno": {
+    "Qp_m3s": 315.787,
+    "pendiente": [
+      "nivel aguas abajo (normal/crítico)",
+      "rugosidad Manning n"
+    ]
+  },
+  "07_Auditoria": {
+    "todas_ok": true,
+    "validaciones": {
+      "completitud": "OK",
+      "consumo_qp": "OK",
+      "no_recalcula_cn": "OK",
+      "no_recalcula_tc": "OK",
+      "trazabilidad": "OK",
+      "unidades": "OK"
+    }
+  },
+  "08_Dictamen": {
+    "transformacion": "REPRODUCIBLE",
+    "variables_hidraulicas": "BLOQUEADAS (R3: geometría de sección y Manning n no gobernados)"
+  },
+  "09_Reproducibilidad": {
+    "hash_exp_referencia": "cd98512feb2ffca76ffde98f40f6dcce875f461efe098626d06da1f386c7921f",
+    "motor_version": "HF-HYD-001"
+  },
+  "hash_expediente_hyd": "877f54e2e0c903ad1177ca61a481ef9b4db688f5b2f372251ac8b650a21b848a"
+}

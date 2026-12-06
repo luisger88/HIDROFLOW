@@ -1,0 +1,22 @@
+# HidroFlow — entorno Python del motor coordenada -> Q2.33..Q100
+# Generado en R1 (2026-12-06) a partir del entorno que ejecuta hoy el motor:
+#   C:\Users\User\anaconda3  (Python 3.13.9, Windows 11)
+# Versiones fijadas = versiones instaladas y verificadas en ese entorno.
+# Origen: los paquetes "conda" venían de defaults; los geoespaciales de PyPI (pip).
+# Ver docs/reproducibilidad/DEPENDENCIAS_HIDROFLOW.md
+#
+# Uso:
+#   conda env create -f environment.yml
+#   conda activate hidroflow
+name: hidroflow
+channels:
+  - defaults
+dependencies:
+  - python=3.13.9
+  - numpy=2.3.5
+  - pandas=2.3.3
+  - matplotlib=3.10.6
+  - pandoc=3.8          # pdf_builder.py: md -> html/pdf (opcional, solo con --pdf)
+  - pip
+  - pip:
+      - -r requirements.txt

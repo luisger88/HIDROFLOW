@@ -1,0 +1,60 @@
+{
+  "caso": "La_Iguana_PC80",
+  "datos_padre": {
+    "area_km2": 50.6718,
+    "pe_sha": "a2ad1c3d31de330c78c97b97bb1c9ad3be2586225e6ed40355cd5095cea7e7d3",
+    "tc_min": 94.795,
+    "tc_sha": "03098e6cc9246498040e53980d84efc71baee6b34a3fce65a972b0c38cf619a6"
+  },
+  "fecha": "2026-09-04",
+  "identificador": "Qp",
+  "metodo_adoptado": "SCS Unit Hydrograph (triangular)",
+  "metodos_contraste": [
+    "Snyder",
+    "Clark IUH"
+  ],
+  "parametros_uh": {
+    "Tb_min": 158.537,
+    "Tlag_min": 56.877,
+    "Tp_min": 59.377,
+    "dt_min": 5.0,
+    "qp_m3s_mm": 10.6541
+  },
+  "reproducible": true,
+  "resultados": [
+    {
+      "Pe_mm": 17.567,
+      "Qp_m3s": 187.16,
+      "tr_anos": 10.0
+    },
+    {
+      "Pe_mm": 29.64,
+      "Qp_m3s": 315.787,
+      "tr_anos": 100.0
+    },
+    {
+      "Pe_mm": 10.147,
+      "Qp_m3s": 108.107,
+      "tr_anos": 2.33
+    },
+    {
+      "Pe_mm": 22.247,
+      "Qp_m3s": 237.021,
+      "tr_anos": 25.0
+    },
+    {
+      "Pe_mm": 14.09,
+      "Qp_m3s": 150.116,
+      "tr_anos": 5.0
+    },
+    {
+      "Pe_mm": 25.892,
+      "Qp_m3s": 275.855,
+      "tr_anos": 50.0
+    }
+  ],
+  "sha256": "3aefd68f80f20b994629622d130a0b77aa223b55a6a4422e698004cd0629ef75",
+  "unidad": "m3/s",
+  "variable": "Qp (Caudal Pico)",
+  "version": "1.0"
+}

@@ -1,0 +1,55 @@
+{
+  "area_km2": 50.6718,
+  "caso": "La_Iguana_PC80",
+  "datos_padre": {
+    "area_km2": 50.6718,
+    "pe_sha": "a2ad1c3d31de330c78c97b97bb1c9ad3be2586225e6ed40355cd5095cea7e7d3"
+  },
+  "factor_cierre_masa": 1.0,
+  "fecha": "2026-09-04",
+  "identificador": "Volumen",
+  "metodo": "Volumen = Pe × Área (conservación de masa)",
+  "reproducible": true,
+  "resultados": [
+    {
+      "Pe_mm": 17.567,
+      "area_km2": 50.6718,
+      "tr_anos": 10.0,
+      "volumen_m3": 890151.5
+    },
+    {
+      "Pe_mm": 29.64,
+      "area_km2": 50.6718,
+      "tr_anos": 100.0,
+      "volumen_m3": 1501912.2
+    },
+    {
+      "Pe_mm": 10.147,
+      "area_km2": 50.6718,
+      "tr_anos": 2.33,
+      "volumen_m3": 514166.8
+    },
+    {
+      "Pe_mm": 22.247,
+      "area_km2": 50.6718,
+      "tr_anos": 25.0,
+      "volumen_m3": 1127295.5
+    },
+    {
+      "Pe_mm": 14.09,
+      "area_km2": 50.6718,
+      "tr_anos": 5.0,
+      "volumen_m3": 713965.7
+    },
+    {
+      "Pe_mm": 25.892,
+      "area_km2": 50.6718,
+      "tr_anos": 50.0,
+      "volumen_m3": 1311994.2
+    }
+  ],
+  "sha256": "fc98cdb668428fdfa61b72e29f0bc93b64d96f77a3a433cb9b45f9f2583e953e",
+  "unidad": "m3",
+  "variable": "Volumen de Escorrentía",
+  "version": "1.0"
+}
