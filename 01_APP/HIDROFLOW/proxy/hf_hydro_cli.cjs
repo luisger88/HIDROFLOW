@@ -189,10 +189,18 @@ async function main() {
     }
   } catch (e) {}
 
+  // D2: Lcp_div (HF_LCP_DIV_DEFINITION_001) es obligatorio para calcTc (CATALOGO_TC_OFICIAL_001).
+  const lcpDivPath = path.join(path.dirname(entradaPath), 'lcp_div.json');
+  if (!fs.existsSync(lcpDivPath)) {
+    throw new Error(`Falta ${lcpDivPath}: Lcp_div es obligatorio para calcTc (HF_LCP_DIV_DEFINITION_001)`);
+  }
+  const lcpDiv = JSON.parse(fs.readFileSync(lcpDivPath, 'utf-8')).valor_km;
+
   const params = {
     longitud_cauce: lcp, area: area, pendiente_cuenca: pendCuencaPct,
     cota_max: hmax, cota_min: hmin,
     cota_mayor_cauce: cotaMayor, cota_menor_cauce: cotaMenor, CN: cnBaseInput,
+    longitud_cauce_hasta_divisoria: lcpDiv,
   };
 
   // ── CN ──
@@ -203,7 +211,7 @@ async function main() {
   const tcList = engine.calcTc(params);
   const tcSummary = engine.resumirTc(tcList);
   const metodosTc = {};
-  for (const r of tcList) metodosTc[r.m] = +r.min.toFixed(3);
+  for (const r of tcList) if (r.min != null) metodosTc[r.m] = +r.min.toFixed(3);
   const tcH = tcSummary.promedio_h;
 
   // ── Estacion IDF ──

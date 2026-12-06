@@ -317,12 +317,36 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
         d10 = round(time.perf_counter() - t10, 1)
         print(f'OK ({d10}s) Orden max={r10["red"]["orden_strahler_max"]}')
 
+        # D1: HF-GEO-CAP-001 ya no produce temp/lcp.shp. M11 se alimenta con el cauce
+        # principal CAP, reproyectado al CRS del DEM e invertido (CAP lo traza
+        # salida → aguas arriba; M11 espera divisoria → salida).
+        import geopandas as gpd
+        import rasterio
+        from shapely.geometry import LineString
+        with rasterio.open(geo_temp / 'fill.tif') as _ds:
+            _crs = _ds.crs
+        _cauce = gpd.read_file(geo_dir / 'geojson' / 'cauce_ppal.geojson').to_crs(_crs)
+        _cauce.geometry = [LineString(list(g.coords)[::-1]) for g in _cauce.geometry]
+        _cauce[['geometry']].to_file(geo_temp / 'lcp.shp')
+
         print('  [M11 Perfil] ', end='', flush=True)
         t11 = time.perf_counter()
         r11 = mod_11_perfil.ejecutar(
             str(geo_temp / 'lcp.shp'), str(geo_temp / 'fill.tif'), str(geo_dir), 30.0, 200.0)
         d11 = round(time.perf_counter() - t11, 1)
-        print(f'OK ({d11}s) Quiebres={r11["perfil"]["n_quiebres"]}')
+        if r11.get('errores'):
+            print(f'ERROR ({d11}s) {r11["errores"]}')
+        else:
+            print(f'OK ({d11}s) Quiebres={r11["perfil"]["n_quiebres"]}')
+
+        # D2: Lcp_div (HF_LCP_DIV_DEFINITION_001), requerido por calcTc.
+        # Se escribe aparte para no alterar parametros.json.
+        from hf_geo.producir_lcp_div import producir_lcp_div
+        _ld = producir_lcp_div(str(geo_temp), caso_id=out.name)
+        (geo_dir / 'lcp_div.json').write_text(
+            json.dumps(_ld['resultado'], ensure_ascii=False, indent=2, sort_keys=True),
+            encoding='utf-8')
+        print(f'  [Lcp_div] {_ld["lcp_div_km"]} km')
 
     # ═══════════════════════════════════════════════════
     # FASE 2: HF-HYDRO
