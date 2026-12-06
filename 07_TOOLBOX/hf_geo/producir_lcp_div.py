@@ -30,11 +30,14 @@ _D8_VEC = {
     1: (-1, 1), 2: (0, 1), 4: (1, 1), 8: (1, 0),
     16: (1, -1), 32: (0, -1), 64: (-1, -1), 128: (-1, 0),
 }
-_DIST_M = {
-    1: 30.0 * np.sqrt(2), 2: 30.0, 4: 30.0 * np.sqrt(2), 8: 30.0,
-    16: 30.0 * np.sqrt(2), 32: 30.0, 64: 30.0 * np.sqrt(2), 128: 30.0,
-}
 _VEC2D = {v: k for k, v in _D8_VEC.items()}  # offset -> código de dirección
+
+
+def distancias_d8(res):
+    """Longitud (m) de un paso D8 por código: res (cardinal), res·√2 (diagonal).
+    R4-M1 / criterio C1: sale de la resolución del ráster, no de 30 m fijos."""
+    return {d: (res * np.sqrt(2) if dr and dc else res)
+            for d, (dr, dc) in _D8_VEC.items()}
 
 
 def leer(ruta):
@@ -42,8 +45,32 @@ def leer(ruta):
         return ds.read(1), ds.res, str(ds.crs)
 
 
-def flujo_longitud(fd, fa, mask):
+def resolucion_metrica(ruta):
+    """Lado de celda (m) del ráster. Error si la celda no es cuadrada o si el
+    CRS no es proyectado en metros (criterio C1)."""
+    with rasterio.open(ruta) as ds:
+        res_x, res_y = ds.res
+        crs = ds.crs
+    if crs is None or not crs.is_projected:
+        raise ValueError(
+            f"Lcp_div: el raster {ruta} no tiene un CRS proyectado (CRS={crs}). "
+            "Las distancias D8 requieren un CRS proyectado en metros; "
+            "reproyecte el DEM (p. ej. a EPSG:32618).")
+    unidad, factor = crs.linear_units_factor
+    if factor != 1.0:
+        raise ValueError(
+            f"Lcp_div: el CRS {crs} del raster {ruta} usa unidades '{unidad}' "
+            f"(factor {factor} m), no metros. Reproyecte el DEM a un CRS en metros.")
+    if res_x != res_y:
+        raise ValueError(
+            f"Lcp_div: celda no cuadrada en {ruta} (res_x={res_x!r}, res_y={res_y!r}). "
+            "Las distancias D8 requieren res_x == res_y; remuestree el DEM.")
+    return float(res_x)
+
+
+def flujo_longitud(fd, fa, mask, res):
     """DP: longitud del camino más largo desde cada cabecera hasta cada celda."""
+    dist_m = distancias_d8(res)
     h, w = fd.shape
     fl = np.zeros((h, w), dtype=np.float64)
     valid = np.argwhere(mask)
@@ -55,7 +82,7 @@ def flujo_longitud(fd, fa, mask):
         dr, dc = _D8_VEC[d]
         nr, nc = r + dr, c + dc
         if 0 <= nr < h and 0 <= nc < w and mask[nr, nc]:
-            cand = fl[r, c] + _DIST_M[d]
+            cand = fl[r, c] + dist_m[d]
             if cand > fl[nr, nc]:
                 fl[nr, nc] = cand
     return fl
@@ -106,21 +133,22 @@ def longitud_camino(path, res):
 
 
 def producir_lcp_div(dir_temp: str, caso_id: str = "iguana_pc80") -> dict:
-    fd, res, crs = leer(os.path.join(dir_temp, 'flowdir.tif'))
+    ruta_fd = os.path.join(dir_temp, 'flowdir.tif')
+    res = resolucion_metrica(ruta_fd)
+    fd, _, crs = leer(ruta_fd)
     fa, _, _ = leer(os.path.join(dir_temp, 'flowacc.tif'))
     cu, _, _ = leer(os.path.join(dir_temp, 'cuenca.tif'))
     fill, _, _ = leer(os.path.join(dir_temp, 'fill.tif'))
 
     mask = cu > 0
     h, w = fd.shape
-    res = float(res[0])
 
     # outlet = máxima acumulación dentro de la cuenca
     outlet = tuple(int(x) for x in np.unravel_index(
         int(np.argmax(np.where(mask, fa, -1.0))), fa.shape))
 
     # camino de mayor longitud (Lcp_div)
-    fl = flujo_longitud(fd, fa, mask)
+    fl = flujo_longitud(fd, fa, mask, res)
     camino_largo = reconstruir_camino(fd, fa, mask, fl, outlet, criterio='largo')
     lcp_div_m = fl[outlet]
     lcp_div_km = round(lcp_div_m / 1000.0, 4)
