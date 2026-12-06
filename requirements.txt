@@ -1,0 +1,20 @@
+# HidroFlow — dependencias Python del motor (R1, 2026-12-06)
+# Solo paquetes importados por el código del motor o por los scripts Python
+# que genera 01_APP/HIDROFLOW/proxy/express-server.js en tiempo de ejecución.
+# Versiones = las instaladas hoy en C:\Users\User\anaconda3.
+# Ver docs/reproducibilidad/DEPENDENCIAS_HIDROFLOW.md
+
+# Cálculo numérico
+numpy==2.3.5
+pandas==2.3.3          # dependencia directa de geopandas
+matplotlib==3.10.6     # mod_08_hipsometria.py, mod_11_perfil.py
+
+# GIS (las ruedas de rasterio/pyogrio traen GDAL 3.12.1 y PROJ 9.5.1 embebidos)
+rasterio==1.5.0
+geopandas==1.1.4
+pyogrio==0.13.0        # motor de E/S por defecto de geopandas 1.x
+shapely==2.1.2
+pyproj==3.7.2
+
+# Hidrología GIS (envoltorio Python de WhiteboxTools; incluye el binario v2.4.0)
+whitebox==2.3.6
