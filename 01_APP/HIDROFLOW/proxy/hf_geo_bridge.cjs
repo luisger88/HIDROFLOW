@@ -18,8 +18,8 @@ const HF_GEO_DIR = path.resolve(__dirname, '..', '..', '..', '07_TOOLBOX', 'hf_g
 //   1) variable de entorno HIDROFLOW_PYTHON
 //   2) python encontrado en el PATH (se omiten los alias de Microsoft Store en WindowsApps,
 //      que no son un intérprete real)
-//   3) ruta histórica de este equipo (compatibilidad)
-const PYTHON_FALLBACK = 'C:\\Users\\User\\anaconda3\\python.exe';
+//   3) si no hay ninguno: advertencia y nombre del comando ('python.exe' en win32,
+//      'python3' en otros), para que lo resuelva el sistema al ejecutar. No falla al cargar.
 function resolverPython() {
   if (process.env.HIDROFLOW_PYTHON) return process.env.HIDROFLOW_PYTHON;
   const nombres = process.platform === 'win32' ? ['python.exe'] : ['python3', 'python'];
@@ -31,7 +31,9 @@ function resolverPython() {
       try { if (fs.statSync(cand).isFile()) return cand; } catch (_) { /* no está aquí */ }
     }
   }
-  return PYTHON_FALLBACK;
+  const comando = process.platform === 'win32' ? 'python.exe' : 'python3';
+  console.warn(`[hf_geo_bridge] HIDROFLOW_PYTHON no definida y no hay python en el PATH; se usará el comando "${comando}". Defina HIDROFLOW_PYTHON.`);
+  return comando;
 }
 const PYTHON_EXE = resolverPython();
 
