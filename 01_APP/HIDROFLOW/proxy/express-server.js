@@ -195,7 +195,7 @@ app.post('/api/expediente/generar', async (req, res) => {
     const geoDir = `${baseCaso}/hf_geo`;
     const expDir = `${baseCaso}/expediente`;
     const builderPy = `${HF_ROOT}/07_TOOLBOX/HF_EXPEDIENTE_BUILDER_V1.py`;
-    const pythonExe = 'C:\\Users\\User\\anaconda3\\python.exe';
+    const pythonExe = geo.PYTHON_EXE;
 
     if (!fs.existsSync(path.join(geoDir, 'parametros.json'))) {
       return res.status(400).json({ ok: false, error: 'No hay parametros.json. Ejecute caracterizacion primero.' });
@@ -384,7 +384,7 @@ app.post('/api/geo/caracterizar', async (req, res) => {
         fs.copyFileSync(cauceSrc, path.join(destDir, 'cauce_ppal_crs84.geojson'));
         caucePublic = '/geojson/cauce_ppal_crs84.geojson';
       } else {
-        const pythonExe = 'C:\\Users\\User\\anaconda3\\python.exe';
+        const pythonExe = geo.PYTHON_EXE;
         const pyScript = `
 import json, pyproj, sys
 with open(r'${cauceSrc.replace(/\\/g, '\\\\')}', 'r') as f:
@@ -587,7 +587,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     }
 
     // ── Delegación al orquestador técnico existente ──
-    const pythonExe = 'C:\\Users\\User\\anaconda3\\python.exe';
+    const pythonExe = geo.PYTHON_EXE;
     const cliPath = `${HF_ROOT}/07_TOOLBOX/hidroflow_cli.py`;
     const args = [
       cliPath, 'run',
@@ -696,7 +696,7 @@ app.get('/api/caso/snap', (req, res) => {
   const pourShp = path.join(absDir, 'hf_geo', 'temp', 'pour_point.shp');
   const snappedShp2 = path.join(absDir, 'temp', 'snapped.shp');
   const pourShp2 = path.join(absDir, 'temp', 'pour_point.shp');
-  const py = 'C:\\Users\\User\\anaconda3\\python.exe';
+  const py = geo.PYTHON_EXE;
   const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_snap_tmp.py');
   const script = `
 import sys, json, os
@@ -749,7 +749,7 @@ app.get('/api/red', (req, res) => {
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
   }
-  const py = 'C:\\Users\\User\\anaconda3\\python.exe';
+  const py = geo.PYTHON_EXE;
   const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_red_tmp.py');
   // Rutas resueltas en JS (el script Python las recibe interpoladas, no usa variables JS)
   const cuencaAbs = path.join(absDir, 'geojson', 'cuenca.geojson');
@@ -970,7 +970,7 @@ app.get('/api/red/eps', (req, res) => {
     const payload = JSON.parse(fs.readFileSync(outGeojson, 'utf-8'));
     return res.json({ ok: true, cache: true, ...payload });
   }
-  const py = 'C:\\Users\\User\\anaconda3\\python.exe';
+  const py = geo.PYTHON_EXE;
   const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_red_eps_tmp.py');
   const wbtDirF = wbtDir.replace(/\\/g, '/');
   const cuencaAbs = path.join(absDir, 'hf_geo', 'geojson', 'cuenca.geojson');
@@ -1063,7 +1063,7 @@ app.get('/api/red/eps/nombres', (req, res) => {
   if (!fs.existsSync(cuencaAbs)) {
     return res.status(404).json({ ok: false, error: 'El caso no tiene cuenca.geojson. Ejecute caracterización.' });
   }
-  const py = 'C:\\Users\\User\\anaconda3\\python.exe';
+  const py = geo.PYTHON_EXE;
   const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_red_nombres_tmp.py');
   const script = `
 import json, os, sys, warnings
@@ -1141,7 +1141,7 @@ app.get('/api/artefacto', async (req, res) => {
     }
     if (ext === '.geojson') {
       // Reproyección a EPSG:4326 mediante geopandas/pyproj (misma infra que /api/red y /api/caso/snap)
-      const py = 'C:\\Users\\User\\anaconda3\\python.exe';
+      const py = geo.PYTHON_EXE;
       const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_geojson_norm_tmp.py');
       const absF = abs.replace(/\\/g, '/');
       const script = `
@@ -1193,7 +1193,7 @@ app.post('/api/caso/adoptar', async (req, res) => {
     // Punto outlet adoptado (WGS84):
     // Si el usuario pasó punto_ap (punto aportado), se proyecta sobre la quebrada para que el
     // pour point quede EN la quebrada local (no en la desembocadura, que cae en el río).
-    const py2 = 'C:\\Users\\User\\anaconda3\\python.exe';
+    const py2 = geo.PYTHON_EXE;
     const scriptFile2 = path.join(`${HF_ROOT}/07_TOOLBOX`, '_adoptar_proy_tmp.py');
     const coordsJson = JSON.stringify(coords);
     const script2 = `
@@ -1242,7 +1242,7 @@ print("__HF_ADOPTAR_PROY__" + json.dumps({"outlet_wgs84": list(outlet_pt)}))
     };
     fs.writeFileSync(path.join(absDir, 'drenaje_adoptado.geojson'), JSON.stringify(geojson), 'utf-8');
     // Punto outlet para HF-GEO (reproyectar a EPSG:32618 del MDT)
-    const py = 'C:\\Users\\User\\anaconda3\\python.exe';
+    const py = geo.PYTHON_EXE;
     const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_adoptar_tmp.py');
     const dirAbs = absDir.replace(/\\/g, '/');
     const script = `

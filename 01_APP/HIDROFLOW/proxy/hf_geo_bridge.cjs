@@ -14,7 +14,26 @@ const fs = require('fs');
 const path = require('path');
 
 const HF_GEO_DIR = path.resolve(__dirname, '..', '..', '..', '07_TOOLBOX', 'hf_geo');
-const PYTHON_EXE = 'C:\\Users\\User\\anaconda3\\python.exe';
+// R2: intérprete Python. Prioridad de resolución:
+//   1) variable de entorno HIDROFLOW_PYTHON
+//   2) python encontrado en el PATH (se omiten los alias de Microsoft Store en WindowsApps,
+//      que no son un intérprete real)
+//   3) ruta histórica de este equipo (compatibilidad)
+const PYTHON_FALLBACK = 'C:\\Users\\User\\anaconda3\\python.exe';
+function resolverPython() {
+  if (process.env.HIDROFLOW_PYTHON) return process.env.HIDROFLOW_PYTHON;
+  const nombres = process.platform === 'win32' ? ['python.exe'] : ['python3', 'python'];
+  for (const dirRaw of (process.env.PATH || '').split(path.delimiter)) {
+    const dir = dirRaw.replace(/"/g, '').trim();
+    if (!dir || /[\\/]WindowsApps[\\/]?$/i.test(dir)) continue;
+    for (const nombre of nombres) {
+      const cand = path.join(dir, nombre);
+      try { if (fs.statSync(cand).isFile()) return cand; } catch (_) { /* no está aquí */ }
+    }
+  }
+  return PYTHON_FALLBACK;
+}
+const PYTHON_EXE = resolverPython();
 
 function mapearAHidroFlow(paramsJson) {
   const c = paramsJson.cuenca || {};
@@ -101,4 +120,4 @@ function delimitarCuencaSync(rutaMdt, lon, lat, dirSalida, opciones) {
   };
 }
 
-module.exports = { delimitarCuencaSync, mapearAHidroFlow };
+module.exports = { delimitarCuencaSync, mapearAHidroFlow, PYTHON_EXE };
