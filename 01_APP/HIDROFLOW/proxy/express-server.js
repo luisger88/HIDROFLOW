@@ -20,6 +20,10 @@ const PORT = process.env.PORT || 4000
 // HF_ROOT es la misma ruta con '/' para construir textos (incluido Python generado).
 const PROJECT_ROOT = path.resolve(process.env.HIDROFLOW_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
 const HF_ROOT = PROJECT_ROOT.replace(/\\/g, '/');
+// DATA_ROOT = env HIDROFLOW_DATA_ROOT o, en su ausencia, PROJECT_ROOT/01_DEM_HIDRO (DEM, GPKG, GDB).
+// HF_DATA es la misma ruta con '/'.
+const DATA_ROOT = path.resolve(process.env.HIDROFLOW_DATA_ROOT || path.join(PROJECT_ROOT, '01_DEM_HIDRO'));
+const HF_DATA = DATA_ROOT.replace(/\\/g, '/');
 
 // ── CASO ACTIVO (HF-STATE-003): puntero persistente de plataforma ──────────
 // caso_activo.json = { otId, out } donde out es el directorio relativo del caso
@@ -300,7 +304,7 @@ app.post('/api/geo/caracterizar', async (req, res) => {
           ? `${HF_ROOT}/07_TOOLBOX/salida_${otId}/hf_geo`
           : `${HF_ROOT}/07_TOOLBOX/salida_caso_ejecutar_${Date.now()}/hf_geo`));
     // HF-OUTLET-SYNC-001: mismo MDT ALOS 12.5 m usado en la validación HF-OUTLET-ADOPT-001
-    const mdtPath = 'D:/HidroFlow/01_DEM_HIDRO/00_BASE/ALOS_PALSAR_12_5m_full.tif';
+    const mdtPath = `${HF_DATA}/00_BASE/ALOS_PALSAR_12_5m_full.tif`;
 
     const resultado = geo.delimitarCuencaSync(mdtPath, lon, lat, dirSalida);
     if (!resultado) {
@@ -475,7 +479,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     // MDT por defecto: reutilizar la convención existente del servidor (DEM operativo).
     // HF-OUTLET-CABLEADO-001: el flujo de ejecución usa el MISMO MDT ALOS 12.5 m de la
     // caracterización (HF-OUTLET-SYNC-001) para que parametros.json sea consistente en toda la plataforma.
-    const mdtPath = mdt || 'D:/HidroFlow/01_DEM_HIDRO/00_BASE/ALOS_PALSAR_12_5m_full.tif';
+    const mdtPath = mdt || `${HF_DATA}/00_BASE/ALOS_PALSAR_12_5m_full.tif`;
     if (!fs.existsSync(mdtPath)) {
       return tryRespond({ ok: false, status: 'mdt_inexistente', artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [`MDT no encontrado: ${mdtPath}`] });
     }
@@ -753,7 +757,7 @@ app.get('/api/red', (req, res) => {
   const snapAbs = path.join(absDir, 'hf_geo', 'temp', 'snapped.shp');
   const flowaccAbs = path.join(absDir, 'hf_geo', 'temp', 'flowacc.tif');
   const flowdirAbs = path.join(absDir, 'hf_geo', 'temp', 'flowdir.tif');
-  const gpkgAbs = 'D:/HidroFlow/01_DEM_HIDRO/04_STREAMS_VECTOR/streams_urban_1000_medellin.gpkg';
+  const gpkgAbs = `${HF_DATA}/04_STREAMS_VECTOR/streams_urban_1000_medellin.gpkg`;
   const script = `
 import json, os, sys
 import warnings
@@ -1054,7 +1058,7 @@ app.get('/api/red/eps/nombres', (req, res) => {
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
   }
-  const gdbPath = 'D:/HidroFlow/01_DEM_HIDRO/00_BASE/red_hidrica_aaron.gdb';
+  const gdbPath = `${HF_DATA}/00_BASE/red_hidrica_aaron.gdb`;
   const cuencaAbs = path.join(absDir, 'hf_geo', 'geojson', 'cuenca.geojson');
   if (!fs.existsSync(cuencaAbs)) {
     return res.status(404).json({ ok: false, error: 'El caso no tiene cuenca.geojson. Ejecute caracterización.' });
