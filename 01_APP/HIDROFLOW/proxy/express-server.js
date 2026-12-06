@@ -5,6 +5,7 @@ import 'dotenv/config'
 import fs from 'fs'
 import { execSync } from 'child_process'
 import path from 'path'
+import { fileURLToPath } from 'url'
 import { createRequire } from 'module'
 const require = createRequire(import.meta.url)
 const geo = require('./hf_geo_bridge.cjs')
@@ -13,11 +14,18 @@ app.use(cors())
 app.use(express.json())
 const PORT = process.env.PORT || 4000
 
+// ── R2: raíces del proyecto ─────────────────────────────────────────────────
+// PROJECT_ROOT = env HIDROFLOW_ROOT o, en su ausencia, la raíz del repositorio
+// derivada de este archivo (01_APP/HIDROFLOW/proxy → ../../..).
+// HF_ROOT es la misma ruta con '/' para construir textos (incluido Python generado).
+const PROJECT_ROOT = path.resolve(process.env.HIDROFLOW_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..'));
+const HF_ROOT = PROJECT_ROOT.replace(/\\/g, '/');
+
 // ── CASO ACTIVO (HF-STATE-003): puntero persistente de plataforma ──────────
 // caso_activo.json = { otId, out } donde out es el directorio relativo del caso
 // técnico (salida_<caso>) que la plataforma debe restaurar tras un refresh.
-const RUTA_CASO_ACTIVO = 'D:/HidroFlow/02_CORE/config/caso_activo.json';
-const BASE_TOOLBOX = path.resolve('D:/HidroFlow/07_TOOLBOX');
+const RUTA_CASO_ACTIVO = `${HF_ROOT}/02_CORE/config/caso_activo.json`;
+const BASE_TOOLBOX = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
 
 function leerCasoActivo() {
   try {
@@ -28,7 +36,7 @@ function leerCasoActivo() {
 }
 
 function guardarCasoActivo(actualizacion) {
-  const configDir = 'D:/HidroFlow/02_CORE/config';
+  const configDir = `${HF_ROOT}/02_CORE/config`;
   if (!fs.existsSync(configDir)) fs.mkdirSync(configDir, { recursive: true });
   const previo = leerCasoActivo();
   const nuevo = { ...previo, ...actualizacion };
@@ -49,7 +57,7 @@ app.get('/api/proyecto/activo', async (req, res) => {
 
     const casoActivo = JSON.parse(
       fs.readFileSync(
-        'D:/HidroFlow/02_CORE/config/caso_activo.json',
+        `${HF_ROOT}/02_CORE/config/caso_activo.json`,
         'utf8'
       )
     );
@@ -66,7 +74,7 @@ app.get('/api/proyecto/activo', async (req, res) => {
     }
 
     const rutaProyecto =
-      `D:/HidroFlow/02_PROYECTOS/${otId}/${otId}.hfproj`;
+      `${HF_ROOT}/02_PROYECTOS/${otId}/${otId}.hfproj`;
 
     const proyecto = JSON.parse(
       fs.readFileSync(
@@ -104,10 +112,10 @@ app.post('/api/proyecto/activo', async (req, res) => {
             : casoActivo.otId);
 
     if (otIdNuevo === null) {
-      const configDir = 'D:/HidroFlow/02_CORE/config';
+      const configDir = `${HF_ROOT}/02_CORE/config`;
       if (!fs.existsSync(configDir)) fs.mkdirSync(configDir, { recursive: true });
       fs.writeFileSync(
-        'D:/HidroFlow/02_CORE/config/caso_activo.json',
+        `${HF_ROOT}/02_CORE/config/caso_activo.json`,
         JSON.stringify({ otId: null, out: casoActivo.out ?? null }, null, 2),
         'utf8'
       );
@@ -117,7 +125,7 @@ app.post('/api/proyecto/activo', async (req, res) => {
     const otId = otIdNuevo;
 
     const rutaProyecto =
-      `D:/HidroFlow/02_PROYECTOS/${otId}/${otId}.hfproj`;
+      `${HF_ROOT}/02_PROYECTOS/${otId}/${otId}.hfproj`;
 
     const proyecto = JSON.parse(
       fs.readFileSync(
@@ -166,7 +174,7 @@ app.post('/api/proyecto/activo', async (req, res) => {
 app.post('/api/expediente/generar', async (req, res) => {
   try {
     const casoActivo = JSON.parse(
-      fs.readFileSync('D:/HidroFlow/02_CORE/config/caso_activo.json', 'utf8')
+      fs.readFileSync(`${HF_ROOT}/02_CORE/config/caso_activo.json`, 'utf8')
     );
     // HF-STATE-001: el CASO ACTIVO lo define la UI (out = outputDirCaso).
     // Si no viene out, se resuelve desde caso_activo.json (puntero de plataforma).
@@ -175,14 +183,14 @@ app.post('/api/expediente/generar', async (req, res) => {
     if (req.body?.out) {
       baseCaso = String(req.body.out).replace(/\\/g, '/');
     } else if (otId) {
-      baseCaso = `D:/HidroFlow/07_TOOLBOX/salida_${otId}`;
+      baseCaso = `${HF_ROOT}/07_TOOLBOX/salida_${otId}`;
     }
     if (!baseCaso) {
       return res.status(400).json({ ok: false, error: 'No hay caso activo. Ejecute un caso primero.' });
     }
     const geoDir = `${baseCaso}/hf_geo`;
     const expDir = `${baseCaso}/expediente`;
-    const builderPy = 'D:/HidroFlow/07_TOOLBOX/HF_EXPEDIENTE_BUILDER_V1.py';
+    const builderPy = `${HF_ROOT}/07_TOOLBOX/HF_EXPEDIENTE_BUILDER_V1.py`;
     const pythonExe = 'C:\\Users\\User\\anaconda3\\python.exe';
 
     if (!fs.existsSync(path.join(geoDir, 'parametros.json'))) {
@@ -192,8 +200,8 @@ app.post('/api/expediente/generar', async (req, res) => {
     // Resolver identidad nominal del caso para la portada (--cuenca)
     let nombreCuenca = null;
     const rutaProyectoCandidatas = [
-      `D:/HidroFlow/02_PROYECTOS/${otId}/${otId}.hfproj`,
-      `D:/HidroFlow/02_PROYECTOS/${otId}.hfproj`,
+      `${HF_ROOT}/02_PROYECTOS/${otId}/${otId}.hfproj`,
+      `${HF_ROOT}/02_PROYECTOS/${otId}.hfproj`,
     ];
     if (otId) {
       for (const rutaProyecto of rutaProyectoCandidatas) {
@@ -221,17 +229,17 @@ app.post('/api/expediente/generar', async (req, res) => {
     }
 
     // Completar entrada minima del builder: M08 (curva hipsometrica) + M11 (perfil longitudinal)
-    const pyM08M11 = `import sys; sys.path.insert(0, r'D:/HidroFlow/07_TOOLBOX'); ` +
+    const pyM08M11 = `import sys; sys.path.insert(0, r'${HF_ROOT}/07_TOOLBOX'); ` +
       `from hf_geo import mod_08_hipsometria, mod_11_perfil; ` +
       `base = r'${geoDir}'; ` +
       `mod_08_hipsometria.ejecutar(base + '/temp/fill.tif', base + '/temp/cuenca.tif', base, 50, True); ` +
       `mod_11_perfil.ejecutar(base + '/temp/lcp.shp', base + '/temp/fill.tif', base, 30.0, 200.0); ` +
       `print('M08_M11_OK')`;
     const cmdM08M11 = `"${pythonExe}" -c "${pyM08M11.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-    execSync(cmdM08M11, { encoding: 'utf8', timeout: 90000, cwd: 'D:/HidroFlow/07_TOOLBOX' });
+    execSync(cmdM08M11, { encoding: 'utf8', timeout: 90000, cwd: `${HF_ROOT}/07_TOOLBOX` });
 
     const cmd = [`"${pythonExe}"`, `"${builderPy}"`, '--entrada', `"${geoDir}"`, '--salida', `"${expDir}"`, '--cuenca', `"${nombreCuenca}"`].join(' ');
-    const stdout = execSync(cmd, { encoding: 'utf8', timeout: 60000, cwd: 'D:/HidroFlow/07_TOOLBOX' });
+    const stdout = execSync(cmd, { encoding: 'utf8', timeout: 60000, cwd: `${HF_ROOT}/07_TOOLBOX` });
 
     const expMd = path.join(expDir, 'expediente.md');
     const expHtml = path.join(expDir, 'expediente.html');
@@ -249,7 +257,7 @@ app.post('/api/expediente/generar', async (req, res) => {
     });
 
     try {
-      const rutaProyecto = `D:/HidroFlow/02_PROYECTOS/${otId}/${otId}.hfproj`;
+      const rutaProyecto = `${HF_ROOT}/02_PROYECTOS/${otId}/${otId}.hfproj`;
       if (fs.existsSync(rutaProyecto)) {
         const proj = JSON.parse(fs.readFileSync(rutaProyecto, 'utf-8'));
         proj.estado = 'documentado';
@@ -282,15 +290,15 @@ app.post('/api/geo/caracterizar', async (req, res) => {
     // del mismo caso que generó HF-GEO.
     const outRel = normalizarOut(out);
     const outElegido = outRel
-      ? `D:/HidroFlow/07_TOOLBOX/${outRel}`
+      ? `${HF_ROOT}/07_TOOLBOX/${outRel}`
       : null;
     const dirSalida = outElegido
       ? outElegido
       : (casoActivo.out && normalizarOut(casoActivo.out)
-        ? `D:/HidroFlow/07_TOOLBOX/${normalizarOut(casoActivo.out)}`
+        ? `${HF_ROOT}/07_TOOLBOX/${normalizarOut(casoActivo.out)}`
         : (otId
-          ? `D:/HidroFlow/07_TOOLBOX/salida_${otId}/hf_geo`
-          : `D:/HidroFlow/07_TOOLBOX/salida_caso_ejecutar_${Date.now()}/hf_geo`));
+          ? `${HF_ROOT}/07_TOOLBOX/salida_${otId}/hf_geo`
+          : `${HF_ROOT}/07_TOOLBOX/salida_caso_ejecutar_${Date.now()}/hf_geo`));
     // HF-OUTLET-SYNC-001: mismo MDT ALOS 12.5 m usado en la validación HF-OUTLET-ADOPT-001
     const mdtPath = 'D:/HidroFlow/01_DEM_HIDRO/00_BASE/ALOS_PALSAR_12_5m_full.tif';
 
@@ -354,7 +362,7 @@ app.post('/api/geo/caracterizar', async (req, res) => {
 
     let cuencaPublic = null, caucePublic = null;
     const geojsonDir = path.join(dirSalida, 'geojson');
-    const destDir = 'D:/HidroFlow/01_APP/HIDROFLOW/public/geojson';
+    const destDir = `${HF_ROOT}/01_APP/HIDROFLOW/public/geojson`;
     if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
 
     const cuencaSrc = path.join(geojsonDir, 'cuenca.geojson');
@@ -407,7 +415,7 @@ print('OK')
     });
 
     try {
-      const rutaProyecto = `D:/HidroFlow/02_PROYECTOS/${otId}/${otId}.hfproj`;
+      const rutaProyecto = `${HF_ROOT}/02_PROYECTOS/${otId}/${otId}.hfproj`;
       if (fs.existsSync(rutaProyecto)) {
         const proj = JSON.parse(fs.readFileSync(rutaProyecto, 'utf-8'));
         proj.estado = 'caracterizado';
@@ -492,10 +500,10 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     // Directorio de salida aislado, reutilizando la convención existente salida_<caso>.
     // Sin execution_id formal (decisión congelada): se usa el patrón de directorio ya usado por HidroFlow.
     // HF-OUTLET-CABLEADO-001: si `out` es relativo (p. ej. "salida_HF-CASE-REAL-004"),
-    // se resuelve SIEMPRE contra el toolbox (D:/HidroFlow/07_TOOLBOX), no contra el CWD del servidor.
+    // se resuelve SIEMPRE contra el toolbox (PROJECT_ROOT/07_TOOLBOX), no contra el CWD del servidor.
     // HF-STATE-003: si no viene `out`, se ejecuta SOBRE el CASO ACTIVO persistido
     // (no se crea un caso temporal regional de 453 km²).
-    const baseToolbox = path.resolve('D:/HidroFlow/07_TOOLBOX');
+    const baseToolbox = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
     const outDir = out
       ? (path.isAbsolute(out) ? path.resolve(out) : path.resolve(baseToolbox, out))
       : (casoActivoEjec.out && normalizarOut(casoActivoEjec.out)
@@ -576,7 +584,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
 
     // ── Delegación al orquestador técnico existente ──
     const pythonExe = 'C:\\Users\\User\\anaconda3\\python.exe';
-    const cliPath = 'D:/HidroFlow/07_TOOLBOX/hidroflow_cli.py';
+    const cliPath = `${HF_ROOT}/07_TOOLBOX/hidroflow_cli.py`;
     const args = [
       cliPath, 'run',
       '--dem', mdtPath,
@@ -596,7 +604,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     const proc = spawnSync(pythonExe, args, {
       encoding: 'utf8',
       timeout: 300000, // límite operativo documentado (300 s)
-      cwd: 'D:/HidroFlow/07_TOOLBOX',
+      cwd: `${HF_ROOT}/07_TOOLBOX`,
     });
 
     const durationMs = Date.now() - t0;
@@ -675,7 +683,7 @@ app.get('/api/caso/snap', (req, res) => {
   // HF-UI-OUTLET-001: expone el punto snapped del caso para validación visual.
   // Lectura del snapped.shp (producto de HF-GEO M04). NO modifica el motor SNAP.
   const out = String(req.query?.out || '');
-  const base = path.resolve('D:/HidroFlow/07_TOOLBOX');
+  const base = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
   const absDir = path.resolve(base, out);
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
@@ -685,7 +693,7 @@ app.get('/api/caso/snap', (req, res) => {
   const snappedShp2 = path.join(absDir, 'temp', 'snapped.shp');
   const pourShp2 = path.join(absDir, 'temp', 'pour_point.shp');
   const py = 'C:\\Users\\User\\anaconda3\\python.exe';
-  const scriptFile = path.join('D:/HidroFlow/07_TOOLBOX', '_snap_tmp.py');
+  const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_snap_tmp.py');
   const script = `
 import sys, json, os
 import warnings
@@ -717,7 +725,7 @@ print("__HF_JSON__" + json.dumps(out))
   try {
     fs.writeFileSync(scriptFile, script, 'utf-8');
     const pyOut = execSync(`"${py}" "${scriptFile}"`, {
-      encoding: 'utf8', timeout: 30000, cwd: 'D:/HidroFlow/07_TOOLBOX',
+      encoding: 'utf8', timeout: 30000, cwd: `${HF_ROOT}/07_TOOLBOX`,
     });
     const marker = pyOut.lastIndexOf('__HF_JSON__');
     const parsed = JSON.parse(pyOut.slice(marker + '__HF_JSON__'.length).trim());
@@ -732,13 +740,13 @@ app.get('/api/red', (req, res) => {
   // Recorta streams_urban_1000_medellin.gpkg (148k LineString, EPSG:9377) al bbox
   // de la cuenca del caso y devuelve GeoJSON de líneas (filtrado, no pixel-based).
   const out = String(req.query?.out || '');
-  const base = path.resolve('D:/HidroFlow/07_TOOLBOX');
+  const base = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
   const absDir = path.resolve(base, out);
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
   }
   const py = 'C:\\Users\\User\\anaconda3\\python.exe';
-  const scriptFile = path.join('D:/HidroFlow/07_TOOLBOX', '_red_tmp.py');
+  const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_red_tmp.py');
   // Rutas resueltas en JS (el script Python las recibe interpoladas, no usa variables JS)
   const cuencaAbs = path.join(absDir, 'geojson', 'cuenca.geojson');
   const pourAbs = path.join(absDir, 'hf_geo', 'temp', 'pour_point.shp');
@@ -924,7 +932,7 @@ print("__HF_RED__" + json.dumps(payload))
   try {
     fs.writeFileSync(scriptFile, script, 'utf-8');
     const pyOut = execSync(`"${py}" "${scriptFile}"`, {
-      encoding: 'utf8', timeout: 180000, maxBuffer: 100 * 1024 * 1024, cwd: 'D:/HidroFlow/07_TOOLBOX',
+      encoding: 'utf8', timeout: 180000, maxBuffer: 100 * 1024 * 1024, cwd: `${HF_ROOT}/07_TOOLBOX`,
     });
     const marker = pyOut.lastIndexOf('__HF_RED__');
     const parsed = JSON.parse(pyOut.slice(marker + '__HF_RED__'.length).trim());
@@ -940,7 +948,7 @@ app.get('/api/red/eps', (req, res) => {
   // (recorte a cuenca + buffer), reproyecta a EPSG:4326 y deriva confluencias.
   // Portable: funciona con CUALQUIER DEM/ubicación (no depende del Valle de Aburrá).
   const out = String(req.query?.out || '');
-  const base = path.resolve('D:/HidroFlow/07_TOOLBOX');
+  const base = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
   const absDir = path.resolve(base, out);
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
@@ -959,7 +967,7 @@ app.get('/api/red/eps', (req, res) => {
     return res.json({ ok: true, cache: true, ...payload });
   }
   const py = 'C:\\Users\\User\\anaconda3\\python.exe';
-  const scriptFile = path.join('D:/HidroFlow/07_TOOLBOX', '_red_eps_tmp.py');
+  const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_red_eps_tmp.py');
   const wbtDirF = wbtDir.replace(/\\/g, '/');
   const cuencaAbs = path.join(absDir, 'hf_geo', 'geojson', 'cuenca.geojson');
   const script = `
@@ -971,7 +979,7 @@ wbt_dir = r"""${wbtDirF}"""
 cuenca_path = r"""${cuencaAbs.replace(/\\/g, '/')}"""
 out_geojson = r"""${outGeojson.replace(/\\/g, '/')}"""
 buffer_m = 1000
-sys.path.insert(0, r'D:/HidroFlow/07_TOOLBOX')
+sys.path.insert(0, r'${HF_ROOT}/07_TOOLBOX')
 from hf_geo.wbt_runner import obtener_wbt
 streams = os.path.join(wbt_dir, 'streams.tif')
 d8 = os.path.join(wbt_dir, 'flowdir.tif')
@@ -1023,7 +1031,7 @@ print('__HF_RED_EPS__' + json.dumps({"ok": True, "count": len(feats), "confluenc
 `;
   try {
     fs.writeFileSync(scriptFile, script, 'utf-8');
-    const pyOut = execSync(`"${py}" "${scriptFile}"`, { encoding: 'utf-8', timeout: 120000, maxBuffer: 20 * 1024 * 1024, cwd: 'D:/HidroFlow/07_TOOLBOX' });
+    const pyOut = execSync(`"${py}" "${scriptFile}"`, { encoding: 'utf-8', timeout: 120000, maxBuffer: 20 * 1024 * 1024, cwd: `${HF_ROOT}/07_TOOLBOX` });
     const marker = '__HF_RED_EPS__';
     const idx = pyOut.lastIndexOf(marker);
     if (idx < 0) throw new Error('Salida Python inesperada');
@@ -1041,7 +1049,7 @@ app.get('/api/red/eps/nombres', (req, res) => {
   // Recorta por bbox de cuenca + buffer y devuelve tramos con nombre real.
   // Regla: si no hay fuente disponible, respuesta vacía (el EPS no inventa nombres).
   const out = String(req.query?.out || '');
-  const base = path.resolve('D:/HidroFlow/07_TOOLBOX');
+  const base = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
   const absDir = path.resolve(base, out);
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
@@ -1052,7 +1060,7 @@ app.get('/api/red/eps/nombres', (req, res) => {
     return res.status(404).json({ ok: false, error: 'El caso no tiene cuenca.geojson. Ejecute caracterización.' });
   }
   const py = 'C:\\Users\\User\\anaconda3\\python.exe';
-  const scriptFile = path.join('D:/HidroFlow/07_TOOLBOX', '_red_nombres_tmp.py');
+  const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_red_nombres_tmp.py');
   const script = `
 import json, os, sys, warnings
 warnings.filterwarnings("ignore")
@@ -1099,7 +1107,7 @@ print("__HF_NOMBRES__" + json.dumps(payload, ensure_ascii=False))
 `;
   try {
     fs.writeFileSync(scriptFile, script, 'utf-8');
-    const pyOut = execSync(`"${py}" "${scriptFile}"`, { encoding: 'utf-8', timeout: 90000, maxBuffer: 20 * 1024 * 1024, cwd: 'D:/HidroFlow/07_TOOLBOX' });
+    const pyOut = execSync(`"${py}" "${scriptFile}"`, { encoding: 'utf-8', timeout: 90000, maxBuffer: 20 * 1024 * 1024, cwd: `${HF_ROOT}/07_TOOLBOX` });
     const marker = '__HF_NOMBRES__';
     const idx = pyOut.lastIndexOf(marker);
     if (idx < 0) throw new Error('Salida Python inesperada');
@@ -1114,7 +1122,7 @@ app.get('/api/artefacto', async (req, res) => {
   // HF-UI-DRAINAGE-003: normaliza todo geojson a EPSG:4326 antes de entregarlo al frontend
   // (cuenca ya era 4326, pero cauce_ppal/otros llegaban en EPSG:32618 y rompían el fitBounds).
   const rel = String(req.query?.ruta || '');
-  const base = path.resolve('D:/HidroFlow/07_TOOLBOX');
+  const base = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
   const abs = path.resolve(base, rel);
   if (!abs.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Ruta fuera del directorio permitido' });
@@ -1130,7 +1138,7 @@ app.get('/api/artefacto', async (req, res) => {
     if (ext === '.geojson') {
       // Reproyección a EPSG:4326 mediante geopandas/pyproj (misma infra que /api/red y /api/caso/snap)
       const py = 'C:\\Users\\User\\anaconda3\\python.exe';
-      const scriptFile = path.join('D:/HidroFlow/07_TOOLBOX', '_geojson_norm_tmp.py');
+      const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_geojson_norm_tmp.py');
       const absF = abs.replace(/\\/g, '/');
       const script = `
 import json, sys, os
@@ -1169,7 +1177,7 @@ print("__HF_GEOJSON__" + json.dumps(payload, ensure_ascii=False))
 // Guarda la geometría seleccionada en el caso para que HF-GEO la use como pour point.
 app.post('/api/caso/adoptar', async (req, res) => {
   const { out, nombre, coords, len_m, outlet, punto_ap } = (req.body || {});
-  const base = path.resolve('D:/HidroFlow/07_TOOLBOX');
+  const base = path.resolve(`${HF_ROOT}/07_TOOLBOX`);
   const absDir = path.resolve(base, out);
   if (!absDir.startsWith(base + path.sep)) {
     return res.status(400).json({ ok: false, error: 'Directorio fuera de lo permitido' });
@@ -1182,7 +1190,7 @@ app.post('/api/caso/adoptar', async (req, res) => {
     // Si el usuario pasó punto_ap (punto aportado), se proyecta sobre la quebrada para que el
     // pour point quede EN la quebrada local (no en la desembocadura, que cae en el río).
     const py2 = 'C:\\Users\\User\\anaconda3\\python.exe';
-    const scriptFile2 = path.join('D:/HidroFlow/07_TOOLBOX', '_adoptar_proy_tmp.py');
+    const scriptFile2 = path.join(`${HF_ROOT}/07_TOOLBOX`, '_adoptar_proy_tmp.py');
     const coordsJson = JSON.stringify(coords);
     const script2 = `
 import json, sys
@@ -1231,7 +1239,7 @@ print("__HF_ADOPTAR_PROY__" + json.dumps({"outlet_wgs84": list(outlet_pt)}))
     fs.writeFileSync(path.join(absDir, 'drenaje_adoptado.geojson'), JSON.stringify(geojson), 'utf-8');
     // Punto outlet para HF-GEO (reproyectar a EPSG:32618 del MDT)
     const py = 'C:\\Users\\User\\anaconda3\\python.exe';
-    const scriptFile = path.join('D:/HidroFlow/07_TOOLBOX', '_adoptar_tmp.py');
+    const scriptFile = path.join(`${HF_ROOT}/07_TOOLBOX`, '_adoptar_tmp.py');
     const dirAbs = absDir.replace(/\\/g, '/');
     const script = `
 import json, os, sys

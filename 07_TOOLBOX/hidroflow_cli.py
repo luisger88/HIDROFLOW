@@ -15,7 +15,10 @@ import time
 from pathlib import Path
 
 # ── Rutas fijas del proyecto ──────────────────────────
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+# R2: PROJECT_ROOT = env HIDROFLOW_ROOT o, en su ausencia, la raíz derivada de este archivo.
+PROJECT_ROOT = Path(os.environ.get('HIDROFLOW_ROOT') or Path(__file__).resolve().parent.parent).resolve()
+# R2: EVIDENCE_ROOT = env HIDROFLOW_EVIDENCE_ROOT o, en su ausencia, PROJECT_ROOT/10_LOGS/HF_EVIDENCE.
+EVIDENCE_ROOT = Path(os.environ.get('HIDROFLOW_EVIDENCE_ROOT') or PROJECT_ROOT / '10_LOGS' / 'HF_EVIDENCE')
 HF_GEO_DIR = PROJECT_ROOT / '07_TOOLBOX' / 'hf_geo'
 HF_HYDRO_CLI = PROJECT_ROOT / '01_APP' / 'HIDROFLOW' / 'proxy' / 'hf_hydro_cli.cjs'
 EXPEDIENTE_BUILDER = PROJECT_ROOT / '07_TOOLBOX' / 'HF_EXPEDIENTE_BUILDER_V1.py'
@@ -36,7 +39,7 @@ def _run(cmd, cwd=None, description=''):
                                 capture_output=True, text=True, timeout=300)
     except subprocess.TimeoutExpired:
         # Evidence capture for timeout case
-        evidence_dir = Path(r"D:\HF_EVIDENCE\exec_{}".format(int(time.time())))
+        evidence_dir = EVIDENCE_ROOT / "exec_{}".format(int(time.time()))
         evidence_dir.mkdir(parents=True, exist_ok=True)
         with open(evidence_dir / "stdout.txt", "w", encoding="utf-8") as f:
             f.write("")
@@ -101,7 +104,7 @@ def _run(cmd, cwd=None, description=''):
         return False, round(time.perf_counter() - t0, 1)
     except FileNotFoundError as e:
         # Evidence capture for file not found case
-        evidence_dir = Path(r"D:\HF_EVIDENCE\exec_{}".format(int(time.time())))
+        evidence_dir = EVIDENCE_ROOT / "exec_{}".format(int(time.time()))
         evidence_dir.mkdir(parents=True, exist_ok=True)
         with open(evidence_dir / "stdout.txt", "w", encoding="utf-8") as f:
             f.write("")
@@ -170,7 +173,7 @@ def _run(cmd, cwd=None, description=''):
     stderr = result.stderr
     
     # Create evidence directory outside repository
-    evidence_dir = Path(r"D:\HF_EVIDENCE\exec_{}".format(int(time.time())))
+    evidence_dir = EVIDENCE_ROOT / "exec_{}".format(int(time.time()))
     evidence_dir.mkdir(parents=True, exist_ok=True)
     
     # Save stdout and stderr literally (no truncation, no cleaning)
