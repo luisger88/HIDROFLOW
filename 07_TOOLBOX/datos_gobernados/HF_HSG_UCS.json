@@ -1,10 +1,10 @@
 {
   "identificador": "HF_HSG_UCS",
-  "version": "1.0",
-  "unidad": "R4-C3-3",
+  "version": "1.1",
+  "unidad": "R4-C3-3; revisión R4-C3-3c (decisiones 22 y 24)",
   "fecha": "2026-12-07",
   "estado": "versionado; el motor todavía no lo usa (C3-5)",
-  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.2.2 (regla NEH-630 y tabla de UCS), §4.2.3 (perfiles), §4.2.4 (cifras) y decisiones 1-4, 6, 10, 11 y 13 de §7.1; reproduce docs/hidrologia/R4_C3/calcular_c3_0b.py (POMCA_UCS, ZU_BASE/ZU_SENS, ESCENARIOS)",
+  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.2.2 (regla NEH-630 y tabla de UCS), §4.2.3 (perfiles), §4.2.4 (cifras), §7.5 (ficha de las unidades sin decisión) y decisiones 1-4, 6, 10, 11, 13, 22 y 24 de §7.1; v1.0 reproducía docs/hidrologia/R4_C3/calcular_c3_0b.py",
   "referencias": {
     "NEH-630 cap. 7": "USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups, tabla 7-1",
     "TR-55 (1986)": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, apéndice A (suelos urbanos alterados)"
@@ -31,7 +31,8 @@
     "5b": "Andisol sin textura declarada, profundo o moderadamente profundo y bien drenado → B; sensibilidad C, B y D (decisión 10)",
     "6": "Profundidad ≥ 50 cm, bien drenado, texturas finas o medias y finas, óxico o ándico → C; sensibilidad D (decisión 9)",
     "7": "Profundidad ≥ 50 cm, bien drenado, textura no declarada o variadas, sin Andisol dominante → C salvo evidencia de perfiles; sensibilidad B y D (decisión 10)",
-    "7b": "Evidencia de perfiles: 2 o más perfiles de la UCS, todos con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm → B; sensibilidad C (decisiones 4 y 10)",
+    "7b": "Evidencia de perfiles hacia arriba: 2 o más perfiles DISTINTOS de la UCS, todos con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm → B; sensibilidad C (decisiones 4, 10 y 22)",
+    "7c": "Evidencia de perfiles hacia abajo: 2 o más perfiles DISTINTOS de la UCS, todos con profundidad efectiva < 50 cm o drenaje pobre o muy pobre → D (decisión 22)",
     "8": "Profundidad ≥ 50 cm, texturas gruesas → A (no aparece en las cuencas)"
   },
   "componentes": {
@@ -58,29 +59,57 @@
     "nota": "16 polígonos, 14.705 ha. Relleno urbano compactado de saprolito franco-arcilloso → D (TR-55 apéndice A)"
   },
   "unidades": {
-    "MKA": {
+    "AKA": {
       "grupo": "B",
-      "regla": "5",
+      "regla": "5b",
       "decisiones": [
-        "3"
+        "10",
+        "13",
+        "24"
       ],
       "atributos": {
         "taxonomia": {
           "campo": "RES_TAX_UC",
-          "valor": "tipic hapludands tipic fulvudands"
+          "valor": "tipic hapludands, humic dystrudepts"
         },
         "descripcion": {
           "campo": "CARACT_SUE",
-          "valor": "modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad"
+          "valor": "moderadamente profundos, acidos desaturados alto aluminio, baja fertilidad"
         },
         "profundidad": "moderadamente profundos",
-        "drenaje": "no declarado en CARACT_SUE; perfiles bien drenados",
-        "textura": "texturas medias",
-        "perfiles": "PuntoMuestreoSuelo: 4 de 4 bien drenados, 75-150 cm (LV-08 en V2: Typic Hapludands medial, 75-100 cm)"
+        "drenaje": "no declarado; perfiles bien drenados o excesivos",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 4 filas → 3 perfiles distintos (FG2 excesivo 75-100; SA-04 bien drenado 50-75; SA-05 bien drenado < 25): no cumple 7b ni 7c"
       },
-      "dudoso": false,
-      "sensibilidad": [],
-      "nota": "Andisoles de ceniza con texturas medias (decisión 3)"
+      "dudoso": true,
+      "sensibilidad": [
+        "C",
+        "D"
+      ],
+      "nota": "Andisol (Hapludands) sin textura declarada → B, como MQA (regla 5b). El alto aluminio no es capa restrictiva (decisión 13). Sensibilidad C y D (decisión 24)",
+      "perfiles_distintos": {
+        "filas": 4,
+        "n": 3,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "FG2",
+            "drenaje": "Excesivo (E)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "SA-04",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. superficial, 50-75 cm"
+          },
+          {
+            "id": "SA-05",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Muy superficial, <25cm"
+          }
+        ]
+      }
     },
     "AKB": {
       "grupo": "B",
@@ -100,123 +129,175 @@
         "profundidad": "moderadamente profundos",
         "drenaje": "no declarado; perfiles con drenaje moderado",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 2 de 2 con drenaje moderado, 75-150 cm"
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos con drenaje moderado, 75-150 cm (cumple 7b)"
       },
       "dudoso": true,
       "sensibilidad": [
         "C",
         "D"
       ],
-      "nota": "Andisol sin textura declarada → B; C como sensibilidad; todo dudoso reporta B y D (decisión 10)"
+      "nota": "Andisol sin textura declarada → B; C como sensibilidad; todo dudoso reporta B y D (decisión 10)",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 2,
+        "sube_B": true,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "LV-11",
+            "drenaje": "Moderado (M)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "LV-12",
+            "drenaje": "Moderado (M)",
+            "profundidad": "Profunda, 100-150 cm"
+          }
+        ]
+      }
     },
-    "MQA": {
+    "AKC": {
       "grupo": "B",
-      "regla": "5b",
+      "regla": "5",
       "decisiones": [
-        "10"
+        "3",
+        "22",
+        "24"
       ],
       "atributos": {
         "taxonomia": {
           "campo": "RES_TAX_UC",
-          "valor": "typic hapludands tipic dystrudepts"
+          "valor": "hidric fulvudands tipiz fulvudands"
         },
         "descripcion": {
           "campo": "CARACT_SUE",
-          "valor": "moderadamente  profundos, acidos baja fertilidad"
+          "valor": "moderadaente profundos acidos desaturados textiraas medias baja fertilidad"
         },
         "profundidad": "moderadamente profundos",
-        "drenaje": "no declarado",
-        "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 7 perfiles, 3 de 7 con < 50 cm (dudoso)"
+        "drenaje": "no declarado; perfiles moderadamente excesivos",
+        "textura": "texturas medias",
+        "perfiles": "PuntoMuestreoSuelo: 4 filas → 2 perfiles distintos (FG1 y FG9, moderadamente excesivos, 75-100 cm): cumple 7b"
       },
-      "dudoso": true,
+      "dudoso": false,
       "sensibilidad": [
-        "C",
-        "D"
+        "C"
       ],
-      "nota": "Andisol sin textura declarada → B; C como sensibilidad (decisión 10)"
+      "nota": "Andisol (Fulvudands) con texturas medias → B (regla 5, como MKA), confirmado por 2 perfiles distintos (regla 7b). 'Hydric' es retención de agua a 1.500 kPa, no régimen ácuico. Sensibilidad C (decisión 24)",
+      "perfiles_distintos": {
+        "filas": 4,
+        "n": 2,
+        "sube_B": true,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "FG1",
+            "drenaje": "moderado Excesivo (mE)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "FG9",
+            "drenaje": "moderado Excesivo (mE)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          }
+        ]
+      }
     },
-    "MQB": {
+    "AKD": {
+      "grupo": "D",
+      "regla": "7c",
+      "decisiones": [
+        "22",
+        "24"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "aquentic dystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "moderadamente profundos imperfectamente drenados acidos desaturados baja fertilidad"
+        },
+        "profundidad": "moderadamente profundos (descripción); perfiles < 25 cm",
+        "drenaje": "imperfectamente drenados (descripción); perfiles pobre y bien drenado",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, ambos < 25 cm (SA-11 Fluvaquentic Dystrudepts, pobre; SA-12 bien drenado), fuera del dominio IDF: cumple 7c"
+      },
+      "dudoso": false,
+      "sensibilidad": [
+        "C"
+      ],
+      "nota": "Cumple la regla de bajada de la decisión 22 → D (decisión 24). Sin ella sería C por drenaje imperfecto (regla 4), que queda como sensibilidad",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 2,
+        "sube_B": false,
+        "baja_D": true,
+        "lista": [
+          {
+            "id": "SA-11",
+            "drenaje": "Pobre (P)",
+            "profundidad": "Muy superficial, <25cm"
+          },
+          {
+            "id": "SA-12",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Muy superficial, <25cm"
+          }
+        ]
+      }
+    },
+    "MKA": {
       "grupo": "B",
-      "regla": "7b",
+      "regla": "5",
       "decisiones": [
-        "4",
-        "10"
+        "3"
       ],
       "atributos": {
         "taxonomia": {
           "campo": "RES_TAX_UC",
-          "valor": "typic dystrudepts humic dystrudepts"
+          "valor": "tipic hapludands tipic fulvudands"
         },
         "descripcion": {
           "campo": "CARACT_SUE",
-          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
+          "valor": "modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad"
         },
         "profundidad": "moderadamente profundos",
-        "drenaje": "no declarado; perfiles excesivamente drenados",
-        "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 2 de 2 excesivamente drenados, 100-150 cm"
+        "drenaje": "no declarado en CARACT_SUE; perfiles bien drenados",
+        "textura": "texturas medias",
+        "perfiles": "PuntoMuestreoSuelo: 4 perfiles distintos, bien drenados, 75-150 cm (LV-08 en V2: Typic Hapludands medial, 75-100 cm); también cumple 7b"
       },
-      "dudoso": true,
-      "sensibilidad": [
-        "C",
-        "D"
-      ],
-      "nota": "Manda la evidencia de los perfiles → B; C solo como sensibilidad (decisión 4)"
-    },
-    "MQD": {
-      "grupo": "C",
-      "regla": "7",
-      "decisiones": [
-        "10"
-      ],
-      "atributos": {
-        "taxonomia": {
-          "campo": "RES_TAX_UC",
-          "valor": "humic  dystrudepts oxic dystrudepts"
-        },
-        "descripcion": {
-          "campo": "CARACT_SUE",
-          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
-        },
-        "profundidad": "moderadamente profundos",
-        "drenaje": "no declarado",
-        "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 1 de 2 con 25-50 cm: no cumple la regla 7b"
-      },
-      "dudoso": true,
-      "sensibilidad": [
-        "B",
-        "D"
-      ],
-      "nota": "Sin evidencia de perfiles para B → C; sensibilidad B y D (decisión 10)"
-    },
-    "MQE": {
-      "grupo": "C",
-      "regla": "7",
-      "decisiones": [
-        "10"
-      ],
-      "atributos": {
-        "taxonomia": {
-          "campo": "RES_TAX_UC",
-          "valor": "humic  dystrudepts oxic dystrudepts"
-        },
-        "descripcion": {
-          "campo": "CARACT_SUE",
-          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
-        },
-        "profundidad": "moderadamente profundos",
-        "drenaje": "no declarado",
-        "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 1 de 2 con 25-50 cm: no cumple la regla 7b"
-      },
-      "dudoso": true,
-      "sensibilidad": [
-        "B",
-        "D"
-      ],
-      "nota": "Sin evidencia de perfiles para B → C; sensibilidad B y D (decisión 10)"
+      "dudoso": false,
+      "sensibilidad": [],
+      "nota": "Andisoles de ceniza con texturas medias (decisión 3)",
+      "perfiles_distintos": {
+        "filas": 4,
+        "n": 4,
+        "sube_B": true,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "LV-05",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "LV-08",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "LV-09",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "LV-15",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Profunda, 100-150 cm"
+          }
+        ]
+      }
     },
     "MKB": {
       "grupo": "D",
@@ -236,11 +317,75 @@
         "profundidad": "superficiales (contacto lítico)",
         "drenaje": "no declarado",
         "textura": "material orgánico",
-        "perfiles": "PuntoMuestreoSuelo: 2 perfiles, 25-75 cm"
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 25-75 cm (1 con < 50 cm): no cumple 7c"
       },
       "dudoso": false,
       "sensibilidad": [],
-      "nota": "Lithic y orgánico sobre roca: capa restrictiva somera → D (NEH-630 criterio 1)"
+      "nota": "Lithic y orgánico sobre roca: capa restrictiva somera → D (NEH-630 criterio 1)",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 2,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "SA-14",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. superficial, 50-75 cm"
+          },
+          {
+            "id": "SA-15",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          }
+        ]
+      }
+    },
+    "MKC": {
+      "grupo": "B",
+      "regla": "7b",
+      "decisiones": [
+        "22",
+        "24"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "lithic hapludands tipic haplfibrist"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "superficales, organicos muy acidos desaturados"
+        },
+        "profundidad": "superficiales (descripción); perfiles 75-100 cm",
+        "drenaje": "no declarado; perfiles moderadamente excesivo y bien drenado",
+        "textura": "material orgánico (descripción)",
+        "perfiles": "PuntoMuestreoSuelo: 4 filas → 2 perfiles distintos (FG3 Humic Dystrudepts, moderadamente excesivo; FG4 Typic Hapludands, bien drenado; ambos 75-100 cm): cumple 7b"
+      },
+      "dudoso": true,
+      "sensibilidad": [
+        "C",
+        "D"
+      ],
+      "nota": "Regla 7b literal con perfiles distintos → B (decisión 24); los perfiles contradicen la descripción (Lithic, orgánicos, superficiales), por eso dudosa con sensibilidad C y D. OJO: con la asignación por componentes (decisión 11) el componente dominante 'lithic hapludands' pasa a D, así que en una cuenca la distribución efectiva sería D 100 %; queda señalado para Ingeniería BIAR (no toca La Iguana, V1 ni V2)",
+      "perfiles_distintos": {
+        "filas": 4,
+        "n": 2,
+        "sube_B": true,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "FG3",
+            "drenaje": "moderado Excesivo (mE)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "FG4",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          }
+        ]
+      }
     },
     "MKD": {
       "grupo": "D",
@@ -260,24 +405,380 @@
         "profundidad": "superficiales",
         "drenaje": "mal drenados, nivel freático alto",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 4 de 5 con < 50 cm (coherente con D por profundidad)"
+        "perfiles": "PuntoMuestreoSuelo: 5 perfiles distintos, 4 con < 50 cm: no cumple 7c (no todos); D por la regla 3"
       },
       "dudoso": false,
       "sensibilidad": [],
-      "nota": "Nivel freático alto y gran grupo ácuico; dual → D (decisión 1; reglas 2 y 3)"
+      "nota": "Nivel freático alto y gran grupo ácuico; dual → D (decisión 1; reglas 2 y 3)",
+      "perfiles_distintos": {
+        "filas": 5,
+        "n": 5,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "LV-01",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Muy superficial, <25cm"
+          },
+          {
+            "id": "LV-02",
+            "drenaje": "Moderado (M)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "LV-04",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "LV-13",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Profunda, 100-150 cm"
+          },
+          {
+            "id": "LV-14",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          }
+        ]
+      }
+    },
+    "MLA": {
+      "grupo": "B",
+      "regla": "5b",
+      "decisiones": [
+        "10",
+        "24"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "typic fulvudands humicdystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "profundos pedregosos acidos desaturados baja fertilidad"
+        },
+        "profundidad": "profundos",
+        "drenaje": "no declarado; perfiles bien drenado y moderado",
+        "textura": "no declarada (pedregosos)",
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos (LV-07 bien drenado 75-100; LV-03 moderado 25-50, pedregosidad 15-50 %): no cumple 7b ni 7c"
+      },
+      "dudoso": false,
+      "sensibilidad": [
+        "C"
+      ],
+      "nota": "Andisol (Fulvudands) profundo sin textura declarada → B (regla 5b). La pedregosidad no es capa restrictiva: NEH-630 cap. 7 solo cuenta capas que impiden el paso del agua (decisión 24). Sensibilidad C",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 2,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "LV-03",
+            "drenaje": "Moderado (M)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "LV-07",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          }
+        ]
+      }
+    },
+    "MQA": {
+      "grupo": "B",
+      "regla": "5b",
+      "decisiones": [
+        "10"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "typic hapludands tipic dystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "moderadamente  profundos, acidos baja fertilidad"
+        },
+        "profundidad": "moderadamente profundos",
+        "drenaje": "no declarado",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 7 filas → 6 perfiles distintos, 3 de 6 con < 50 cm: no cumple 7b ni 7c"
+      },
+      "dudoso": true,
+      "sensibilidad": [
+        "C",
+        "D"
+      ],
+      "nota": "Andisol sin textura declarada → B; C como sensibilidad (decisión 10)",
+      "perfiles_distintos": {
+        "filas": 7,
+        "n": 6,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "FG8",
+            "drenaje": "Excesivo (E)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "SA-01",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Profunda, 100-150 cm"
+          },
+          {
+            "id": "SA-02",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "SA-03",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. superficial, 50-75 cm"
+          },
+          {
+            "id": "SA-07",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "SA-08",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Muy superficial, <25cm"
+          }
+        ]
+      }
+    },
+    "MQB": {
+      "grupo": "C",
+      "regla": "7",
+      "decisiones": [
+        "10",
+        "22"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "typic dystrudepts humic dystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
+        },
+        "profundidad": "moderadamente profundos",
+        "drenaje": "no declarado; perfiles excesivamente drenados",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 2 filas → 1 perfil distinto (FG7: excesivo, 100-150 cm)"
+      },
+      "dudoso": true,
+      "sensibilidad": [
+        "B",
+        "D"
+      ],
+      "nota": "Decisión 22 (revisa la 4): 1 perfil distinto (FG7, filas fid 45 y 82), no 2 → no cumple la regla 7b; sin Andisol dominante ni textura declarada → C (regla 7). B como sensibilidad (escenario MQB_B); como caso dudoso reporta también D (decisión 10)",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 1,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "FG7",
+            "drenaje": "Excesivo (E)",
+            "profundidad": "Profunda, 100-150 cm"
+          }
+        ]
+      }
+    },
+    "MQC": {
+      "grupo": "C",
+      "regla": "7",
+      "decisiones": [
+        "10",
+        "22",
+        "24"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "typic dystrudepts humic dystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
+        },
+        "profundidad": "moderadamente profundos",
+        "drenaje": "no declarado; perfiles bien drenados o moderadamente excesivos",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 3 perfiles distintos (FG5 y FG6 75-100 cm; SA-09 Lithic Hapludands 50-75 cm): no cumple 7b ni 7c"
+      },
+      "dudoso": true,
+      "sensibilidad": [
+        "B",
+        "D"
+      ],
+      "nota": "Mismos taxones y descripción que MQB, sin Andisol dominante ni textura → C (regla 7); sensibilidad B y D (decisión 24)",
+      "perfiles_distintos": {
+        "filas": 3,
+        "n": 3,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "FG5",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "FG6",
+            "drenaje": "moderado Excesivo (mE)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          },
+          {
+            "id": "SA-09",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. superficial, 50-75 cm"
+          }
+        ]
+      }
+    },
+    "MQD": {
+      "grupo": "C",
+      "regla": "7",
+      "decisiones": [
+        "10"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "humic  dystrudepts oxic dystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
+        },
+        "profundidad": "moderadamente profundos",
+        "drenaje": "no declarado",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 1 con 25-50 cm: no cumple 7b ni 7c"
+      },
+      "dudoso": true,
+      "sensibilidad": [
+        "B",
+        "D"
+      ],
+      "nota": "Sin evidencia de perfiles para B → C; sensibilidad B y D (decisión 10)",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 2,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "LV-06",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "LV-10",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Mod. profunda, 75-100 cm"
+          }
+        ]
+      }
+    },
+    "MQE": {
+      "grupo": "C",
+      "regla": "7",
+      "decisiones": [
+        "10"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "humic  dystrudepts oxic dystrudepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "moderadamente profundos acidos desaturados baja fertilidad"
+        },
+        "profundidad": "moderadamente profundos",
+        "drenaje": "no declarado",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 1 con 25-50 cm: no cumple 7b ni 7c"
+      },
+      "dudoso": true,
+      "sensibilidad": [
+        "B",
+        "D"
+      ],
+      "nota": "Sin evidencia de perfiles para B → C; sensibilidad B y D (decisión 10)",
+      "perfiles_distintos": {
+        "filas": 2,
+        "n": 2,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "SA-10",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Superficial, 25-50 cm"
+          },
+          {
+            "id": "SA-13",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Profunda, 100-150 cm"
+          }
+        ]
+      }
+    },
+    "MQF": {
+      "grupo": "D",
+      "regla": "3",
+      "decisiones": [
+        "1",
+        "24"
+      ],
+      "atributos": {
+        "taxonomia": {
+          "campo": "RES_TAX_UC",
+          "valor": "typic udfluvents typic endoaquepts"
+        },
+        "descripcion": {
+          "campo": "CARACT_SUE",
+          "valor": "superficiales mal drenados nivel freatico inundables baja fertilidad"
+        },
+        "profundidad": "superficiales",
+        "drenaje": "mal drenados, nivel freático, inundables",
+        "textura": "no declarada",
+        "perfiles": "PuntoMuestreoSuelo: 1 perfil distinto (SA-06), no representativo (rotulado Alc-1): no cumple 7b ni 7c"
+      },
+      "dudoso": false,
+      "sensibilidad": [],
+      "nota": "Mal drenados con nivel freático e inundables; Endoaquepts es gran grupo ácuico; dual → D (regla 3, decisión 1; decisión 24). Algunos polígonos tienen ID_UN_GEOM = ZU, pero SIMB_U_CAR = VA-a1 y atributos de suelo: son MQF",
+      "perfiles_distintos": {
+        "filas": 1,
+        "n": 1,
+        "sube_B": false,
+        "baja_D": false,
+        "lista": [
+          {
+            "id": "SA-06",
+            "drenaje": "Bien drenado (B)",
+            "profundidad": "Muy superficial, <25cm"
+          }
+        ]
+      }
     }
   },
   "unidades_sin_asignar": {
-    "lista": [
-      "AKA",
-      "AKC",
-      "AKD",
-      "MKC",
-      "MLA",
-      "MQC",
-      "MQF"
-    ],
-    "motivo": "No tocan La Iguana, V1 ni V2 y no tienen decisión de Ingeniería BIAR. Una cuenca que las toque → error que nombra la unidad. V3 no está delimitada: su punto de cierre falta (diagnóstico §7)"
+    "lista": [],
+    "motivo": "Desde C3-3c (decisión 24) todas las unidades de la capa Suelo del POMCA tienen HSG. Una unidad que no esté en la tabla → error que la nombra"
   },
   "escenarios": {
     "ZU_C": {
@@ -287,12 +788,12 @@
       "decision": "2",
       "descripcion": "Zona urbana ZU = C"
     },
-    "MQB_C": {
+    "MQB_B": {
       "cambios": {
-        "MQB": "C"
+        "MQB": "B"
       },
-      "decision": "4",
-      "descripcion": "MQB = C"
+      "decision": "22",
+      "descripcion": "MQB = B (asignación de la decisión 4, revisada por la 22)"
     },
     "AKB_MQA_C": {
       "cambios": {
@@ -307,7 +808,7 @@
         "dudosos": "B"
       },
       "decision": "10",
-      "descripcion": "Unidades dudosas (AKB, MQA, MQB, MQD, MQE) todas en B"
+      "descripcion": "Unidades dudosas (AKA, AKB, MKC, MQA, MQB, MQC, MQD, MQE) todas en B"
     },
     "dudosos_C": {
       "cambios": {
@@ -324,5 +825,59 @@
       "descripcion": "Unidades dudosas todas en D"
     }
   },
-  "sha256_contenido": "9b8a006fc43b3c97f273117fc156c3db34e49da0d44728e4ac6408e1ff19b24a"
+  "sha256_contenido": "380754e72793902f102427294065cc4f2232dee500d4da8d6d54c7c79e3672db",
+  "cambios": [
+    {
+      "version": "1.1",
+      "unidad": "R4-C3-3c",
+      "decision": "22",
+      "cambio": "La evidencia de perfiles solo cuenta perfiles DISTINTOS de PuntoMuestreoSuelo (46 filas → 39 perfiles) y es simétrica: sube a B (regla 7b) o baja a D (regla 7c, nueva). Se reevaluaron todas las unidades. MQB pasa de B (regla 7b, decisión 4) a C (regla 7): tiene 1 perfil distinto, no 2. B queda como sensibilidad (escenario MQB_B, que sustituye a MQB_C). Ninguna otra unidad cambia de grupo"
+    },
+    {
+      "version": "1.1",
+      "unidad": "R4-C3-3c",
+      "decision": "24",
+      "cambio": "Asignadas las siete unidades que estaban en unidades_sin_asignar: AKA B, AKC B, AKD D (regla 7c), MKC B (regla 7b literal), MLA B, MQC C y MQF D"
+    }
+  ],
+  "perfiles": {
+    "capa": "PuntoMuestreoSuelo",
+    "clave_perfil_distinto": "ID_PER_SUE + geometría del punto (WKB): filas con el mismo identificador y la misma geometría son un solo perfil (los 7 repetidos tienen además los mismos atributos)",
+    "filas": 46,
+    "perfiles_distintos": 39,
+    "repetidos_id_fid": {
+      "FG1": [
+        41,
+        48
+      ],
+      "FG2": [
+        42,
+        49
+      ],
+      "FG3": [
+        43,
+        78
+      ],
+      "FG4": [
+        44,
+        79
+      ],
+      "FG7": [
+        45,
+        82
+      ],
+      "FG8": [
+        46,
+        83
+      ],
+      "FG9": [
+        47,
+        84
+      ]
+    },
+    "drenaje_moderado_a_excesivo": "Excesivo (E), moderado Excesivo (mE), Bien drenado (B), Moderado (M). Es la lectura de 'bien drenados' de la decisión 22, igual que la regla 7b de la decisión 4",
+    "drenaje_pobre": "Pobre (P), Muy pobre (MP)",
+    "orden": "Las reglas 7b y 7c se evalúan sobre todas las unidades y, si se cumplen, deciden el grupo por encima de la descripción de la UCS (decisiones 22 y 24); si no, decide la primera regla 1-7 que se cumple. La tabla guarda los perfiles distintos de cada unidad y hf_geo/hsg_ucs.py recalcula la evidencia al cargar",
+    "evidencia": "docs/hidrologia/R4_C3/salidas/c3_3b/ficha_unidades_pomca.json → recuento_por_unidad_todas (ficha_unidades_pomca.py, SHA-256 9c807b75…02c6ac77, igual en la corrida de C3-3c)"
+  }
 }

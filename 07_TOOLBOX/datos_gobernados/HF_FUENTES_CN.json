@@ -1,16 +1,18 @@
 {
   "identificador": "HF_FUENTES_CN",
-  "version": "1.2",
-  "unidad": "R4-C3-1; revisión R4-C3-2 (decisión 19); revisión R4-C3-3b (fuente SIATA de contraste)",
+  "version": "1.3",
+  "unidad": "R4-C3-1; revisión R4-C3-2 (decisión 19); revisión R4-C3-3b (fuente SIATA de contraste); revisión R4-C3-3c (decisiones 23 y 25)",
   "fecha": "2026-12-07",
-  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.0, §4.1, §4.2.1, §7.6 y decisiones 5, 6, 7, 14 y 19 de §7.1",
+  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.0, §4.1, §4.2.1, §7.6 y decisiones 5, 6, 7, 14, 19, 23 y 25 de §7.1",
   "cambios": [
+    {"version": "1.3", "unidad": "R4-C3-3c", "decision": "23", "cambio": "La admisibilidad es solo documental; el rol (principal, respaldo, contraste, histórica, descartada) decide el uso. El validador ya no añade el rol histórico o descartado como motivo, y los límites de uso pasan de `bloqueos` a `condiciones`: Esri/IO 2024 ('solo contraste', igual que SIATA) y SINCHI ('fuera del dominio'). Recalculado: Esri sigue pendiente (falta el documento fuente) y SINCHI sigue no admisible (falta documento y SHA-256). Las fuentes históricas y descartadas llevan su rol como estado"},
+    {"version": "1.3", "unidad": "R4-C3-3c", "decision": "25", "cambio": "La cobertura AMVA 2022-2023 se mantiene como candidata principal: SIATA no muestra crecimiento urbano relevante 2022-2026. La diferencia de área urbana SIATA frente a AMVA queda registrada como contraste (observaciones de cobertura_amva_2022_2023)"},
     {"version": "1.2", "unidad": "R4-C3-3b", "decision": null, "cambio": "Registrada la serie SIATA 'Coberturas del Suelo' 2019-2026 (DOI 10.83041/DPUYLE, v1.1) como cobertura de contraste (cobertura_siata_lclu_2019_2026). Seis clases adaptadas de CORINE: no sirve para las filas TR-55 y no entra en el CN. La admisibilidad la calcula el validador"},
     {"version": "1.1", "unidad": "R4-C3-2", "decision": "19", "cambio": "El respaldo de cobertura pasa de IDEAM CLC 2020 (cobertura_ideam_clc_2020, eliminada: no estaba en disco y no aporta frente a la versión 2024 con la misma leyenda) a IDEAM Cobertura de la Tierra 100K Periodo 2024 (cobertura_ideam_clc_2024). Motivo: para diseño se usa la cobertura oficial más reciente"},
     {"version": "1.1", "unidad": "R4-C3-2", "decision": null, "cambio": "Registrada como descartada la capa Coberturas_de_la_Tierra_2023_SI_Escala_1_25000 (cobertura_sinchi_2023_amazonia): fuera del dominio (Amazonía, SINCHI)"}
   ],
   "admisibilidad": {
-    "criterio": "Mismo esquema que la red IDF (R4_CRITERIOS_HIDROLOGICOS.md §C2): una fuente es admisible solo si consta su entidad responsable, el documento fuente identificado por SHA-256, la escala o resolución, el año, el CRS y el SHA-256 de cada archivo (directo o mediante un MANIFIESTO_SHA256.csv identificado por su SHA-256), y no tiene bloqueos. Las fuentes históricas y descartadas nunca son admisibles. 07_TOOLBOX/hf_geo/catalogo_cn.py recalcula esta evaluación y rechaza el archivo si no coincide con `admisible`",
+    "criterio": "Mismo esquema que la red IDF (R4_CRITERIOS_HIDROLOGICOS.md §C2): una fuente es admisible solo si consta su entidad responsable, el documento fuente identificado por SHA-256, la escala o resolución, el año, el CRS y el SHA-256 de cada archivo (directo o mediante un MANIFIESTO_SHA256.csv identificado por su SHA-256), y no tiene bloqueos documentales. Decisión 23: la admisibilidad es solo documental y el rol decide el uso (solo la principal o la de respaldo calculan el CN; contraste, histórica y descartada no); los límites de uso van en `condiciones`. 07_TOOLBOX/hf_geo/catalogo_cn.py recalcula esta evaluación y rechaza el archivo si no coincide con `admisible`",
     "combinada": "Decisión 7: el CN de C3 hereda la condición de la cobertura. Mientras no esté en disco el documento de fuente de AMVA 2022-2023 o de IDEAM Cobertura de la Tierra 100K Periodo 2024 (decisión 19), el CN de C3 es provisional y el motor no lo usa por defecto"
   },
   "ubicaciones": {
@@ -48,6 +50,7 @@
       "motivos_no_admisible": ["falta entidad responsable", "falta documento fuente identificado por SHA-256", "falta escala o resolución"],
       "pendiente": "Documento de fuente del AMVA (entidad, insumo, escala, fecha y método CORINE). Si no aparece, C3 se implementa con IDEAM Cobertura de la Tierra 100K Periodo 2024 (respaldo, decisión 19)",
       "condiciones": [],
+      "observaciones": ["Decisión 25 (2026-12-07): se mantiene como candidata principal. La serie SIATA 2019-2026 (cobertura_siata_lclu_2019_2026, contraste) no muestra crecimiento urbano relevante 2022-2026: el tejido urbano continuo crece poco (+6,5 % La Iguana, +15,7 % V1, +3,1 % V2, relativo) y las caídas del urbano total en V1 (−22,4 %) y V2 (−3,7 %) vienen del tejido discontinuo, que SIATA reporta como confusión con bosque. La Iguana: +1,2 % en cuatro años", "Contraste registrado (sin cambio de CN): en 2022 el área urbana SIATA (Codigo 0 + 1) supera a la suma CORINE 1.x de esta capa en +499,61 ha (+30 %) en La Iguana, +44,77 ha (+31 %) en V1 y +615,83 ha (+59 %) en V2; el solape es del 87-90 % de la mancha AMVA y la partición continuo/discontinuo está invertida entre las dos fuentes. Detalle: docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.6 y R4_C3/salidas/c3_3b/siata_coberturas.json"],
       "notas": "Los .sbn/.sbx están solo en la nube y no se leyeron (índices espaciales; no son datos)"
     },
     {
@@ -102,12 +105,12 @@
         {"archivo": "D:\\Google earth\\Cobertura_18N_20240101-20241231.tif", "bytes": 224558833, "sha256": "421a99e47c34541a522b0c29c2d89310de8668cd0700cb28ff2f9369a28ad17f"}
       ],
       "manifiesto": null,
-      "bloqueos": ["solo contraste: la leyenda no distingue densidad urbana ni condición hidrológica, no sirve para las filas TR-55"],
+      "bloqueos": [],
       "estado": "pendiente",
       "admisible": false,
-      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "bloqueo: solo contraste: la leyenda no distingue densidad urbana ni condición hidrológica, no sirve para las filas TR-55"],
+      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256"],
       "pendiente": "Registrar la descarga (Esri Living Atlas: URL, versión y fecha; licencia CC BY 4.0)",
-      "condiciones": [],
+      "condiciones": ["Solo contraste (rol, decisión 23): la leyenda no distingue densidad urbana ni condición hidrológica, no sirve para las filas TR-55; no entra en el CN (producir_hsg solo acepta principal o respaldo)"],
       "notas": ""
     },
     {
@@ -193,12 +196,12 @@
       "carpeta": "D:\\OneDrive - AREA METROPOLITANA DEL VALLE DE ABURRA\\Ortofoto2021_Cobertura2022_23\\Coberturas_de_la_Tierra_2023_SI_Escala_1_25000 (318 MB)",
       "archivos": [],
       "manifiesto": null,
-      "bloqueos": ["fuera del dominio (Amazonía, SINCHI)"],
+      "bloqueos": [],
       "estado": "descartada",
       "admisible": false,
-      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "falta SHA-256 de cada archivo", "rol descartada: no se usa para calcular", "bloqueo: fuera del dominio (Amazonía, SINCHI)"],
+      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "falta SHA-256 de cada archivo"],
       "pendiente": null,
-      "condiciones": [],
+      "condiciones": ["Descartada (rol, decisión 23): fuera del dominio (Amazonía, SINCHI); no cubre el Valle de Aburrá"],
       "notas": "Registro de Ingeniería BIAR (2026-12-06, sin decisión nueva). Linaje del .shp.xml: C:\\sinchi\\…, labsigysr, 6 SIATAC\\…MAC_DatosAbiertos. Extensión del .shx: X −76,4936 a −67,7062; Y −0,1360 a 4,1676 (GCS SIRGAS): Amazonía, no cubre el Valle de Aburrá. No se leyó completa (318 MB) y no se calculó SHA-256"
     },
     {
@@ -226,7 +229,7 @@
       "bloqueos": [],
       "estado": "historica",
       "admisible": false,
-      "motivos_no_admisible": ["falta entidad responsable", "falta documento fuente identificado por SHA-256", "falta escala o resolución", "rol historica: no se usa para calcular"],
+      "motivos_no_admisible": ["falta entidad responsable", "falta documento fuente identificado por SHA-256", "falta escala o resolución"],
       "pendiente": null,
       "condiciones": [],
       "notas": "Material de un curso de SIG, sin entidad, escala ni método (diagnóstico §3). Solo línea base histórica del 79,07"
@@ -335,7 +338,7 @@
       "bloqueos": [],
       "estado": "historica",
       "admisible": false,
-      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "falta año", "falta CRS", "rol historica: no se usa para calcular"],
+      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "falta año", "falta CRS"],
       "pendiente": null,
       "condiciones": [],
       "notas": "Método no NEH-630 y sin cruce espacial (diagnóstico §2.2). Solo línea base histórica del 79,07"
@@ -357,11 +360,11 @@
       "bloqueos": [],
       "estado": "descartada",
       "admisible": false,
-      "motivos_no_admisible": ["falta entidad responsable", "falta documento fuente identificado por SHA-256", "falta escala o resolución", "falta año", "falta CRS", "rol descartada: no se usa para calcular"],
+      "motivos_no_admisible": ["falta entidad responsable", "falta documento fuente identificado por SHA-256", "falta escala o resolución", "falta año", "falta CRS"],
       "pendiente": null,
       "condiciones": [],
       "notas": "GDB vacía: solo tablas de sistema, sin clases ni dominios (diagnóstico §4.2.1)"
     }
   ],
-  "sha256_contenido": "e38859b4902fc5629f18a09c38f571cc36bb330adcac18c264c806dc8fb0f4cc"
+  "sha256_contenido": "1bfa0ab81ece64683a1bcab7cda68c3ac594abc59ced10c4be71ff747e8f0ac3"
 }

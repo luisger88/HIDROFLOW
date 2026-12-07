@@ -1,0 +1,163 @@
+{
+ "descripcion": "Cifras de referencia de R4-C3-3c (decisiones 22-25): salida de hf_geo.producir_hsg con HF_HSG_UCS v1.1 sobre las cuencas de la línea base (cobertura AMVA 2022-2023 × POMCA Suelo, verificadas por SHA-256). Dos corridas, mismo SHA-256 de hsg_cn.json. Las pruebas comparan el cálculo con el fixture pomca_amva_piezas_cuencas.json contra estas cifras",
+ "tablas": {
+  "HF_CN_CATALOGO_TR55": {
+   "version": "1.1",
+   "sha256_contenido": "d53d5322d4ca2dc846c41d49c2344850b37430c1678f6872636dc74daba941c3"
+  },
+  "HF_CN_MAPEO_CORINE_N3": {
+   "version": "1.1",
+   "sha256_contenido": "d31e14a94add016dee0ebf1803aa52c34ebdc7a614e6a79d3c8edcd7f8cbf137"
+  },
+  "HF_HSG_UCS": {
+   "version": "1.1",
+   "sha256_contenido": "380754e72793902f102427294065cc4f2232dee500d4da8d6d54c7c79e3672db"
+  }
+ },
+ "cuencas": {
+  "IGUANA": {
+   "cuenca_geojson_sha256": "61e290d6ca6b27071d4a107c7ce6f498adb4107382ae21162a1223101eccf43e",
+   "estado": "provisional",
+   "cn": 68.82,
+   "cn_4d": 68.8203,
+   "hsg_pct_area_cruzada": {
+    "B": 90.0,
+    "C": 0.07,
+    "D": 9.93
+   },
+   "cruce_cubre_pct": 99.86,
+   "unidades_suelo": {
+    "MKA": [
+     "B",
+     72.67
+    ],
+    "AKB": [
+     "B",
+     13.95
+    ],
+    "ZU": [
+     "D",
+     9.86
+    ],
+    "MQA": [
+     "B",
+     3.38
+    ],
+    "MKB": [
+     "D",
+     0.07
+    ],
+    "MQE": [
+     "C",
+     0.07
+    ]
+   },
+   "sensibilidades": {
+    "ZU_C": 68.67,
+    "MQB_B": 68.82,
+    "AKB_MQA_C": 70.82,
+    "dudosos_B": 68.82,
+    "dudosos_C": 70.82,
+    "dudosos_D": 71.77,
+    "mosaicos_primero70": 68.86,
+    "mosaicos_ultimo70": 68.78,
+    "afloramientos_suelo_desnudo": 68.82,
+    "industriales_comercial_85": 68.83
+   },
+   "hsg_cn_json_sha256": "8968a0c763b7e8f4efcc710d9adc2406923d238948839b9c81dd35395fde26d0",
+   "hsg_cuenca_geojson_sha256": "af7d1602c6321a70f639c6270266a83882a4eba0e051b209f1b46bdbd7483306"
+  },
+  "V1": {
+   "cuenca_geojson_sha256": "b4707a1f07fc98377cfa10b0620787bd820dde3c53f35991cdc2c551bc301d34",
+   "estado": "provisional",
+   "cn": 67.39,
+   "cn_4d": 67.3863,
+   "hsg_pct_area_cruzada": {
+    "B": 45.43,
+    "C": 42.84,
+    "D": 11.73
+   },
+   "cruce_cubre_pct": 99.57,
+   "unidades_suelo": {
+    "MKA": [
+     "B",
+     45.43
+    ],
+    "MQB": [
+     "C",
+     37.53
+    ],
+    "ZU": [
+     "D",
+     11.73
+    ],
+    "MQD": [
+     "C",
+     5.31
+    ]
+   },
+   "sensibilidades": {
+    "ZU_C": 67.26,
+    "MQB_B": 61.75,
+    "AKB_MQA_C": 67.39,
+    "dudosos_B": 61.28,
+    "dudosos_C": 67.39,
+    "dudosos_D": 70.26,
+    "mosaicos_primero70": 67.39,
+    "mosaicos_ultimo70": 67.39,
+    "afloramientos_suelo_desnudo": 67.39,
+    "industriales_comercial_85": 67.39
+   },
+   "hsg_cn_json_sha256": "55f7f5142efe37df1ab8ecc6a943ae67c00ec9ba5db0298f11100847bfb50c78",
+   "hsg_cuenca_geojson_sha256": "87728a62f3eb25816a5d80bf9135a4fbb209e35592f488506d80f12ba395abb4"
+  },
+  "V2": {
+   "cuenca_geojson_sha256": "26ccc5f5c35d8a5c8bc134c726984a9d85547fcc72fa3f4246634c243993a043",
+   "estado": "provisional",
+   "cn": 68.11,
+   "cn_4d": 68.1101,
+   "hsg_pct_area_cruzada": {
+    "B": 75.54,
+    "C": 13.3,
+    "D": 11.16
+   },
+   "cruce_cubre_pct": 99.55,
+   "unidades_suelo": {
+    "MKA": [
+     "B",
+     75.54
+    ],
+    "MQB": [
+     "C",
+     11.34
+    ],
+    "ZU": [
+     "D",
+     10.24
+    ],
+    "MQD": [
+     "C",
+     1.96
+    ],
+    "MKD": [
+     "D",
+     0.92
+    ]
+   },
+   "sensibilidades": {
+    "ZU_C": 67.99,
+    "MQB_B": 66.56,
+    "AKB_MQA_C": 68.11,
+    "dudosos_B": 66.31,
+    "dudosos_C": 68.11,
+    "dudosos_D": 68.95,
+    "mosaicos_primero70": 68.12,
+    "mosaicos_ultimo70": 68.1,
+    "afloramientos_suelo_desnudo": 68.11,
+    "industriales_comercial_85": 68.11
+   },
+   "hsg_cn_json_sha256": "a7240257e80a1110ad2e9b26f839c99ee53eadb68e3d9f1c0bdda51996011bf1",
+   "hsg_cuenca_geojson_sha256": "e7140046144055d3430e1aac1aeabd514229b58a432a8739e46cc62983e6c7b4"
+  }
+ }
+}

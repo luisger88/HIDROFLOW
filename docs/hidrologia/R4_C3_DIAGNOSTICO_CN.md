@@ -16,13 +16,19 @@ Base: `R4_CRITERIOS_HIDROLOGICOS.md` (C3, y la admisibilidad de C2 aplicada por 
   - **Respaldo: IGAC `ANTIOQUIA_SUELOS_VF`.** No es admisible hasta tener la descarga oficial.
   - `Suelos_Zonificación_Tierras.gdb` está vacía.
   - HYSOGs250m: pendiente.
-  - **CN AMVA × POMCA: La Iguana 68,82 · V1 61,75 · V2 66,56** (decisiones BIAR 1-14 de §7.1). Con IGAC: 73,21 · 71,90 · 69,42.
+  - **CN AMVA × POMCA: La Iguana 68,82 · V1 67,39 · V2 68,11** (decisiones BIAR 1-25 de §7.1; C3-3c). Con IGAC: 73,21 · 71,90 · 69,42.
   - **Es CN provisional:** hereda la condición de la cobertura (decisión 7). El motor no lo usa por defecto hasta que esté en disco el documento de fuente AMVA 2022-2023 o IDEAM Cobertura de la Tierra 2024.
 - **C3-3b (2026-12-07, solo diagnóstico):**
   - §7.5: propuesta de HSG para las 7 unidades del POMCA sin decisión, **pendiente de decisión de Ingeniería BIAR**.
   - Además, se observa que `PuntoMuestreoSuelo` repite 7 perfiles: `MQB` tiene 1 perfil distinto, no 2, lo que toca la decisión 4.
   - §7.6: serie SIATA 2019-2026 registrada como cobertura de **contraste**. El área urbana SIATA de 2022 supera a la de AMVA 1.x entre un 30 y un 59 %.
-  - Ningún CN cambia.
+  - Ningún CN cambia en C3-3b.
+- **C3-3c (2026-12-07): decisiones 22-25 de Ingeniería BIAR aplicadas (§7.1, §7.4):**
+  - **Decisión 22:** la evidencia de perfiles solo cuenta perfiles **distintos** (clave `ID_PER_SUE` + geometría: 46 filas → 39 perfiles) y es simétrica (sube a B, regla 7b; baja a D, regla 7c). Se reevaluaron todas las unidades. **`MQB` pasa de B a C** (1 perfil distinto); B queda como sensibilidad.
+  - **Decisión 24:** las siete unidades sin decisión ya tienen HSG: `AKA` B, `AKC` B, `AKD` D, `MKC` B, `MLA` B, `MQC` C, `MQF` D. Ninguna toca las tres cuencas.
+  - **Decisión 23:** la admisibilidad es solo documental; el rol decide el uso. Esri 2024 sigue pendiente, ahora solo por el documento fuente.
+  - **Decisión 25:** AMVA 2022-2023 sigue como cobertura principal candidata; la diferencia con SIATA queda como contraste.
+  - **CN provisional:** La Iguana **68,82** (no cambia), V1 **61,75 → 67,39**, V2 **66,56 → 68,11**.
 - **Doble conteo confirmado:** las filas urbanas de TR-55 ya incluyen el % impermeable. Aplicar además la mezcla de `calcCNdinamico` sube el CN entre 4,5 y 5,3 puntos en las tres cuencas (§6).
 
 ---
@@ -158,7 +164,7 @@ Sirve como **línea base histórica**, igual que las huellas de R2/R3.
 
 | Componente | Principal | Respaldo | Contraste | Histórico | Estado |
 |---|---|---|---|---|---|
-| Cobertura | **AMVA Coberturas 2022-2023** (CORINE N3) | **IDEAM Cobertura de la Tierra 100K Periodo 2024, 1:100.000** (decisión 19; antes CLC 2020): misma leyenda CORINE nivel 3, mismo mapeo a TR-55 (C3-2) | Esri/IO LULC 2024 (10 m) | `coberturas96` (origen del 79,07) | AMVA: admisibilidad **PENDIENTE** del documento de fuente del AMVA (entidad, escala, fecha, método). **Si el documento no aparece, C3 se implementa con la cobertura IDEAM 2024** (decisión 19) |
+| Cobertura | **AMVA Coberturas 2022-2023** (CORINE N3) | **IDEAM Cobertura de la Tierra 100K Periodo 2024, 1:100.000** (decisión 19; antes CLC 2020): misma leyenda CORINE nivel 3, mismo mapeo a TR-55 (C3-2) | Esri/IO LULC 2024 (10 m) | `coberturas96` (origen del 79,07) | AMVA: admisibilidad **PENDIENTE** del documento de fuente del AMVA (entidad, escala, fecha, método). **Si el documento no aparece, C3 se implementa con la cobertura IDEAM 2024** (decisión 19). **Decisión 25:** AMVA sigue como candidata principal; SIATA 2019-2026 (contraste, §7.6) no muestra crecimiento urbano relevante 2022-2026 |
 | Suelo | **POMCA Aburrá** (`GDB_POMCA_2701_01.gdb`, capa `Suelo`, **1:25.000**, Corantioquia 2017) | **IGAC `ANTIOQUIA_SUELOS_VF`**, 1:100.000 | HYSOGs250m | SoilGrids 0-5 cm (`HF_HSG_001`) | **Cerrado en C3-0b (§4.2):** POMCA admisible con condiciones (HSG por la regla NEH-630, no por `CL_HIDROL`). IGAC **no admisible** hasta la descarga oficial. HYSOGs250m **pendiente**. `Suelos_Zonificación_Tierras.gdb` vacía (descartada) |
 
 **Linaje de la capa AMVA `Coberturas_2022_2023` (registro de Ingeniería BIAR, 2026-12-06; no cambia ningún estado).** El `.shp.xml` muestra que no es una capa de coberturas original, sino un **producto de trabajo derivado de SIATA**:
@@ -189,10 +195,10 @@ Sirve como **línea base histórica**, igual que las huellas de R2/R3.
 - **Respaldo: IGAC `ANTIOQUIA_SUELOS_VF`.** Hoy **no es admisible**. Es una copia de curso sin documento fuente, aunque su linaje apunta a IGAC Agrología `SUELOS_100K`. Pasa a admisible con la descarga oficial del IGAC.
 - **`Suelos_Zonificación_Tierras.gdb` está vacía:** solo tiene tablas de sistema. Queda descartada.
 - **HYSOGs250m no está en el disco.** El contraste queda **pendiente**.
-- **CN con cobertura AMVA × suelo, sin doble conteo (§4.2.4), con las decisiones 1-14 de §7.1:**
-  - **POMCA:** La Iguana **68,82**, V1 **61,75**, V2 **66,56**.
+- **CN con cobertura AMVA × suelo, sin doble conteo (§4.2.4), con las decisiones 1-25 de §7.1:**
+  - **POMCA:** La Iguana **68,82**, V1 **67,39**, V2 **68,11** (C3-3c: `MQB` = C por la decisión 22; antes 68,82 / 61,75 / 66,56).
   - **IGAC:** **73,21**, **71,90** y **69,42** (solo contraste).
-  - Comparación: queda entre 16 y 28 puntos por debajo de 89,5, y por debajo de la envolvente C (entre 1,7 y 11,9 puntos).
+  - Comparación: queda entre 16 y 22 puntos por debajo de 89,5, y por debajo de la envolvente C (entre 1,7 y 9,8 puntos).
   - **Provisional:** hereda la condición de la cobertura (decisión 7 de §7.1).
   - Cota superior, si todo el suelo fuera C: 78,7 / 73,6 / 77,1.
 
@@ -264,8 +270,11 @@ Tabla atributo → HSG (se aplica en orden; la primera condición que se cumple 
 | 5b | Andisol **sin textura declarada**, profundo o moderadamente profundo y bien drenado | **B**; sensibilidad C, B y D (decisión 10) | Igual que la regla 5 |
 | 6 | Profundidad ≥ 50 cm, bien drenado, texturas **finas**, "medias y finas" o "finas a medias", en suelos óxicos o ándicos | **C**; sensibilidad D (decisión 9). Solo es D si está mal drenado o con capa restrictiva somera | La microagregación eleva la Ksat (NEH-630 cap. 7) |
 | 7 | Profundidad ≥ 50 cm, bien drenado, textura **no declarada o "variadas"**, sin Andisol dominante | **C** salvo evidencia de perfiles; sensibilidad B y D (decisión 10) | — |
-| 7b | Evidencia de perfiles: **2 o más perfiles** de la UCS, **todos** con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm | **B**; sensibilidad C (decisión 4, generalizada por la decisión 10) | Criterios 3 y 4 |
+| 7b | Evidencia de perfiles: **2 o más perfiles distintos** de la UCS, **todos** con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm | **B**; sensibilidad C (decisión 4, generalizada por la decisión 10; perfiles distintos por la decisión 22) | Criterios 3 y 4 |
+| 7c | Evidencia de perfiles hacia abajo: **2 o más perfiles distintos** de la UCS, **todos** con profundidad efectiva < 50 cm o drenaje pobre (decisión 22) | **D** | Criterios 1 y 2 |
 | 8 | Profundidad ≥ 50 cm, texturas gruesas (arenosas) | A | No aparece en las cuencas |
+
+**Perfiles distintos (decisión 22, C3-3c).** Solo cuentan perfiles distintos de `PuntoMuestreoSuelo`. Clave: `ID_PER_SUE` + geometría del punto (WKB); las 46 filas son 39 perfiles (FG1, FG2, FG3, FG4, FG7, FG8 y FG9 están repetidos con la misma geometría y los mismos atributos). "Bien drenados" se lee como en la regla 7b: drenaje moderado a excesivo (E, mE, B, M). Las reglas 7b y 7c se evalúan sobre **todas** las unidades y, si se cumplen, deciden por encima de la descripción de la UCS (decisiones 22 y 24); si no, decide la primera regla 1-7. `HF_HSG_UCS.json` v1.1 guarda los perfiles distintos de cada unidad y `hsg_ucs.py` recalcula la evidencia al cargar.
 
 **Asignación por componentes (decisión 11).** Cada UCS tiene un **grupo por defecto**: el que resulta de las reglas 1-7b con su descripción. Sus componentes taxonómicos lo heredan, salvo dos casos:
 - Pasan a **D** los componentes con capa restrictiva o nivel freático: `Lithic`, suelos orgánicos (`-saprists`, `-fibrists`, `-hemists`), "Afloramientos rocosos", horizonte plácico (`Placudands`; decisión 15) y gran grupo ácuico (`Endoaquepts`, `Fluvaquents`…; decisión 1).
@@ -279,11 +288,11 @@ Con esos grupos, la UCS se convierte en una **distribución de grupos de suelo**
 
 | Fuente | UCS | Taxonomía / descripción | La Iguana | V1 | V2 | Regla y decisión | Grupo por defecto | Distribución resultante | Sensibilidad |
 |---|---|---|---|---|---|---|---|---|---|
-| POMCA | `MKA` | Typic Hapludands, Typic Fulvudands; moderadamente profundos; texturas medias. Perfiles: 4 de 4 bien drenados, 75-150 cm | 72,58 | 45,42 | 75,28 | 5 (D3) | **B** | B 100 % (dominante) | — |
-| POMCA | `AKB` | Andic Dystrudepts, Typic Hapludands; moderadamente profundos, sin textura. Perfiles: 2 de 2 con drenaje moderado, 75-150 cm | 13,93 | — | — | 5b (D10) | **B** | B 100 % | C; B y D |
-| POMCA | `MQA` | Typic Hapludands, Typic Dystrudepts; moderadamente profundos, sin textura. Perfiles: 3 de 7 con < 50 cm | 3,37 | — | — | 5b (D10) | **B** | B 100 % | C; B y D |
-| POMCA | `MQB` | Typic y Humic Dystrudepts. Perfiles: 2 de 2 excesivamente drenados, 100-150 cm | — | 37,37 | 11,28 | 7b (D4) | **B** | B 100 % | C; B y D |
-| POMCA | `MQD` / `MQE` | Humic y Oxic Dystrudepts; moderadamente profundos, sin textura. Perfiles: 1 de 2 con < 50 cm (sin evidencia para B) | 0,07 | 5,29 | 1,95 | 7 (D10) | **C** | C 100 % | B y D |
+| POMCA | `MKA` | Typic Hapludands, Typic Fulvudands; moderadamente profundos; texturas medias. Perfiles distintos: 4 de 4 bien drenados, 75-150 cm | 72,58 | 45,42 | 75,28 | 5 (D3) | **B** | B 100 % (dominante) | — |
+| POMCA | `AKB` | Andic Dystrudepts, Typic Hapludands; moderadamente profundos, sin textura. Perfiles distintos: 2 de 2 con drenaje moderado, 75-150 cm | 13,93 | — | — | 5b (D10) | **B** | B 100 % | C; B y D |
+| POMCA | `MQA` | Typic Hapludands, Typic Dystrudepts; moderadamente profundos, sin textura. Perfiles distintos: 3 de 6 con < 50 cm (7 filas) | 3,37 | — | — | 5b (D10) | **B** | B 100 % | C; B y D |
+| POMCA | `MQB` | Typic y Humic Dystrudepts. **1 perfil distinto** (FG7, excesivamente drenado, 100-150 cm; 2 filas): no cumple 7b | — | 37,37 | 11,28 | 7 (D10, **D22**; antes 7b por D4) | **C** | C 100 % | B; B y D |
+| POMCA | `MQD` / `MQE` | Humic y Oxic Dystrudepts; moderadamente profundos, sin textura. Perfiles distintos: 1 de 2 con < 50 cm (sin evidencia para B) | 0,07 | 5,29 | 1,95 | 7 (D10) | **C** | C 100 % | B y D |
 | POMCA | `MKB` | Lithic Hapludands, Haplofibrists; superficiales, orgánicos | 0,07 | — | — | 2 | **D** | D 100 % | — |
 | POMCA | `MKD` | Typic Endoaquepts, Typic Dystrudepts; superficiales, nivel freático alto, mal drenados | — | — | 0,92 | 2 y 3 (D1) | **D** | D 100 % | — |
 | POMCA | ZU | Zona urbana | 9,85 | 11,68 | 10,19 | 1 (D2) | **D** | D 100 % | C |
@@ -294,15 +303,15 @@ Con esos grupos, la UCS se convierte en una **distribución de grupos de suelo**
 | IGAC | `LL` | As. Llano Largo (50/35/15 %): Lithic Hapludands, Haplosaprists, afloramientos; superficiales | 0,36 | — | — | 2 | **D** | D 100 % | — |
 | IGAC | ZU | Zona urbana | 11,80 | 12,50 | 11,26 | 1 (D2) | **D** | D 100 % | C |
 
-Las decisiones 4, 9, 10 y 13 resuelven todos los casos dudosos (§7.1). **Unidades dudosas**, que reportan sensibilidad con todo en B, todo en C y todo en D: `AKB`, `MQA`, `MQB`, `MQD`, `MQE` (POMCA) y `YA`, `ZL`, `NQ` (IGAC).
+Las decisiones 9, 10, 13 y 22 (que revisa la 4) resuelven todos los casos dudosos (§7.1). Las unidades del POMCA que no tocan las tres cuencas (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`) están en §7.5 (decisión 24). **Unidades dudosas**, que reportan sensibilidad con todo en B, todo en C y todo en D: `AKB`, `MQA`, `MQB`, `MQD`, `MQE` (POMCA) y `YA`, `ZL`, `NQ` (IGAC).
 
 #### 4.2.3 Contraste con los perfiles del POMCA (`PuntoMuestreoSuelo`)
 
-46 perfiles con drenaje natural y profundidad efectiva codificados (`R4_C3/salidas/c3_0b/perfiles_pomca.txt`):
+46 filas con drenaje natural y profundidad efectiva codificados (`R4_C3/salidas/c3_0b/perfiles_pomca.txt`), que son **39 perfiles distintos** (C3-3b; decisión 22). Recuentos con perfiles distintos:
 - **`MKA`** (B; 72 % de La Iguana y 75 % de V2): 4 de 4 perfiles **bien drenados, de 75 a 150 cm**. Coherente con B. Es el único perfil dentro de las cuencas: LV-08 en V2 (Typic Hapludands medial, bien drenado, 75-100 cm).
 - **`AKB`** (B): 2 de 2 perfiles con drenaje moderado y 75 a 150 cm. Coherente con B.
-- **`MQA`** (B): 3 de 7 perfiles con menos de 50 cm. Es dudoso (ver la sensibilidad).
-- **`MQB`** (B por decisión BIAR 4): 2 de 2 perfiles excesivamente drenados, de 100 a 150 cm. C queda como sensibilidad.
+- **`MQA`** (B): 3 de 6 perfiles distintos con menos de 50 cm (7 filas). Es dudoso (ver la sensibilidad); no cumple la regla de bajada 7c porque no son todos.
+- **`MQB`** (**C** desde la decisión 22; antes B por la decisión 4): **1 perfil distinto** (FG7, excesivamente drenado, 100-150 cm; aparece en 2 filas). No cumple la regla 7b. B queda como sensibilidad.
 - **`MKD`** (D): 4 de 5 perfiles con menos de 50 cm. Coherente con D, por profundidad aunque no por drenaje.
 - **`MQD`** y **`MQE`** (C): 1 de 2 perfiles con 25-50 cm. No cumplen la regla 7b, así que siguen en C.
 - **Perfiles del POMCA dentro de las UCS del IGAC** (`perfiles_pomca.py` con la ruta del IGAC):
@@ -346,7 +355,7 @@ Las decisiones 4, 9, 10 y 13 resuelven todos los casos dudosos (§7.1). **Unidad
 
 **Sin doble conteo:** el % impermeable está dentro de las filas urbanas de TR-55. No se mezcla con CN 98 (regla de §6), y el % derivado de §5.3 solo se informa.
 
-**Reproducibilidad:** dos corridas dieron el mismo SHA-256 de `resultados_c3_0b.json`.
+**Reproducibilidad:** dos corridas dieron el mismo SHA-256 de `resultados_c3_0b.json`. Las cifras POMCA vigentes (C3-3c, decisiones 1-25) salen de `hf_geo/producir_hsg` (dos corridas, mismo SHA-256; §7.4). `resultados_c3_0b.json` se conserva como evidencia de C3-0b: su base POMCA es la que ahora es la sensibilidad `MQB` = B, y su `cn_MQB_C` es la cifra vigente.
 
 | CN (AMC II) | La Iguana | V1 | V2 |
 |---|---|---|---|
@@ -354,13 +363,14 @@ Las decisiones 4, 9, 10 y 13 resuelven todos los casos dudosos (§7.1). **Unidad
 | Dato gobernado `HF_CN_001` | 79,07 | — | — |
 | Envolvente de §5.2 (mod_12, Urbano = residencial), C / D | 77,5 / 82,6 | 73,3 / 79,3 | 76,5 / 81,8 |
 | Envolvente con el mapeo N3 de esta unidad (decisión 12), A / B / C / D | 52,5 / 68,3 / 78,7 / 83,5 | 45,1 / 60,9 / 73,6 / 79,6 | 48,0 / 65,8 / 77,1 / 82,3 |
-| **AMVA × POMCA, decisiones 1-14 (CN vigente, provisional)** | **68,82** | **61,75** | **66,56** |
-| — ZU = C | 68,67 | 61,62 | 66,44 |
-| — `MQB` = C | 68,82 | 67,39 | 68,11 |
-| — `AKB` y `MQA` = C | 70,82 | 61,75 | 66,56 |
+| **AMVA × POMCA, decisiones 1-25 (CN vigente, provisional; C3-3c)** | **68,82** | **67,39** | **68,11** |
+| — antes de la decisión 22 (`MQB` = B, decisiones 1-21) | 68,82 | 61,75 | 66,56 |
+| — ZU = C | 68,67 | 67,26 | 67,99 |
+| — `MQB` = B (decisión 4, revisada por la 22) | 68,82 | 61,75 | 66,56 |
+| — `AKB` y `MQA` = C | 70,82 | 67,39 | 68,11 |
 | — dudosos (`AKB`, `MQA`, `MQB`, `MQD`, `MQE`) todo B / todo C / todo D | 68,82 / 70,82 / 71,77 | 61,28 / 67,39 / 70,26 | 66,31 / 68,11 / 68,95 |
-| — mosaicos 70/30 (primer / último componente al 70 %) | 68,86 / 68,78 | 61,75 / 61,75 | 66,57 / 66,56 |
-| — afloramientos rocosos = suelo desnudo | 68,82 | 61,75 | 66,56 |
+| — mosaicos 70/30 (primer / último componente al 70 %) | 68,86 / 68,78 | 67,39 / 67,39 | 68,12 / 68,10 |
+| — afloramientos rocosos = suelo desnudo | 68,82 | 67,39 | 68,11 |
 | **AMVA × IGAC, decisiones 1-14 (solo contraste)** | **73,21** | **71,90** | **69,42** |
 | — ZU = C | 73,00 | 71,72 | 69,24 |
 | — `YA` y `NQ` = D | 74,15 | 76,74 | 70,59 |
@@ -372,21 +382,24 @@ Distribución de grupos de suelo resultante (% del área cruzada; ZU incluida en
 
 | Fuente | La Iguana | V1 | V2 |
 |---|---|---|---|
-| POMCA | B 90,0 · C 0,1 · D 9,9 | B 83,0 · C 5,3 · D 11,7 | B 86,9 · C 2,0 · D 11,2 |
+| POMCA (C3-3c, `MQB` = C) | B 90,0 · C 0,1 · D 9,9 | B 45,4 · C 42,8 · D 11,7 | B 75,5 · C 13,3 · D 11,2 |
+| POMCA (C3-0b, `MQB` = B) | B 90,0 · C 0,1 · D 9,9 | B 83,0 · C 5,3 · D 11,7 | B 86,9 · C 2,0 · D 11,2 |
 | IGAC | B 55,7 · C 28,6 · D 15,7 | B 15,9 · C 70,7 · D 13,4 | B 66,7 · C 18,5 · D 14,8 |
 
-**Cambio frente a las cifras anteriores.** Con `MQB` = B, el POMCA daba 68,45 / 61,26 / 66,26, y el IGAC 72,45 / 71,43 / 68,55. Ahora sube entre 0,3 y 0,9 puntos por dos motivos:
-- Las filas nuevas de cobertura (decisión 12): red vial a 98, industrial 72 %, pastos enmalezados a regular, mosaicos con cultivos.
-- En el IGAC, además, la ponderación por componentes (decisión 11): el 5 % de `Typic Placudands` en `TE` y `ZL` cuenta como D.
+**Cambio frente a las cifras anteriores.**
+- **C3-3c (decisión 22):** `MQB` pasa de B a C. La Iguana no tiene `MQB` y no cambia. V1 sube 5,64 puntos (61,75 → 67,39; `MQB` es el 37,5 % del área cruzada) y V2 sube 1,55 (66,56 → 68,11; `MQB` es el 11,3 %). Son exactamente las cifras de la sensibilidad `MQB` = C de C3-0b.
+- **C3-0b (decisiones 9-14), registro:** con `MQB` = B, el POMCA daba antes 68,45 / 61,26 / 66,26, y el IGAC 72,45 / 71,43 / 68,55. Subió entre 0,3 y 0,9 puntos por dos motivos:
+  - Las filas nuevas de cobertura (decisión 12): red vial a 98, industrial 72 %, pastos enmalezados a regular, mosaicos con cultivos.
+  - En el IGAC, además, la ponderación por componentes (decisión 11): el 5 % de `Typic Placudands` en `TE` y `ZL` cuenta como D.
 
 Lectura:
-- **Frente al motor:** con suelo real, el CN queda entre **61,8 y 73,2**, entre 16 y 28 puntos por debajo del 89,5 actual.
-- **Frente a la envolvente C** (con el mismo mapeo): entre −9,8 y −11,9 puntos con POMCA y entre −1,7 y −7,6 con IGAC. Con POMCA queda cerca de la envolvente B. Los Andisoles de cenizas (`MKA`, `TE`) dominan las laderas.
+- **Frente al motor:** con suelo real, el CN queda entre **67,4 y 73,2**, entre 16 y 22 puntos por debajo del 89,5 actual.
+- **Frente a la envolvente C** (con el mismo mapeo): −9,8 / −6,2 / −8,9 puntos con POMCA y entre −1,7 y −7,6 con IGAC. Con POMCA, La Iguana queda cerca de la envolvente B (+0,5); V1 y V2 quedan entre B y C (+6,5 y +2,4 sobre B) porque `MQB` ya cuenta como C. Los Andisoles de cenizas (`MKA`, `TE`) dominan las laderas.
 - **El dato crítico sigue siendo el grupo de los Andisoles.** Si todo fuera C, el CN sería el de la envolvente C (78,7 / 73,6 / 77,1). Ese es el techo plausible con estas fuentes. Con todos los dudosos en D, el POMCA llega a 71,8 / 70,3 / 69,0.
 - **POMCA frente a IGAC:**
   - La Iguana: 4,4 puntos.
-  - V1: 10,2 puntos (IGAC `NQ`, 71 % C, frente a POMCA `MKA` + `MQB`, 83 % B).
-  - V2: 2,9 puntos.
+  - V1: 4,5 puntos (antes 10,2; IGAC `NQ`, 71 % C, frente a POMCA con `MKA` en B y `MQB` ahora en C).
+  - V2: 1,3 puntos (antes 2,9).
   La diferencia viene de la escala (1:25.000 frente a 1:100.000) y de la textura declarada.
 - **Coberturas:** los mosaicos (≤ 0,04 puntos) y los afloramientos (≤ 0,01) apenas pesan en estas cuencas.
 - **ZU pesa poco** (≤ 0,2 puntos entre C y D). Entre el 88 y el 99,5 % del área ZU de suelo es urbana en la capa AMVA, así que la mayor parte cae en filas urbanas, que varían poco entre C y D. La mayoría del área urbana AMVA (33 % de La Iguana) está sobre UCS con suelo descrito (p. ej. `MKA`): la mancha urbana de 2022-2023 es más grande que la ZU de 2017.
@@ -524,14 +537,14 @@ Los suelos se cerraron en C3-0b (§4.2). La fuente principal (POMCA `Suelo`, 1:2
 | Registro de descarga del ráster 2024 | Esri Living Atlas, *Sentinel-2 10m Land Use/Land Cover* (Impact Observatory) | Anotar versión y URL de descarga |
 | Cobertura del 13,9 % del dominio IDF fuera de la capa AMVA | IDEAM Cobertura de la Tierra 2024 (la misma descarga de arriba) | — |
 
-### 7.1 Decisiones de Ingeniería BIAR sobre suelos y CN — **DECIDIDAS (2026-12-06)**
+### 7.1 Decisiones de Ingeniería BIAR sobre suelos y CN — **DECIDIDAS (1-21: 2026-12-06; 22-25: 2026-12-07)**
 
 | # | Decisión | Dónde se aplica |
 |---|---|---|
 | 1 | **Grupos duales A/D, B/D y C/D → D** (condición natural no drenada, NEH-630 cap. 7). Aprobado | Regla 3 de §4.2.2; C3-3 |
 | 2 | **Zona urbana ZU (sin datos de suelo) → D.** C se reporta como sensibilidad. Aprobado | Regla 1 de §4.2.2; §4.2.4; C3-3 |
 | 3 | **Andisoles de ceniza con texturas medias → B**, respaldado por los perfiles de `PuntoMuestreoSuelo`. Aprobado | Regla 5 de §4.2.2 (`MKA`, `TE`); §4.2.3 |
-| 4 | **`MQB` → B.** Manda la evidencia de los perfiles (excesivamente drenados, 100-150 cm); C solo como sensibilidad. La prudencia se expresa en la sensibilidad, no en la asignación | Tabla de UCS de §4.2.2; §4.2.4 (al decidirse: V1 67,08 → 61,26; V2 67,81 → 66,26. Con las decisiones 9-14: **61,75** y **66,56**) |
+| 4 | **`MQB` → B.** Manda la evidencia de los perfiles (excesivamente drenados, 100-150 cm); C solo como sensibilidad. La prudencia se expresa en la sensibilidad, no en la asignación | Tabla de UCS de §4.2.2; §4.2.4 (al decidirse: V1 67,08 → 61,26; V2 67,81 → 66,26. Con las decisiones 9-14: 61,75 y 66,56). **Revisada por la decisión 22:** `MQB` tiene 1 perfil distinto → C (V1 **67,39**, V2 **68,11**); B queda como sensibilidad |
 | 5 | **Cuenca fuera de la cobertura del POMCA → error**, igual que fuera del dominio IDF. **IGAC solo con la descarga oficial del IGAC** | §4.2.1 (veredicto), §4.2.5; C3-3 |
 | 6 | **`CL_HIDROL` del POMCA: no utilizable** (relleno constante). No se usa en ningún flujo | §4.2.1; C3-3 |
 | 7 | **Admisibilidad combinada:** el CN de C3 hereda la condición de la cobertura. Mientras no haya en disco documento de fuente de AMVA 2022-2023 o de IDEAM Cobertura de la Tierra 2024, el CN de C3 es **provisional** y el motor no lo usa por defecto | §4.2.4; C3-3 y C3-5 |
@@ -549,8 +562,12 @@ Los suelos se cerraron en C3-0b (§4.2). La fuente principal (POMCA `Suelo`, 1:2
 | 19 | **Respaldo de cobertura: IDEAM "Cobertura de la Tierra 100K Periodo 2024"** (Mapa Nacional de Coberturas, CORINE adaptada para Colombia, 1:100.000, oficializada en el Catálogo de Objetos del IDEAM el 2026-05-15; misma leyenda) **en lugar de IDEAM CLC 2020**. Motivo: para diseño se usa la cobertura oficial más reciente. La lectura toma el código de nivel 3 de `nivel_3` y de los 3 primeros dígitos de `codigo`, y los dos deben coincidir. Si la leyenda 2024 trae clases de nivel 3 nuevas, se agregan a la tabla de C3-2 con su decisión (2026-12-06) | §4.0, §4.1; `HF_FUENTES_CN` (`cobertura_ideam_clc_2024`, v1.1); C3-2 (`HF_CN_MAPEO_CORINE_N3`, lector `ideam_clc_2024`); decisión 7 (admisibilidad combinada) |
 | 20 | **Asignaciones de C3-2 aprobadas:** `2.1.1` Otros cultivos transitorios → cultivos en hilera recta, buena (`cultivos_hilera_recta_buena`); `5.1.1` Ríos (50 m), `5.1.2` Lagunas, lagos y ciénagas naturales y `5.1.4` Cuerpos de agua artificiales → agua (98; supuesto ya aprobado en C3-1). Se quita su `confirmar_biar` (2026-12-06) | C3-2 (`HF_CN_MAPEO_CORINE_N3` v1.1); §7.3 |
 | 21 | **Asignaciones de C3-2 corregidas:** `2.2.3` Cultivos permanentes arbóreos y `2.2.4` Cultivos agroforestales → fila nueva del catálogo **`bosque_pastos_huerto_buena` = 32/58/72/79** (TR-55 (1986) tabla 2-2c, *Woods—grass combination (orchard or tree farm), good*), sin supuesto. Cultivos agroforestales deja de dar error (2026-12-06) | Catálogo C3-1 v1.1 (`HF_CN_CATALOGO_TR55`); C3-2 (`HF_CN_MAPEO_CORINE_N3` v1.1, SHA del catálogo citado actualizado); §7.3 |
+| 22 | **Evidencia de perfiles: solo cuentan perfiles DISTINTOS** (`PuntoMuestreoSuelo` deduplicado; clave `ID_PER_SUE` + geometría, 46 filas → 39 perfiles). **Regla simétrica:** sube a **B** con ≥ 2 perfiles distintos, todos bien drenados (drenaje moderado a excesivo, como la regla 7b) y ≥ 75 cm; baja a **D** con ≥ 2 perfiles distintos, todos < 50 cm o con drenaje pobre. Se reevalúan **todas** las unidades de `HF_HSG_UCS.json` con perfiles deduplicados. **`MQB` → C** (B como sensibilidad); **la decisión 4 queda revisada por la 22** (2026-12-07) | §4.2.2 (reglas 7b y 7c, nota de perfiles distintos), §4.2.3, §4.2.4; `HF_HSG_UCS` v1.1 (`perfiles`, `perfiles_distintos` por unidad, escenario `MQB_B`); `hsg_ucs.evidencia_perfiles` (el validador la recalcula); §7.4 |
+| 23 | **Admisibilidad = solo requisitos documentales; el rol (principal / respaldo / contraste) decide el uso.** "Solo contraste" deja de ser bloqueo en Esri y pasa a condición, igual que SIATA; el validador recalcula (2026-12-07) | `HF_FUENTES_CN` v1.3 (Esri y SINCHI: límites de uso en `condiciones`; el rol ya no es motivo de no admisibilidad); `catalogo_cn.evaluar_fuente`; §7.6 (observación 4 resuelta) |
+| 24 | **Unidades nuevas en `HF_HSG_UCS.json`:** `AKA` → B (sens. C, D; regla 5b, decisión 13); `AKC` → B (sens. C; 2 perfiles distintos confirmados: FG1 y FG9); `AKD` → D si cumple la regla de bajada de la 22 (la cumple: SA-11 y SA-12, ambos < 25 cm), si no C con sens. D; `MKC` → regla 7b literal con perfiles distintos (la cumple: FG3 y FG4, 75-100 cm → **B**), si no D por la regla 2 (sens. B, C); `MLA` → B, la pedregosidad no es capa restrictiva (NEH-630 cap. 7: solo capas que impiden el paso del agua), sens. C; `MQC` → C (sens. B, D); `MQF` → D (2026-12-07) | `HF_HSG_UCS` v1.1; §7.5 |
+| 25 | **La cobertura AMVA 2022-2023 se mantiene como candidata principal:** SIATA no muestra crecimiento urbano relevante 2022-2026 (el tejido continuo crece poco; las caídas de V1 y V2 son confusión urbano discontinuo / bosque que reporta SIATA). La diferencia de área urbana SIATA frente a AMVA queda como contraste registrado (2026-12-07) | §4.0; `HF_FUENTES_CN` v1.3 (`observaciones` de `cobertura_amva_2022_2023`); §7.6 |
 
-**Nota sobre el commit `c833f57`:** su mensaje dice "CN POMCA 67-68"; esa era la cifra antes de las decisiones 4 y 9-14. **Las cifras vigentes son las de §4.2.4:** CN AMVA × POMCA **68,82 / 61,75 / 66,56** (La Iguana / V1 / V2), provisional (decisión 7).
+**Nota sobre el commit `c833f57`:** su mensaje dice "CN POMCA 67-68"; esa era la cifra antes de las decisiones 4 y 9-14. **Las cifras vigentes son las de §4.2.4:** CN AMVA × POMCA **68,82 / 67,39 / 68,11** (La Iguana / V1 / V2; C3-3c, decisión 22), provisional (decisión 7). Antes de C3-3c eran 68,82 / 61,75 / 66,56.
 
 ### 7.2 Supuestos surgidos al aplicar las decisiones 9-14 — **RESUELTOS (decisiones 15-18 de §7.1, 2026-12-06)**
 
@@ -609,7 +626,7 @@ El cruce AMVA × POMCA usa una cobertura cuya admisibilidad aún depende del doc
 
 **CLC 2024:** la leyenda real se verifica cuando la capa esté en disco (decisión 19). Las clases nivel 3 que toquen el dominio y no estén en la tabla se agregan con su decisión; mientras tanto, error.
 
-### 7.4 Resultado de C3-3 (2026-12-07)
+### 7.4 Resultado de C3-3 y C3-3c (2026-12-07)
 
 **Tabla UCS → HSG:** `07_TOOLBOX/datos_gobernados/HF_HSG_UCS.json` v1.0 (`sha256_contenido 9b8a006f…ff19b24a`). Cada unidad del POMCA que toca La Iguana, V1 y V2 (`MKA`, `AKB`, `MQA`, `MQB`, `MQD`, `MQE`, `MKB`, `MKD`) y la zona urbana ZU llevan grupo, regla de §4.2.2, decisiones, atributos citados de `RES_TAX_UC` y `CARACT_SUE`, perfiles, marca `dudoso` y grupos de sensibilidad. Los escenarios de sensibilidad de suelo (ZU = C, `MQB` = C, `AKB`/`MQA` = C, dudosos todo B / C / D) están en la tabla. `CL_HIDROL` se declara no leído.
 
@@ -619,11 +636,11 @@ El cruce AMVA × POMCA usa una cobertura cuya admisibilidad aún depende del doc
 - Errores: menos del 99 % de la cuenca cubierto por el POMCA (con 0 % dice "fuera de la cobertura del POMCA") o por la cobertura; fuente de suelo no admisible; cobertura que no sea la principal o la de respaldo; SHA-256 distinto.
 - **Estado:** `provisional` mientras la cobertura no sea admisible en `HF_FUENTES_CN` (decisión 7). El motor no usa esta salida (C3-5).
 
-**Cifras (dos corridas, mismo SHA-256 de `hsg_cn.json`):**
+**Cifras de C3-3 con la tabla v1.0 (registro; dos corridas, mismo SHA-256 de `hsg_cn.json`). Las vigentes son las de C3-3c, más abajo:**
 
 | | La Iguana | V1 | V2 |
 |---|---|---|---|
-| CN AMVA × POMCA (provisional) | **68,82** | **61,75** | **66,56** |
+| CN AMVA × POMCA (provisional, v1.0) | 68,82 | 61,75 | 66,56 |
 | Grupos (% del área cruzada) | B 90,00 · C 0,07 · D 9,93 | B 82,96 · C 5,31 · D 11,73 | B 86,88 · C 1,96 · D 11,16 |
 | ZU = C · `MQB` = C · `AKB`/`MQA` = C | 68,67 · 68,82 · 70,82 | 61,62 · 67,39 · 61,75 | 66,44 · 68,11 · 66,56 |
 | Dudosos todo B / C / D | 68,82 / 70,82 / 71,77 | 61,28 / 67,39 / 70,26 | 66,31 / 68,11 / 68,95 |
@@ -632,20 +649,63 @@ El cruce AMVA × POMCA usa una cobertura cuya admisibilidad aún depende del doc
 | Industriales = comercial 85 % (decisión 18) | 68,83 | 61,75 | 66,56 |
 | SHA-256 de `hsg_cn.json` (escrito con LF) | `5246f193…78c28079` | `b4a8862f…9b252ec1` | `7c2bf9ce…9af864e1` |
 
-Todas iguales a §4.2.4 al centésimo. La sensibilidad industrial → comercial es nueva (decisión 18) y no tenía cifra previa.
+Todas iguales a §4.2.4 al centésimo. La sensibilidad industrial → comercial es nueva (decisión 18) y no tenía cifra previa. *(Cifras de C3-3 con `HF_HSG_UCS` v1.0; las vigentes son las de C3-3c, abajo.)*
+
+**C3-3c (2026-12-07): decisiones 22-25 aplicadas.**
+- `HF_HSG_UCS.json` **v1.1** (`sha256_contenido 380754e7…9e3672db`): 15 unidades + ZU, con `unidades_sin_asignar` vacía. Sección `perfiles` con la clave de deduplicación (`ID_PER_SUE` + geometría) y, en cada unidad, `perfiles_distintos` (lista, `n`, `sube_B`, `baja_D`). `hsg_ucs.py` recalcula la evidencia al cargar: si no coincide con la declarada, o si una unidad cumple 7b y no es B (o cumple 7c y no es D), error. Escenario `MQB_C` sustituido por `MQB_B`.
+- `HF_FUENTES_CN.json` **v1.3** (`sha256_contenido 1bfa0ab8…7e8f0ac3`): decisión 23 (`catalogo_cn.evaluar_fuente` ya no cuenta el rol; Esri y SINCHI llevan sus límites de uso en `condiciones`) y decisión 25 (observaciones de la cobertura AMVA).
+- El motor no cambia (C3-5). `producir_hsg.py` no cambia de lógica.
+
+Recuento de perfiles distintos y HSG por unidad (todas las de `HF_HSG_UCS` v1.1):
+
+| Unidad | Filas → perfiles distintos | Evidencia (decisión 22) | Grupo | Regla | Decisiones | Dudoso | Sensibilidad |
+|---|---|---|---|---|---|---|---|
+| `MKA` | 4 → 4 | sube a B | B | 5 | 3 | no | — |
+| `AKB` | 2 → 2 | sube a B | B | 5b | 10 | sí | C, D |
+| `MQA` | 7 → 6 | ninguna (3 de 6 < 50 cm) | B | 5b | 10 | sí | C, D |
+| `MQB` | 2 → **1** | ninguna | **C** (antes B) | 7 | 10, 22 | sí | B, D |
+| `MQD` | 2 → 2 | ninguna | C | 7 | 10 | sí | B, D |
+| `MQE` | 2 → 2 | ninguna | C | 7 | 10 | sí | B, D |
+| `MKB` | 2 → 2 | ninguna | D | 2 | 11 | no | — |
+| `MKD` | 5 → 5 | ninguna (4 de 5 < 50 cm) | D | 3 | 1 | no | — |
+| `AKA` | 4 → 3 | ninguna | B | 5b | 10, 13, 24 | sí | C, D |
+| `AKC` | 4 → 2 | sube a B | B | 5 | 3, 22, 24 | no | C |
+| `AKD` | 2 → 2 | **baja a D** | D | 7c | 22, 24 | no | C |
+| `MKC` | 4 → 2 | sube a B | B | 7b | 22, 24 | sí | C, D |
+| `MLA` | 2 → 2 | ninguna | B | 5b | 10, 24 | no | C |
+| `MQC` | 3 → 3 | ninguna | C | 7 | 10, 22, 24 | sí | B, D |
+| `MQF` | 1 → 1 | ninguna | D | 3 | 1, 24 | no | — |
+| ZU | — | — | D | 1 | 2 | — | C |
+
+Cifras (dos corridas, mismo SHA-256 de `hsg_cn.json` y de `hsg_cuenca.geojson`; referencia en `hf_geo/tests/datos/hsg_cn_cuencas_c3_3c.json`):
+
+| | La Iguana | V1 | V2 |
+|---|---|---|---|
+| CN AMVA × POMCA (provisional), antes → después | 68,82 → **68,82** | 61,75 → **67,39** | 66,56 → **68,11** |
+| Grupos (% del área cruzada) | B 90,00 · C 0,07 · D 9,93 | B 45,43 · C 42,84 · D 11,73 | B 75,54 · C 13,30 · D 11,16 |
+| ZU = C · `MQB` = B · `AKB`/`MQA` = C | 68,67 · 68,82 · 70,82 | 67,26 · 61,75 · 67,39 | 67,99 · 66,56 · 68,11 |
+| Dudosos todo B / C / D | 68,82 / 70,82 / 71,77 | 61,28 / 67,39 / 70,26 | 66,31 / 68,11 / 68,95 |
+| Mosaicos 70 % primero / último | 68,86 / 68,78 | 67,39 / 67,39 | 68,12 / 68,10 |
+| Afloramientos = suelo desnudo | 68,82 | 67,39 | 68,11 |
+| Industriales = comercial 85 % (decisión 18) | 68,83 | 67,39 | 68,11 |
+| SHA-256 de `hsg_cn.json` (escrito con LF) | `8968a0c7…5fde26d0` | `55f7f514…bfb50c78` | `a7240257…96011bf1` |
+
+**Puntos para Ingeniería BIAR que deja la aplicación literal (no cambian ninguna cifra de las tres cuencas):**
+1. **`MKC`:** la regla 7b literal le da B, pero su componente dominante es `lithic hapludands` y la asignación por componentes (decisión 11) lo pasa a D. En una cuenca que toque `MKC`, la distribución efectiva sería D 100 %, aunque la unidad figure como B. Hay que decidir si la evidencia de perfiles (7b) prevalece también sobre la regla de componentes.
+2. **Lectura de "todos" en la regla de bajada:** se aplicó como la de subida (todos los perfiles distintos < 50 cm o con drenaje pobre). Si se leyera "al menos 2 perfiles" en vez de "todos", `MQA` (3 de 6 < 50 cm; 3,4 % de La Iguana) bajaría a D; `MKD` (4 de 5) ya es D y ninguna otra unidad tiene 2 perfiles distintos superficiales o pobres.
 
 **Criterios 8a-8d:** la salida trae su estructura y los registra como `no_disponible`: (a) HYSOGs250m no está en disco; (b) documento de hidrología del POMCA no encontrado; (c) ARC I/II/III se reporta en C4, con ARC II de diseño; (d) capa SIATA-AMVA con CN no disponible.
 
 **Lo que C3-3 no cubre todavía:**
 - **IGAC 1:100.000 fuera del POMCA:** no hay descarga oficial en disco; toda cuenca fuera del POMCA da error. La rama "fuente secundaria 1:100.000" y su prueba con fixture quedan para cuando exista esa descarga.
 - **V3:** no está delimitada (falta su punto de cierre).
-- **Unidades del POMCA sin decisión** (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`): no tocan las tres cuencas; si una cuenca las toca, error que nombra la unidad. Ficha y propuesta de HSG en §7.5 (C3-3b), pendientes de decisión de Ingeniería BIAR.
+- ~~**Unidades del POMCA sin decisión**~~ (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`): **resuelto en C3-3c** (decisión 24, `HF_HSG_UCS` v1.1). Ya no queda ninguna unidad de la capa `Suelo` sin HSG; una unidad que no esté en la tabla sigue dando error que la nombra.
 
-**Pruebas:** `hf_geo/tests/test_producir_hsg.py` con el fixture `tests/datos/pomca_amva_piezas_cuencas.json` (piezas del cruce de las tres cuencas sin geometría, 20 KB) y capas sintéticas en carpeta temporal. La GDB no se copia al repo.
+**Pruebas:** `hf_geo/tests/test_producir_hsg.py` con el fixture `tests/datos/pomca_amva_piezas_cuencas.json` (piezas del cruce de las tres cuencas sin geometría, 20 KB) y capas sintéticas en carpeta temporal. La GDB no se copia al repo. **C3-3c:** referencia `tests/datos/hsg_cn_cuencas_c3_3c.json` (CN, grupos, unidades y sensibilidades de las dos corridas); pruebas de la evidencia simétrica de perfiles, del perfil repetido, de la tabla que no cuadra con sus perfiles y de las 15 unidades; en `test_catalogo_cn.py`, decisiones 23 y 25.
 
-### 7.5 C3-3b (A): unidades del POMCA sin decisión — **PROPUESTA – pendiente de decisión de Ingeniería BIAR** (2026-12-07)
+### 7.5 C3-3b (A): unidades del POMCA sin decisión — **DECIDIDAS (decisiones 22 y 24, 2026-12-07); aplicadas en C3-3c**
 
-**Nada de esta sección está en `HF_HSG_UCS.json`.** Las siete unidades siguen en `unidades_sin_asignar`. Una cuenca que las toque sigue dando error, y el CN que usa el motor no cambia.
+**Resultado (C3-3c):** las siete unidades están en `HF_HSG_UCS.json` v1.1 y `unidades_sin_asignar` quedó vacía. Lo decidido difiere de la propuesta en `MKC` (B por la regla 7b literal con 2 perfiles distintos, no D), `AKD` (D por la regla de bajada, no C), `AKC` y `MLA` (sin marca de duda, sensibilidad C) y `MQB` (C). La tabla del recuento de perfiles distintos y el HSG final por unidad está en §7.4 (C3-3c). Lo que sigue es el registro de la ficha y de la propuesta original.
 
 **Evidencia:**
 - Script: `R4_C3/ficha_unidades_pomca.py`.
@@ -661,7 +721,7 @@ Todas iguales a §4.2.4 al centésimo. La sensibilidad industrial → comercial 
 
 | Unidad | Filas → perfiles | Efecto |
 |---|---|---|
-| `MQB` | 2 → **1** (FG7: excesivo, 100-150 cm) | **La regla 7b pide 2 o más perfiles.** Con un solo perfil distinto, la letra de la regla daría C (regla 7), no B. La decisión 4 se tomó con "2 de 2". Su sensibilidad ya está calculada (`MQB` = C): V1 **67,39** y V2 **68,11**, frente a 61,75 y 66,56. **No se cambia nada:** queda para Ingeniería BIAR |
+| `MQB` | 2 → **1** (FG7: excesivo, 100-150 cm) | **La regla 7b pide 2 o más perfiles.** Con un solo perfil distinto, la letra de la regla daría C (regla 7), no B. La decisión 4 se tomó con "2 de 2". Su sensibilidad ya está calculada (`MQB` = C): V1 **67,39** y V2 **68,11**, frente a 61,75 y 66,56. **Resuelto por la decisión 22 (C3-3c): `MQB` → C**, con esas cifras |
 | `MQA` | 7 → 6 (3 de 6 con < 50 cm) | Ninguno: la regla 5b no depende del número de perfiles |
 | `AKA`, `AKC`, `MKC` | 4 → 3, 4 → 2, 4 → 2 | Se usan los perfiles distintos en la tabla siguiente |
 | `MKA`, `AKB`, `MKB`, `MKD`, `MQD`, `MQE` | Sin repetidos | Ninguno |
@@ -692,11 +752,11 @@ En total ocupan **16.836 ha del dominio IDF (16,9 %)**. `MLA` y `MQC` suman 10.0
 | `MQC` | 7 (D10) | **C** | sí | B y D → **B, D** | Mismos taxones y descripción que `MQB`, sin Andisol dominante y sin textura declarada. **No cumple 7b:** SA-09 (Lithic Hapludands) tiene 50-75 cm, aunque FG5 y FG6 tienen 75-100. Si se confirma la observación de `MQB` (1 perfil distinto), `MQB` y `MQC` quedarían ambos en C, como el par `MQD`/`MQE` |
 | `MQF` | 3 (D1) | **D** | no | — | Mal drenados, con nivel freático alto e inundables. `Endoaquepts` es un gran grupo ácuico; dual → D (decisión 1). La regla 2 no aplica porque la poca profundidad viene del nivel freático, no de un contacto lítico, pero la regla 3 decide igual. El componente dominante (`Udfluvents`) hereda D. Su único perfil no es representativo (ver la ficha). **Nota:** algunos polígonos tienen `ID_UN_GEOM` = `ZU`, pero `SIMB_U_CAR` = `VA-a1` y atributos de suelo. Con `hsg_ucs` siguen siendo `MQF`, no zona urbana (ZU se decide solo por `SIMB_U_CAR`) |
 
-**Lo que Ingeniería BIAR tiene que decidir:**
-1. Las siete asignaciones.
-2. El supuesto "pedregosos ≠ capa restrictiva" (`MLA`).
-3. Qué pesa más cuando los perfiles contradicen la descripción de la UCS (`AKD` hacia D, `MKC` hacia B). Hoy la regla 7b solo sirve para subir a B.
-4. La observación de los perfiles repetidos, que afecta a la decisión 4 (`MQB`).
+**Lo que Ingeniería BIAR tenía que decidir** (resuelto el 2026-12-07):
+1. Las siete asignaciones → decisión 24.
+2. El supuesto "pedregosos ≠ capa restrictiva" (`MLA`) → aprobado en la decisión 24 (NEH-630 cap. 7: solo capas que impiden el paso del agua).
+3. Qué pesa más cuando los perfiles contradicen la descripción de la UCS (`AKD` hacia D, `MKC` hacia B) → decisión 22: regla simétrica con perfiles distintos (7b sube a B, 7c baja a D). Queda abierto el cruce con la asignación por componentes en `MKC` (§7.4, C3-3c).
+4. La observación de los perfiles repetidos, que afecta a la decisión 4 (`MQB`) → decisión 22: `MQB` → C.
 
 ### 7.6 C3-3b (B): fuente SIATA "Coberturas del Suelo" como contraste y crecimiento urbano (2026-12-07)
 
@@ -722,7 +782,9 @@ En total ocupan **16.836 ha del dominio IDF (16,9 %)**. `MLA` y `MQC` suman 10.0
 1. **Términos de uso:** `termsOfUse` del Dataverse remite a un documento alojado en **otro dataset en borrador** (`doi:10.83041/1CJGDM`, `version=DRAFT`), que no está publicado. No se pudo leer el texto completo. La única condición verificable es citar el dataset.
 2. El encabezado del documento dice "Fecha: 2024/11/25". Es anterior a la serie que describe (hasta 2026) y a su aprobación (2026/10/01).
 3. Solo se validaron cuatro años.
-4. **Para Ingeniería BIAR:** Esri/IO 2024 lleva su limitación de contraste como **bloqueo** ("solo contraste…"), y por eso el validador la da como no admisible. SIATA la lleva como **condición** y queda admisible. Los dos criterios deberían igualarse. Aquí no se cambió Esri.
+4. **Para Ingeniería BIAR:** Esri/IO 2024 lleva su limitación de contraste como **bloqueo** ("solo contraste…"), y por eso el validador la da como no admisible. SIATA la lleva como **condición** y queda admisible. Los dos criterios deberían igualarse. Aquí no se cambió Esri. **Resuelto por la decisión 23 (C3-3c):** la admisibilidad es solo documental y "solo contraste" es una condición en las dos. Recalculado: Esri sigue `pendiente`, ahora solo por la falta del documento fuente (`HF_FUENTES_CN` v1.3).
+
+**Decisión 25 (C3-3c):** la cobertura AMVA 2022-2023 se mantiene como candidata principal. La serie SIATA no muestra crecimiento urbano relevante 2022-2026: el tejido continuo crece poco y las caídas de V1 y V2 vienen del tejido discontinuo, que el documento fuente reporta como confundido con bosque. La diferencia de área urbana de 2022 (SIATA +30 / +31 / +59 % sobre AMVA 1.x) queda como contraste registrado en `observaciones` de `cobertura_amva_2022_2023`. No cambia ningún CN.
 
 **Resultados:** `R4_C3/siata_coberturas.py` → `salidas/c3_3b/siata_coberturas.{json,txt}`. Dos corridas dieron el mismo SHA-256: `c2203932…5952d12b`.
 - Las cuencas se regeneraron con el comando del README y tienen los SHA-256 de la línea base.
@@ -801,7 +863,7 @@ Regla común de R4: una unidad, un commit. Caso de control: La Iguana con `--cn 
 | **C3-0b** Diagnóstico de suelos con datos en el disco (sin código) — **CERRADA (§4.2)** | Inspeccionar las copias del usuario en `D:\HidroFlow\01_DEM_HIDRO\SUELOS_*` (verificar su manifiesto SHA-256). POMCA `Suelo`: CRS, escala, campos (textura, drenaje, profundidad, ¿HSG?), extensión frente al dominio IDF, metadatos `Suelo.pdf` / `_13_SUELOS.pdf`. Lo mismo para IGAC `ANTIOQUIA_SUELOS_VF`. Prueba de HYSOGs250m si ya está descargada | §4.2 de este documento cerrado, con la fuente elegida (POMCA o IGAC) y su admisibilidad. Atributos disponibles para la regla NEH-630 identificados por campo. Cobertura del dominio IDF en %. Sin commit de código |
 | **C3-1** Admisibilidad de fuentes y corrección del catálogo TR-55 (datos + documento, sin motor) — **IMPLEMENTADA (2026-12-06):** `07_TOOLBOX/datos_gobernados/HF_CN_CATALOGO_TR55.json` (catálogo, con las decisiones 12 y 15-18), `HF_FUENTES_CN.json` (manifiesto), `hf_geo/catalogo_cn.py` (carga, validación y búsqueda con error ante lo no mapeado) y `hf_geo/tests/test_catalogo_cn.py`. El motor sigue con `--cn 88` (C3-5) | (a) Manifiesto versionado (`datos_gobernados/HF_FUENTES_CN.json`) con, para cada fuente: entidad responsable, documento fuente (SHA-256), escala o resolución, año, CRS y SHA-256 de cada archivo. Mismo esquema de admisibilidad que la red IDF (C2). (b) **Corrección de la fila de cultivos del catálogo** (§2.4): los valores 62/71/78/81 son los de *contoured & terraced, good* y están etiquetados como "hilera recta, buena". Se re-etiquetan, y la fila de hilera recta toma 67/78/85/89 (TR-55 Tabla 2-2b); hidrología decide cuál se aplica a cada clase. Agua = 98 (no 100, fuera de `CN_MAX`). (c) **Filas añadidas por la decisión 12 (§7.1), con su fuente citada:** industrial 72 % imp. 81/88/91/93 y comercial 85 % imp. 89/92/94/95 (TR-55 tabla 2-2a); calles pavimentadas con bordillo y alcantarillado 98 (tabla 2-2a); pastos condición regular 49/69/79/84 (tabla 2-2c); afloramiento rocoso 98, marcado `supuesto: true` y con sensibilidad = suelo desnudo | Cobertura AMVA o **CLC 2024** (decisión 19) (si el documento AMVA no aparece) y la fuente de suelo de C3-0b con todos los campos llenos y SHA verificables. Una fuente sin entidad o sin documento queda `admisible: false` y el validador la rechaza (prueba). `coberturas96` registrada como `historica` y Esri 2024 como `contraste`. La tabla corregida cita tabla, fila y condición de TR-55 (1986) para cada valor. Las filas de la decisión 12 están en el catálogo con su cita; el afloramiento rocoso lleva `supuesto: true` |
 | **C3-2** Tabla CORINE N3 → TR-55 — **IMPLEMENTADA (2026-12-06):** `07_TOOLBOX/datos_gobernados/HF_CN_MAPEO_CORINE_N3.json` (v1.1: 33 códigos nivel 3, que son las 33 clases AMVA del dominio más `2.2.4` Cultivos agroforestales, con la decisión de cada asignación y el SHA del catálogo C3-1 v1.1; decisiones 20-21), `hf_geo/mapeo_corine_n3.py` (lectores AMVA y CLC 2024, error ante lo no mapeado) y `hf_geo/tests/test_mapeo_corine_n3.py`. Reproduce la envolvente de §4.2.4. Decisión 19 en `HF_FUENTES_CN` v1.1. El motor sigue con `--cn 88` (C3-5). Ver §7.3 | Tabla versionada que asigna **cada** clase CORINE N3 a una fila exacta de TR-55 del catálogo corregido en C3-1 (tabla, fila, condición y % impermeable implícito). Vale igual para la capa AMVA y para CLC 2024 (misma leyenda). Zonas verdes, recreativas y minería **no** son "Urbano". Tejido urbano continuo y discontinuo van a filas distintas. Sustituye la reclasificación por subcadena de `mod_12`. **Mapeo de la decisión 12** (§4.2.4): zonas industriales o comerciales → industrial 72 %; red vial → 98; afloramientos rocosos → 98 (supuesto); pastos enmalezados → pastos regular; mosaicos → partes iguales de los componentes nombrados, con sensibilidad 70/30 en ambos sentidos. **Decisiones 16-18:** "espacios naturales" → matorral buena; mosaicos de tres componentes → ⅓ cada uno (sensibilidad 70 % al primero y al último); zonas industriales o comerciales → industrial 72 % (comercial 85 % como sensibilidad). Todo ya está en las `equivalencias` del catálogo de C3-1 | Las 33 clases N3 del dominio (y las de CLC 2024 que toquen el dominio) tienen fila. Una clase no mapeada → **error** (sin `"Desconocido"`, sin respaldo a "Cultivos"). Cada valor se puede verificar contra TR-55 (1986) |
-| **C3-3** HSG desde POMCA `Suelo` 1:25.000 (regla NEH-630 cap. 7; respaldo IGAC 1:100.000 oficial) — **IMPLEMENTADA (2026-12-07) para cuencas dentro del POMCA:** `07_TOOLBOX/datos_gobernados/HF_HSG_UCS.json`, `hf_geo/hsg_ucs.py`, `hf_geo/producir_hsg.py` y `hf_geo/tests/test_producir_hsg.py`. Reproduce §4.2.4 (68,82 / 61,75 / 66,56, provisional). IGAC oficial y V3 pendientes. El motor sigue con `--cn 88` (C3-5). Ver §7.4 | Productor (`hf_geo/producir_hsg`, nuevo en esta rama; sustituye al script SoilGrids de §2.2). (a) **Tabla versionada UCS → HSG** (`datos_gobernados/HF_HSG_UCS.json`). Cada UCS lleva su grupo, la regla aplicada de §4.2.2 (n.º 1-8), los atributos usados (taxonomía, profundidad, drenaje, textura, citados del campo de origen) y la marca `dudoso` con el grupo alternativo. Los duales A/D, B/D y C/D → D (suelo no drenado). ZU → D con la decisión registrada. (b) **El campo `CL_HIDROL` del POMCA no se lee.** (c) Salida espacial: polígonos con HSG recortados a la cuenca y SHA de la capa fuente. No es una distribución global. (d) Solo con una fuente admisible del manifiesto de C3-1: IGAC solo con la descarga oficial. (e) **Decisiones de §7.1 (1-14):** duales → D; ZU → D (C como sensibilidad); Andisoles de ceniza con texturas medias → B; Andisoles sin textura (`AKB`, `MQA`) → B (C como sensibilidad); `MQB` → B (C como sensibilidad); `MQD`, `MQE`, `ZL`, `YA` → C salvo evidencia de perfiles (regla 7b); textura fina óxica o ándica (`YA`, `NQ`) → C (D como sensibilidad); el aluminio no es capa restrictiva; `CL_HIDROL` no se lee. **Todo caso dudoso reporta sensibilidad B y D.** (e2) **Asociaciones:** distribución de grupos de suelo por UCS con los componentes ponderados por `PORCENTAJE`. Sin porcentajes (POMCA) → componente dominante y **advertencia en la salida**. (e3) **Alcance (decisiones 5 y 14):** dentro del POMCA, siempre POMCA. Fuera del POMCA, IGAC solo con la descarga oficial y su documento en disco, con la etiqueta `fuente: "secundaria 1:100.000"`. Mientras tanto, **error**. (f) **Admisibilidad combinada (decisión 7):** el `cn.json` que se derive lleva `estado: provisional` mientras no haya en disco documento de fuente de AMVA 2022-2023 o de IDEAM Cobertura de la Tierra 2024. Pasa a `admisible` solo con ese documento registrado en el manifiesto de C3-1 | Cada UCS que toca La Iguana, V1, V2 y V3 tiene HSG, regla y atributos en la tabla. **La Iguana, V1 y V2 reproducen la distribución de §4.2.4** (POMCA: B 90,0 / 83,0 / 86,9 %; ±0,1 %). Con la cobertura AMVA y el mapeo N3 de C3-2 reproducen el CN **68,82 / 61,75 / 66,56** (±0,05), sin mezcla con 98. Se reportan las sensibilidades de §4.2.4: ZU = C, `MQB` = C, `AKB`/`MQA` = C, `YA`/`NQ` = D, dudosos todo B / C / D, mosaicos 70/30 y afloramientos. Una UCS IGAC con `PORCENTAJE` que no cuadra → componente dominante y advertencia (prueba). Cuenca fuera del POMCA sin IGAC oficial → error (prueba). Con IGAC oficial → salida marcada "fuente secundaria 1:100.000" (prueba con fixture). Cuenca fuera del POMCA → **error que lo dice** (prueba). Salida con `estado: provisional` mientras falte el documento de cobertura (prueba). UCS sin HSG en la tabla → **error que nombra la unidad** (prueba con una UCS inventada). Polígono con `SIMB_U_CAR = ZU` y atributos de suelo → error. Cuenca con menos del 99 % cubierto por la fuente de suelo → error que lo dice. **Criterios adicionales (decisión 8):** (a) contraste con HYSOGs250m **cuando esté en disco**: % de área concordante por cuenca y discrepancias de más de un grupo, listadas (mientras no esté, se registra como pendiente); (b) contraste con los CN del componente de hidrología del POMCA Aburrá **si el documento existe**: se registran la ruta y los valores, sin inventar (si no aparece, se registra "documento no encontrado"); (c) la sensibilidad de Qp a ARC I/II/III se reporta en **C4**, con ARC II como valor de diseño; (d) **contraste con el campo `CN` del producto SIATA-AMVA** (`Coberturas_con_suelos` / `Calculo_CN`, linaje de §4.0): se registran sus valores por cuenca (CN ponderado por área, La Iguana, V1, V2 y V3) **sin adoptarlos**. En la capa `Coberturas_2022_2023` actual ese campo fue borrado: el contraste se hace con la capa que lo conserve, cuando SIATA-AMVA la entregue; si no aparece, se registra "capa con CN no disponible" |
+| **C3-3** HSG desde POMCA `Suelo` 1:25.000 (regla NEH-630 cap. 7; respaldo IGAC 1:100.000 oficial) — **IMPLEMENTADA (2026-12-07) para cuencas dentro del POMCA:** `07_TOOLBOX/datos_gobernados/HF_HSG_UCS.json`, `hf_geo/hsg_ucs.py`, `hf_geo/producir_hsg.py` y `hf_geo/tests/test_producir_hsg.py`. Reproducía §4.2.4 (68,82 / 61,75 / 66,56, provisional). **C3-3c (decisiones 22-25):** `HF_HSG_UCS` v1.1 con las 15 unidades del POMCA; CN vigente **68,82 / 67,39 / 68,11** (provisional). IGAC oficial y V3 pendientes. El motor sigue con `--cn 88` (C3-5). Ver §7.4 | Productor (`hf_geo/producir_hsg`, nuevo en esta rama; sustituye al script SoilGrids de §2.2). (a) **Tabla versionada UCS → HSG** (`datos_gobernados/HF_HSG_UCS.json`). Cada UCS lleva su grupo, la regla aplicada de §4.2.2 (n.º 1-8), los atributos usados (taxonomía, profundidad, drenaje, textura, citados del campo de origen) y la marca `dudoso` con el grupo alternativo. Los duales A/D, B/D y C/D → D (suelo no drenado). ZU → D con la decisión registrada. (b) **El campo `CL_HIDROL` del POMCA no se lee.** (c) Salida espacial: polígonos con HSG recortados a la cuenca y SHA de la capa fuente. No es una distribución global. (d) Solo con una fuente admisible del manifiesto de C3-1: IGAC solo con la descarga oficial. (e) **Decisiones de §7.1 (1-14):** duales → D; ZU → D (C como sensibilidad); Andisoles de ceniza con texturas medias → B; Andisoles sin textura (`AKB`, `MQA`) → B (C como sensibilidad); `MQB` → B (C como sensibilidad); `MQD`, `MQE`, `ZL`, `YA` → C salvo evidencia de perfiles (regla 7b); textura fina óxica o ándica (`YA`, `NQ`) → C (D como sensibilidad); el aluminio no es capa restrictiva; `CL_HIDROL` no se lee. **Todo caso dudoso reporta sensibilidad B y D.** (e2) **Asociaciones:** distribución de grupos de suelo por UCS con los componentes ponderados por `PORCENTAJE`. Sin porcentajes (POMCA) → componente dominante y **advertencia en la salida**. (e3) **Alcance (decisiones 5 y 14):** dentro del POMCA, siempre POMCA. Fuera del POMCA, IGAC solo con la descarga oficial y su documento en disco, con la etiqueta `fuente: "secundaria 1:100.000"`. Mientras tanto, **error**. (f) **Admisibilidad combinada (decisión 7):** el `cn.json` que se derive lleva `estado: provisional` mientras no haya en disco documento de fuente de AMVA 2022-2023 o de IDEAM Cobertura de la Tierra 2024. Pasa a `admisible` solo con ese documento registrado en el manifiesto de C3-1 | Cada UCS que toca La Iguana, V1, V2 y V3 tiene HSG, regla y atributos en la tabla. **La Iguana, V1 y V2 reproducen la distribución de §4.2.4** (POMCA: B 90,0 / 83,0 / 86,9 %; ±0,1 %; desde C3-3c, decisión 22: B 90,0 / 45,4 / 75,5 %). Con la cobertura AMVA y el mapeo N3 de C3-2 reproducen el CN **68,82 / 61,75 / 66,56** (±0,05; desde C3-3c: **68,82 / 67,39 / 68,11**), sin mezcla con 98. Se reportan las sensibilidades de §4.2.4: ZU = C, `MQB` = C, `AKB`/`MQA` = C, `YA`/`NQ` = D, dudosos todo B / C / D, mosaicos 70/30 y afloramientos. Una UCS IGAC con `PORCENTAJE` que no cuadra → componente dominante y advertencia (prueba). Cuenca fuera del POMCA sin IGAC oficial → error (prueba). Con IGAC oficial → salida marcada "fuente secundaria 1:100.000" (prueba con fixture). Cuenca fuera del POMCA → **error que lo dice** (prueba). Salida con `estado: provisional` mientras falte el documento de cobertura (prueba). UCS sin HSG en la tabla → **error que nombra la unidad** (prueba con una UCS inventada). Polígono con `SIMB_U_CAR = ZU` y atributos de suelo → error. Cuenca con menos del 99 % cubierto por la fuente de suelo → error que lo dice. **Criterios adicionales (decisión 8):** (a) contraste con HYSOGs250m **cuando esté en disco**: % de área concordante por cuenca y discrepancias de más de un grupo, listadas (mientras no esté, se registra como pendiente); (b) contraste con los CN del componente de hidrología del POMCA Aburrá **si el documento existe**: se registran la ruta y los valores, sin inventar (si no aparece, se registra "documento no encontrado"); (c) la sensibilidad de Qp a ARC I/II/III se reporta en **C4**, con ARC II como valor de diseño; (d) **contraste con el campo `CN` del producto SIATA-AMVA** (`Coberturas_con_suelos` / `Calculo_CN`, linaje de §4.0): se registran sus valores por cuenca (CN ponderado por área, La Iguana, V1, V2 y V3) **sin adoptarlos**. En la capa `Coberturas_2022_2023` actual ese campo fue borrado: el contraste se hace con la capa que lo conserve, cuando SIATA-AMVA la entregue; si no aparece, se registra "capa con CN no disponible" |
 | **C3-4** Productor de CN espacial | `hf_geo/producir_cn` (nuevo en esta rama): intersección **cobertura × suelo** → CNᵢ por polígono → CN = Σ Aᵢ·CNᵢ / A en AMC II. Salida `cn.json` con unidades, fuentes, SHA, área cubierta y `pct_impermeable_derivado` (**solo informativo**). Si la cobertura o el suelo cubren menos del 99 % de la cuenca → error | La Iguana, V1 y V2 reproducibles (SHA de `cn.json` estable en dos corridas). Σ áreas = área de la cuenca ±0,5 %. Una cuenca fuera de la capa AMVA → error que lo dice. Delta frente a 79,07 explicado por componente (cobertura, HSG, tabla) |
 | **C3-5** CN en el motor, sin valor por defecto | `hidroflow_cli.py:503-505`, `hf_hydro_cli.cjs:200-202`, `express-server.js:489-491`: sin valores por defecto 88/15. El CN viene de `cn.json`; `--cn` es una **imposición** registrada (`cn.fuente: usuario` frente a `coberturas_hsg`). **Regla de doble conteo (§6): cuando el CN proviene de C3, el % impermeable ya está en las filas urbanas de TR-55 y `calcCNdinamico` no vuelve a mezclar con CN 98** (fracción impermeable de la mezcla = 0; el % derivado solo se informa en `cn.json`). `--impermeable` solo se acepta junto con `--cn` impuesto; con CN de C3 → **error**. AMC II por defecto declarado en la salida; I y III solo explícitos. Corrige los textos de `hf_hydro_cli.cjs:524`, `:731`. **Admisibilidad combinada (decisión 7 de §7.1):** un `cn.json` con `estado: provisional` (sin documento de fuente de AMVA 2022-2023 o de IDEAM Cobertura de la Tierra 2024 en disco) **no se usa por defecto**. Solo entra si el usuario lo pide de forma explícita, queda registrado como provisional en la salida y la trazabilidad, y sin él la corrida exige `--cn` impuesto. **Fuente de suelo (decisiones 5 y 14):** la salida del motor propaga `suelo.fuente` (POMCA 1:25.000 o "fuente secundaria 1:100.000"), las advertencias de componente dominante de C3-3 y las sensibilidades. Cuenca fuera del POMCA sin IGAC oficial → error, igual que fuera del dominio IDF | Corrida sin `cn.json` y sin `--cn` → error que nombra lo que falta. La Iguana con `--cn 88 --impermeable 15`: Q iguales a la línea base (el hash cambia solo por los campos nuevos declarados). Con `cn.json`: `cnEfectivo = CN` (mezcla 0). `--impermeable` con `cn.json` → error. Un `cn.json` provisional **no se toma por defecto**: corrida sin `--cn` y sin aceptación explícita → error que dice que el CN es provisional y por qué (prueba). La trazabilidad dice la fuente de suelo y, si es la secundaria, la marca "fuente secundaria 1:100.000" (prueba) |
 | **C3-6** Validación y deltas | Corridas de La Iguana y V1-V3 con C3-4/C3-5. Tabla Q antes/después atribuida a C3 (y separada de C4) | Delta por cuenca y por Tr, versionado en `docs/hidrologia/`. Sin el texto "88" en la trazabilidad. Pendiente de cotejo con caudales observados o estudios existentes (como en los criterios R4) |
@@ -809,7 +871,7 @@ Regla común de R4: una unidad, un commit. Caso de control: La Iguana con `--cn 
 **Orden:** C3-0b → C3-1 → C3-2 → C3-3 → C3-4 → C3-5 → C3-6.
 - La parte de cobertura de C3-1 (b) y C3-2 pueden empezar ya.
 - C3-0b está cerrada (§4.2), así que C3-3 está **desbloqueada** para cuencas dentro del POMCA.
-- Las decisiones 1-21 de §7.1 están **DECIDIDAS** (2026-12-06). Las 5 asignaciones por extensión de C3-2 quedaron resueltas por las decisiones 20 y 21 (§7.3). Los 4 supuestos de §7.2 quedaron resueltos por las decisiones 15-18 y se versionan en el catálogo de C3-1 como decisiones, no como supuestos. Quedan dos filas con `supuesto: true`: el afloramiento rocoso (decisión 12, sensibilidad = suelo desnudo) y el agua (98 asimilado a superficie impermeable, TR-55 tabla 2-2a; sin sensibilidad posible por encima de CN_MAX, con `justificacion_sin_sensibilidad`; revisión de Ingeniería BIAR de C3-1).
+- Las decisiones 1-21 de §7.1 están **DECIDIDAS** (2026-12-06) y las 22-25 el 2026-12-07 (aplicadas en C3-3c). Las 5 asignaciones por extensión de C3-2 quedaron resueltas por las decisiones 20 y 21 (§7.3). Los 4 supuestos de §7.2 quedaron resueltos por las decisiones 15-18 y se versionan en el catálogo de C3-1 como decisiones, no como supuestos. Quedan dos filas con `supuesto: true`: el afloramiento rocoso (decisión 12, sensibilidad = suelo desnudo) y el agua (98 asimilado a superficie impermeable, TR-55 tabla 2-2a; sin sensibilidad posible por encima de CN_MAX, con `justificacion_sin_sensibilidad`; revisión de Ingeniería BIAR de C3-1).
 - El CN de C3 es **provisional** hasta que esté el documento de fuente de la cobertura (decisión 7).
 - Si el documento AMVA no aparece antes de C3-4, C3-4 se implementa con CLC 2024.
 
@@ -831,3 +893,7 @@ Regla común de R4: una unidad, un commit. Caso de control: La Iguana con `--cn 
   - Las cuencas se regeneraron en una carpeta temporal fuera del repo, con los SHA-256 de la línea base.
   - Cambios en datos: `HF_FUENTES_CN` v1.2 (fuente SIATA de contraste y `sha256_contenido` regenerado) y sus pruebas. **`HF_HSG_UCS.json` y el CN del motor no cambian.**
   - Evidencia: `ficha_unidades_pomca.py`, `siata_coberturas.py` y `salidas/c3_3b/`.
+- **C3-3c (2026-12-07):**
+  - Se leyeron solo el DEM, la GDB del POMCA (`Suelo`, `PuntoMuestreoSuelo`, `GDB_Items`; `producir_hsg` verifica la tabla `Suelo` por su manifiesto) y la capa AMVA (verificada por SHA-256). No se escribió en `D:\HidroFlow`.
+  - Cuencas regeneradas en una carpeta temporal fuera del repo, con los SHA-256 de la línea base. La ficha de unidades se volvió a generar con el mismo SHA-256 (`9c807b75…02c6ac77`).
+  - Cambios: `HF_HSG_UCS` v1.1, `HF_FUENTES_CN` v1.3, `hsg_ucs.py` (evidencia de perfiles distintos y su validación), `catalogo_cn.py` (admisibilidad solo documental), pruebas y `tests/datos/hsg_cn_cuencas_c3_3c.json`. **El motor no cambia** (C3-5).

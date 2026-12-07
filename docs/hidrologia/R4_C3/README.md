@@ -19,7 +19,7 @@ Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No ha
 | `calcular_c3_0b.py <cuencas> <igac.shp>` | Aplica las decisiones 1-14 de §7.1 del diagnóstico. Grupo por defecto de cada UCS (regla NEH-630 de §4.2.2), distribución por componentes (`PORCENTAJE` en IGAC; componente dominante con advertencia en POMCA), catálogo TR-55 de C3-1 con las filas de la decisión 12, mapeo CORINE N3 (mosaicos ponderados), cruce cobertura AMVA × suelo y CN por cuenca. Sensibilidades: ZU = C, `MQB` = C, `AKB`/`MQA` = C, `YA`/`NQ` = D, dudosos todo B / C / D, mosaicos 70/30 y afloramientos = suelo desnudo. Escribe `resultados_c3_0b.json`. Una UCS o clase N3 sin asignar → error |
 | `salidas/c3_0b/` | `manifiestos.txt`, `dominios_pomca.txt`, `unidades_suelo.{txt,json}`, `perfiles_pomca.txt`, `calcular_c3_0b.txt` (consola, con las advertencias), `resultados_c3_0b.json` (fuente de las tablas de §4.2) |
 | **C3-3b** (§7.5 y §7.6 del diagnóstico) | |
-| `ficha_unidades_pomca.py <salida_dir> [<gdb>]` | Ficha de las unidades POMCA sin decisión (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`). Incluye: área total y en el dominio IDF; `RES_TAX_UC`, `CARACT_SUE`, relieve, clima y geomorfología; pendiente y erosión por la fase de `SIMB_U_CAR`; y perfiles distintos de `PuntoMuestreoSuelo` con sus dominios decodificados. También informa las filas repetidas de los perfiles y el recuento por unidad de todas las UCS. No asigna HSG ni toca `HF_HSG_UCS.json` |
+| `ficha_unidades_pomca.py <salida_dir> [<gdb>]` | Ficha de las unidades POMCA que estaban sin decisión (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`; decididas en C3-3c, decisión 24). Incluye: área total y en el dominio IDF; `RES_TAX_UC`, `CARACT_SUE`, relieve, clima y geomorfología; pendiente y erosión por la fase de `SIMB_U_CAR`; y perfiles distintos de `PuntoMuestreoSuelo` con sus dominios decodificados. También informa las filas repetidas de los perfiles y el recuento por unidad de todas las UCS. No asigna HSG ni toca `HF_HSG_UCS.json` |
 | `siata_coberturas.py <cuencas> <salida_dir> [<carpeta_siata>] [<amva.shp>]` | Serie SIATA 2019-2026 (`HF_FUENTES_CN` → `cobertura_siata_lclu_2019_2026`, solo contraste). Primero verifica los SHA-256 de las cuencas, del manifiesto, de los 8 GeoJSON y del `.shp`/`.dbf` de AMVA. Calcula el área por clase SIATA y año en cada cuenca (EPSG:32618), el crecimiento urbano (Codigo 0 + 1) de 2022 a 2026 y, para 2022, el contraste con CORINE 1.x de AMVA 2022-2023. No calcula CN |
 | `salidas/c3_3b/` | `ficha_unidades_pomca.{json,txt}`, `siata_coberturas.{json,txt}` y `manifiesto_siata.txt` (verificación de `COBERTURA_SIATA_LCLU`) |
 
@@ -90,7 +90,8 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\v
 
 | Cifra (C3-0b) | Clave en `resultados_c3_0b.json` |
 |---|---|
-| CN AMVA × POMCA **68,82 / 61,75 / 66,56** (vigente; provisional, decisión 7) | `<cuenca>.POMCA.cn_base` |
+| CN AMVA × POMCA 68,82 / 61,75 / 66,56 (C3-0b, con `MQB` = B; **ya no es la vigente**: desde C3-3c es la sensibilidad `MQB` = B) | `<cuenca>.POMCA.cn_base` |
+| CN AMVA × POMCA **68,82 / 67,39 / 68,11** (vigente desde C3-3c, decisión 22: `MQB` = C; provisional, decisión 7) | `<cuenca>.POMCA.cn_MQB_C` (las cifras de C3-3c salen de `hf_geo.producir_hsg`, ver abajo) |
 | CN AMVA × IGAC 73,21 / 71,90 / 69,42 (contraste) | `<cuenca>.IGAC.cn_base` |
 | Sensibilidades de suelo | `cn_ZU_C`, `cn_MQB_C`, `cn_AKB_MQA_C`, `cn_YA_NQ_D`, `cn_dudosos_B`, `cn_dudosos_C`, `cn_dudosos_D` |
 | Sensibilidades de cobertura | `cn_mosaicos_primero70`, `cn_mosaicos_ultimo70`, `cn_afloramientos_suelo_desnudo` |
@@ -99,6 +100,16 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\v
 | Advertencias de componente dominante (decisión 11) | `advertencias` |
 | Catálogo, mapeo N3, tablas UCS y escenarios | `catalogo`, `n3_a_filas`, `hsg_ucs_pomca`, `hsg_ucs_igac`, `escenarios_suelo` |
 | % del dominio IDF cubierto (POMCA 80,4 %, IGAC 100 %) | `unidades_suelo.json` → `<fuente>.dominio_idf_cubierto_pct` |
+
+### C3-3c (decisiones 22-25: HSG con perfiles distintos y CN provisional)
+
+Con las cuencas del paso 1 en `$t\cuencas`, desde `07_TOOLBOX` (la GDB y la capa AMVA se verifican por SHA-256 antes de leerlas):
+
+```powershell
+Set-Location D:\HidroFlow-R0\07_TOOLBOX; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; $env:HIDROFLOW_DATA_ROOT='D:\HidroFlow\01_DEM_HIDRO'; foreach ($c in 'IGUANA','V1','V2') { python -m hf_geo.producir_hsg --cuenca "$t\cuencas\$c\geojson\cuenca.geojson" --out "$t\hsg\$c" }
+```
+
+Comparar con `07_TOOLBOX/hf_geo/tests/datos/hsg_cn_cuencas_c3_3c.json` (CN, grupos, unidades, sensibilidades y SHA-256 de `hsg_cn.json` y `hsg_cuenca.geojson`; iguales en dos corridas). CN **68,82 / 67,39 / 68,11**. La tabla `HF_HSG_UCS` v1.1 trae el recuento de perfiles distintos de cada unidad (`perfiles_distintos`), tomado de `salidas/c3_3b/ficha_unidades_pomca.json` → `recuento_por_unidad_todas`; `python -m hf_geo.hsg_ucs` lo imprime.
 
 ### C3-3b (unidades POMCA sin decisión y SIATA)
 

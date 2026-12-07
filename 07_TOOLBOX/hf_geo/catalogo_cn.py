@@ -15,8 +15,11 @@ Reglas:
   - Fila, grupo hidrológico o término de cobertura desconocidos → CatalogoCNError (nunca un
     valor por defecto ni una fila "parecida").
   - Una fuente es admisible solo si trae entidad responsable, documento fuente con SHA-256,
-    escala o resolución, año, CRS, SHA-256 de sus archivos y ningún bloqueo. El campo
+    escala o resolución, año, CRS, SHA-256 de sus archivos y ningún bloqueo documental. El campo
     `admisible` del JSON debe coincidir con esa evaluación; si no, error al cargar.
+  - Decisión 23 (R4-C3-3c): la admisibilidad es solo documental. El rol (principal, respaldo,
+    contraste, histórica, descartada) decide el uso, no la admisibilidad; los límites de uso van
+    en `condiciones`, no en `bloqueos`. Las fuentes históricas y descartadas llevan su rol como estado.
   - El contenido de cada JSON se verifica con `sha256_contenido`.
 
 Uso:
@@ -184,7 +187,8 @@ def _sha_ok(x) -> bool:
 
 
 def evaluar_fuente(f: dict) -> list[str]:
-    """Motivos por los que una fuente NO es admisible (lista vacía = admisible)."""
+    """Motivos documentales por los que una fuente NO es admisible (lista vacía = admisible).
+    El rol no cuenta (decisión 23): decide el uso, no la admisibilidad."""
     motivos = []
     for k, etiqueta in REQUISITOS.items():
         v = f.get(k)
@@ -198,8 +202,6 @@ def evaluar_fuente(f: dict) -> list[str]:
             ok = bool(v)
         if not ok:
             motivos.append(f"falta {etiqueta}")
-    if f.get("rol") in ("historica", "descartada"):
-        motivos.append(f"rol {f['rol']}: no se usa para calcular")
     motivos += [f"bloqueo: {b}" for b in (f.get("bloqueos") or [])]
     return motivos
 
@@ -226,6 +228,12 @@ def validar_fuentes(doc: dict) -> None:
                 f"{not motivos} ({'; '.join(motivos) or 'sin motivos'})")
         if sorted(f.get("motivos_no_admisible") or []) != sorted(motivos):
             raise FuentesCNError(f"fuente {fid!r}: motivos_no_admisible no coincide con la evaluación: {motivos!r}")
+        if f["rol"] in ("historica", "descartada"):
+            # Decisión 23: el rol decide el uso; el estado de estas fuentes es su rol.
+            if f["estado"] != f["rol"]:
+                raise FuentesCNError(f"fuente {fid!r}: rol {f['rol']!r} con estado {f['estado']!r} "
+                                     "(el estado de una fuente histórica o descartada es su rol)")
+            continue
         if f["admisible"] and f["estado"] not in ("admisible", "admisible_con_condiciones"):
             raise FuentesCNError(f"fuente {fid!r}: admisible con estado {f['estado']!r}")
         if not f["admisible"] and f["estado"] in ("admisible", "admisible_con_condiciones"):

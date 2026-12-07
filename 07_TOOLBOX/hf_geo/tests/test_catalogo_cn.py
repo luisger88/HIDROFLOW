@@ -275,11 +275,32 @@ def test_decision_19_respaldo_clc_2024(fuentes):
 
 
 def test_sinchi_descartada_fuera_del_dominio(fuentes):
+    """Decisión 23: 'fuera del dominio' es un límite de uso (condición), no un bloqueo documental.
+    Sigue sin ser admisible por falta de documento y de SHA-256, y su rol la descarta."""
     f = cc.fuente(fuentes, "cobertura_sinchi_2023_amazonia")
-    assert f["bloqueos"] == ["fuera del dominio (Amazonía, SINCHI)"]
+    assert f["bloqueos"] == [] and any("fuera del dominio (Amazonía, SINCHI)" in c for c in f["condiciones"])
     assert f["cobertura_dominio_idf_pct"] == 0.0
-    with pytest.raises(cc.FuentesCNError, match=r"bloqueo: fuera del dominio \(Amazonía, SINCHI\)"):
+    with pytest.raises(cc.FuentesCNError, match="falta documento fuente.*falta SHA-256 de cada archivo"):
         cc.exigir_admisible(fuentes, "cobertura_sinchi_2023_amazonia")
+
+
+def test_decision_23_esri_solo_contraste_es_condicion(fuentes):
+    """Decisión 23: Esri/IO 2024 lleva 'solo contraste' como condición, igual que SIATA. El validador recalcula:
+    sigue pendiente porque falta el documento fuente, no por su rol."""
+    for fid in ("cobertura_esri_io_lulc_2024", "cobertura_siata_lclu_2019_2026"):
+        f = cc.fuente(fuentes, fid)
+        assert f["bloqueos"] == [] and any(c.lower().startswith("solo contraste") for c in f["condiciones"]), fid
+    esri = cc.fuente(fuentes, "cobertura_esri_io_lulc_2024")
+    assert cc.evaluar_fuente(esri) == esri["motivos_no_admisible"] == ["falta documento fuente identificado por SHA-256"]
+    assert not any("rol" in m for f in fuentes["fuentes"] for m in f["motivos_no_admisible"])
+    assert {c["decision"] for c in fuentes["cambios"] if c["version"] == "1.3"} == {"23", "25"}
+
+
+def test_decision_25_amva_sigue_principal_con_contraste_siata(fuentes):
+    f = cc.fuente(fuentes, "cobertura_amva_2022_2023")
+    assert (f["rol"], f["estado"]) == ("principal", "pendiente")
+    obs = " ".join(f["observaciones"])
+    assert "Decisión 25" in obs and "+30 %" in obs and "+31 %" in obs and "+59 %" in obs
 
 
 def test_siata_contraste_registrada_por_manifiesto(fuentes):
@@ -327,10 +348,18 @@ def test_documento_con_sha_invalido_no_es_admisible(fuentes):
     assert "falta documento fuente identificado por SHA-256" in cc.evaluar_fuente(f)
 
 
-def test_fuente_historica_nunca_es_admisible(fuentes):
+def test_el_rol_no_entra_en_la_admisibilidad(fuentes, tmp_path):
+    """Decisión 23: la admisibilidad es solo documental; el rol decide el uso (producir_hsg solo acepta la
+    cobertura principal o la de respaldo). Una fuente histórica o descartada lleva su rol como estado."""
     f = copy.deepcopy(cc.fuente(fuentes, "suelo_pomca_aburra_2017"))
-    f["rol"] = "historica"
-    assert cc.evaluar_fuente(f) == ["rol historica: no se usa para calcular"]
+    for rol in ("historica", "descartada", "contraste"):
+        f["rol"] = rol
+        assert cc.evaluar_fuente(f) == [], rol
+    doc = copy.deepcopy(fuentes)
+    c96 = cc.fuente(doc, "cobertura_coberturas96")
+    c96["estado"] = "pendiente"
+    with pytest.raises(cc.FuentesCNError, match="el estado de una fuente histórica o descartada es su rol"):
+        cc.cargar_fuentes(_escribir(tmp_path, doc, "fuentes_rol.json"))
 
 
 @pytest.mark.parametrize("mutar, mensaje", [

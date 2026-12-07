@@ -1,7 +1,8 @@
 """hsg_ucs.py — Tabla versionada UCS → grupo hidrológico de suelo (HSG) del POMCA Aburrá (R4-C3-3).
 
 Unidad C3-3 de docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §8, con la regla NRCS NEH-630 cap. 7 de §4.2.2
-y las decisiones 1-4, 6, 10, 11, 13 y 15 de §7.1.
+y las decisiones 1-4, 6, 10, 11, 13 y 15 de §7.1; revisión C3-3c con las decisiones 22 y 24 (evidencia de
+perfiles DISTINTOS en las dos direcciones y unidades del POMCA que faltaban).
 
 Datos: 07_TOOLBOX/datos_gobernados/HF_HSG_UCS.json (con `sha256_contenido`, mismo patrón que el
 catálogo de C3-1). Cada unidad lleva su grupo, la regla aplicada, las decisiones que la respaldan,
@@ -18,6 +19,10 @@ Reglas:
   - Atributos del polígono distintos de los que respaldan la asignación → error.
   - Grupos duales A/D, B/D y C/D → D (decisión 1).
   - POMCA sin PORCENTAJE: componente dominante (primer taxón de RES_TAX_UC) con advertencia (decisión 11).
+  - Evidencia de perfiles (decisión 22), solo con perfiles DISTINTOS de PuntoMuestreoSuelo: sube a B (regla 7b)
+    con 2 o más, todos de drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm; baja a D (regla 7c) con
+    2 o más, todos con < 50 cm o drenaje pobre. La tabla guarda los perfiles de cada unidad y el validador
+    recalcula la evidencia: si no coincide con la declarada o con el grupo asignado → error.
 
 Uso:
   python -m hf_geo.hsg_ucs            valida la tabla e imprime un resumen
@@ -46,6 +51,71 @@ class HSGUCSError(ValueError):
 
 def _grupos_ok(x) -> bool:
     return isinstance(x, list) and all(g in GRUPOS for g in x) and len(set(x)) == len(x)
+
+
+# ---------------------------------------------------------------------------------------------
+# Evidencia de perfiles distintos (decisión 22)
+
+# Clases de drenaje natural del POMCA (Dom_DreSuelo) por su código entre paréntesis.
+DRENAJE_MOD_A_EXC = {"E", "mE", "B", "M"}    # excesivo, moderadamente excesivo, bien drenado, moderado
+DRENAJE_POBRE = {"P", "MP"}                  # pobre, muy pobre
+RX_COD_DRENAJE = re.compile(r"\(([A-Za-z]+)\)\s*$")
+RX_PROF = re.compile(r"(<|>)?\s*(\d+)\s*(?:-\s*(\d+))?\s*cm", re.I)
+
+
+def _codigo_drenaje(txt: str) -> str:
+    m = RX_COD_DRENAJE.search(str(txt or "").strip())
+    if not m:
+        raise HSGUCSError(f"perfil: drenaje {txt!r} sin código de clase entre paréntesis (Dom_DreSuelo)")
+    return m.group(1)
+
+
+def _rango_profundidad(txt: str) -> tuple[float, float]:
+    """'Mod. profunda, 75-100 cm' → (75, 100); 'Muy superficial, <25cm' → (0, 25); '> 150 cm' → (150, inf)."""
+    m = RX_PROF.search(str(txt or ""))
+    if not m:
+        raise HSGUCSError(f"perfil: profundidad efectiva {txt!r} sin rango en cm (Dom_ProfEfec)")
+    signo, a, b = m.group(1), float(m.group(2)), m.group(3)
+    if signo == "<":
+        return 0.0, a
+    if signo == ">":
+        return a, float("inf")
+    return a, float(b) if b else a
+
+
+def evidencia_perfiles(perfiles: list[dict]) -> dict:
+    """Decisión 22 con perfiles DISTINTOS (la tabla ya los trae deduplicados; un id repetido → error).
+    sube_B: 2 o más, todos con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm (regla 7b).
+    baja_D: 2 o más, todos con profundidad efectiva < 50 cm o drenaje pobre (regla 7c)."""
+    ids = [p.get("id") for p in perfiles]
+    if not all(ids) or len(set(ids)) != len(ids):
+        raise HSGUCSError(f"perfiles con id vacío o repetido: {ids!r} (solo cuentan perfiles distintos, decisión 22)")
+    bien, mal = [], []
+    for p in perfiles:
+        cod = _codigo_drenaje(p.get("drenaje"))
+        lo, hi = _rango_profundidad(p.get("profundidad"))
+        bien.append(cod in DRENAJE_MOD_A_EXC and lo >= 75)
+        mal.append(hi <= 50 or cod in DRENAJE_POBRE)
+    n = len(perfiles)
+    return {"n": n, "sube_B": n >= 2 and all(bien), "baja_D": n >= 2 and all(mal)}
+
+
+def _validar_perfiles(uni: str, x: dict) -> None:
+    pe = x.get("perfiles_distintos")
+    if not isinstance(pe, dict) or not isinstance(pe.get("lista"), list):
+        raise HSGUCSError(f"unidad {uni!r}: faltan perfiles_distintos (lista deduplicada, decisión 22)")
+    ev = evidencia_perfiles(pe["lista"])
+    decl = {k: pe.get(k) for k in ("n", "sube_B", "baja_D")}
+    if decl != ev:
+        raise HSGUCSError(f"unidad {uni!r}: evidencia de perfiles declarada {decl} distinta de la calculada {ev}")
+    if ev["sube_B"] and x["grupo"] != "B":
+        raise HSGUCSError(f"unidad {uni!r}: cumple la regla 7b (perfiles distintos) y su grupo es {x['grupo']}, no B")
+    if ev["baja_D"] and x["grupo"] != "D":
+        raise HSGUCSError(f"unidad {uni!r}: cumple la regla 7c (perfiles distintos) y su grupo es {x['grupo']}, no D")
+    if x["regla"] == "7b" and not ev["sube_B"]:
+        raise HSGUCSError(f"unidad {uni!r}: regla 7b sin 2 o más perfiles distintos que la cumplan")
+    if x["regla"] == "7c" and not ev["baja_D"]:
+        raise HSGUCSError(f"unidad {uni!r}: regla 7c sin 2 o más perfiles distintos que la cumplan")
 
 
 def validar_tabla(tabla: dict) -> None:
@@ -83,6 +153,7 @@ def validar_tabla(tabla: dict) -> None:
         for k in ("taxonomia", "descripcion"):
             if not (at.get(k) or {}).get("campo") or not isinstance(at[k].get("valor"), str):
                 raise HSGUCSError(f"unidad {uni!r}: falta el atributo citado {k} (campo y valor)")
+        _validar_perfiles(uni, x)
     for eid, e in (tabla.get("escenarios") or {}).items():
         cambios = e.get("cambios")
         if not isinstance(cambios, dict) or not cambios or not e.get("decision"):
@@ -230,8 +301,10 @@ def main(argv=None) -> int:
           f"sensibilidad {','.join(zu['sensibilidad'])}")
     for uni, x in sorted(tabla["unidades"].items()):
         marca = "  [dudoso]" if x["dudoso"] else ""
-        print(f"  {uni:4s} {x['grupo']}  regla {x['regla']:3s} decisiones {','.join(x['decisiones']):5s} "
-              f"sensibilidad {','.join(x['sensibilidad']) or '—'}{marca}")
+        pe = x["perfiles_distintos"]
+        ev = "sube a B" if pe["sube_B"] else "baja a D" if pe["baja_D"] else "sin evidencia"
+        print(f"  {uni:4s} {x['grupo']}  regla {x['regla']:3s} decisiones {','.join(x['decisiones']):8s} "
+              f"sensibilidad {','.join(x['sensibilidad']) or '—':4s} perfiles distintos {pe['n']} ({ev}){marca}")
     return 0
 
 
