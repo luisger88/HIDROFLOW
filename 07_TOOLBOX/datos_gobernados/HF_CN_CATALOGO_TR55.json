@@ -1,0 +1,208 @@
+{
+  "identificador": "HF_CN_CATALOGO_TR55",
+  "version": "1.0",
+  "unidad": "R4-C3-1",
+  "fecha": "2026-12-06",
+  "estado": "versionado; el motor todavía no lo usa (C3-5)",
+  "base": "CATALOGO_CN_OFICIAL_001 (D:\\HidroFlow\\docs\\governance\\CATALOGO_CN_OFICIAL_001.md, l.37-47) con la corrección de la fila de cultivos y del agua (C3-1 b) y las filas de la decisión 12 (C3-1 c). Diagnóstico: docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §2.4, §4.2.4, §6, §7.1 y §8",
+  "referencias": {
+    "TR-55 (1986)": "USDA-SCS (1986). Urban Hydrology for Small Watersheds. Technical Release 55, 2.ª ed. Tablas 2-2a (áreas urbanas), 2-2b (tierras cultivadas) y 2-2c (otras tierras agrícolas)",
+    "NEH-630 cap. 7": "USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups",
+    "NEH-630 cap. 9": "USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 9: Hydrologic Soil-Cover Complexes (mismas tablas de CN que TR-55)"
+  },
+  "condicion_humedad": "AMC II (ARC II). Otras condiciones solo como entrada explícita (criterio C3)",
+  "grupos_hidrologicos": ["A", "B", "C", "D"],
+  "grupos_duales": "A/D, B/D y C/D se resuelven a D antes de entrar al catálogo (decisión 1, NEH-630 cap. 7: suelo no drenado)",
+  "limites_motor": {"cn_min": 30, "cn_max": 98, "fuente": "01_APP/HIDROFLOW/src/services/hidroEngine.js:22-23"},
+  "regla_impermeable": "Las filas urbanas de TR-55 tabla 2-2a ya incluyen el % impermeable indicado (CN 98 sobre esa fracción y espacio abierto en buena condición sobre el resto). Un CN de este catálogo no se vuelve a mezclar con CN 98 (diagnóstico §6; se aplica en C3-5). pct_impermeable es solo informativo",
+  "filas": {
+    "urbano_comercial_85": {
+      "nombre": "Distritos urbanos: comercial y de negocios (85 % impermeable)",
+      "cn": {"A": 89, "B": 92, "C": 94, "D": 95},
+      "pct_impermeable": 85,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2a", "fila": "Urban districts: Commercial and business", "condicion": "85 % impervious area"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Urbano comercial ~85 % imp.); decisión 12",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "urbano_industrial_72": {
+      "nombre": "Distritos urbanos: industrial (72 % impermeable)",
+      "cn": {"A": 81, "B": 88, "C": 91, "D": 93},
+      "pct_impermeable": 72,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2a", "fila": "Urban districts: Industrial", "condicion": "72 % impervious area"},
+      "origen": "Añadida por la decisión 12",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "urbano_residencial_65": {
+      "nombre": "Residencial, lotes de 1/8 acre o menos (65 % impermeable)",
+      "cn": {"A": 77, "B": 85, "C": 90, "D": 92},
+      "pct_impermeable": 65,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2a", "fila": "Residential districts by average lot size: 1/8 acre or less (town houses)", "condicion": "65 % average impervious area"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Urbano residencial ~65 % imp.)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "vial_pavimentada": {
+      "nombre": "Calles y vías pavimentadas con bordillo y alcantarillado pluvial",
+      "cn": {"A": 98, "B": 98, "C": 98, "D": 98},
+      "pct_impermeable": 100,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2a", "fila": "Streets and roads: Paved; curbs and storm sewers (excluding right-of-way)", "condicion": "pavimentada, con bordillo y alcantarillado"},
+      "origen": "Añadida por la decisión 12",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "afloramiento_roca": {
+      "nombre": "Afloramientos rocosos (roca expuesta)",
+      "cn": {"A": 98, "B": 98, "C": 98, "D": 98},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2a", "fila": "Impervious areas: Paved parking lots, roofs, driveways, etc. (analogía: TR-55 no tabula la roca expuesta)", "condicion": "superficie prácticamente impermeable"},
+      "origen": "Añadida por la decisión 12 como supuesto marcado",
+      "supuesto": true,
+      "sensibilidad": "suelo_desnudo"
+    },
+    "bosque_buena": {
+      "nombre": "Bosque, condición hidrológica buena",
+      "cn": {"A": 30, "B": 55, "C": 70, "D": 77},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Woods", "condicion": "good"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Bosque buena)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "matorral_buena": {
+      "nombre": "Matorral (mezcla de matorral, maleza y pasto; matorral como elemento principal), condición buena",
+      "cn": {"A": 30, "B": 48, "C": 65, "D": 73},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Brush—brush-weed-grass mixture with brush the major element", "condicion": "good"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Matorral buena)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "pastos_buena": {
+      "nombre": "Pastos / herbazal, condición buena (= espacio abierto en buena condición)",
+      "cn": {"A": 39, "B": 61, "C": 74, "D": 80},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Pasture, grassland, or range—continuous forage for grazing", "condicion": "good (mismos valores que tabla 2-2a, open space, good condition)"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Herbazal/Pastos buena)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "pastos_regular": {
+      "nombre": "Pastos, condición regular",
+      "cn": {"A": 49, "B": 69, "C": 79, "D": 84},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Pasture, grassland, or range—continuous forage for grazing", "condicion": "fair"},
+      "origen": "Añadida por la decisión 12 (pastos enmalezados)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "pastos_pobre": {
+      "nombre": "Pastos, condición pobre",
+      "cn": {"A": 68, "B": 79, "C": 86, "D": 89},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Pasture, grassland, or range—continuous forage for grazing", "condicion": "poor"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Pastos pobre)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "cultivos_hilera_recta_buena": {
+      "nombre": "Cultivos en hilera, siembra en hilera recta (SR), condición buena",
+      "cn": {"A": 67, "B": 78, "C": 85, "D": 89},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2b", "fila": "Row crops: Straight row (SR)", "condicion": "good"},
+      "origen": "Corrección C3-1 (b): la fila 'hilera recta, buena' del catálogo anterior tenía los valores de C&T good",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "cultivos_curvas_terrazas_buena": {
+      "nombre": "Cultivos en hilera, en curvas de nivel y terrazas (C&T), condición buena",
+      "cn": {"A": 62, "B": 71, "C": 78, "D": 81},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2b", "fila": "Row crops: Contoured & terraced (C&T)", "condicion": "good"},
+      "origen": "Re-etiquetado C3-1 (b): son los valores 62/71/78/81 que CATALOGO_CN_OFICIAL_001 llamaba 'hilera recta, buena'. Hidrología decide en C3-2 a qué clase se aplica (en ladera andina sin terrazas, ninguna por ahora)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "suelo_desnudo": {
+      "nombre": "Barbecho, suelo desnudo",
+      "cn": {"A": 77, "B": 86, "C": 91, "D": 94},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2b", "fila": "Fallow: Bare soil", "condicion": "— (sin condición hidrológica)"},
+      "origen": "CATALOGO_CN_OFICIAL_001 (Suelo desnudo)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "agua": {
+      "nombre": "Cuerpos de agua",
+      "cn": {"A": 98, "B": 98, "C": 98, "D": 98},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2a", "fila": "Impervious areas (asimilado: cuerpos de agua)", "condicion": "TR-55 no tiene fila para cuerpos de agua; lluvia directa = escorrentía"},
+      "origen": "Corrección C3-1 (b): el catálogo anterior tenía 100, fuera de CN_MAX = 98. Supuesto marcado (revisión Ingeniería BIAR de C3-1)",
+      "supuesto": true,
+      "sensibilidad": null,
+      "justificacion_sin_sensibilidad": "98 es el CN_MAX del motor (hidroEngine.js:23): no hay fila de sensibilidad por encima, y una por debajo no representa una superficie de agua"
+    }
+  },
+  "correcciones": [
+    {
+      "fila_anterior": "Cultivos \"hilera recta, buena\" = 62/71/78/81",
+      "problema": "62/71/78/81 son los valores de TR-55 tabla 2-2b, row crops, contoured & terraced (C&T), good. Hilera recta (SR) good es 67/78/85/89 (diagnóstico §2.4)",
+      "correccion": "cultivos_hilera_recta_buena = 67/78/85/89; los valores 62/71/78/81 pasan a cultivos_curvas_terrazas_buena",
+      "unidad": "C3-1 (b)"
+    },
+    {
+      "fila_anterior": "Agua = 100",
+      "problema": "TR-55 no tabula el agua y 100 está fuera de CN_MAX = 98 (hidroEngine.js:23)",
+      "correccion": "agua = 98",
+      "unidad": "C3-1 (b)"
+    }
+  ],
+  "equivalencias": {
+    "zonas industriales o comerciales": {
+      "filas": ["urbano_industrial_72"],
+      "sensibilidad": "urbano_comercial_85",
+      "decision": "18",
+      "nota": "Clase CORINE única; industrial 72 % impermeable. Comercial 85 % solo como sensibilidad"
+    },
+    "red vial": {
+      "filas": ["vial_pavimentada"],
+      "sensibilidad": null,
+      "decision": "12",
+      "nota": "Red vial, ferroviaria y terrenos asociados → calles pavimentadas con bordillo y alcantarillado (98)"
+    },
+    "afloramientos rocosos": {
+      "filas": ["afloramiento_roca"],
+      "sensibilidad": "suelo_desnudo",
+      "decision": "12",
+      "nota": "Supuesto marcado (afloramiento_roca.supuesto = true)"
+    },
+    "pastos enmalezados": {
+      "filas": ["pastos_regular"],
+      "sensibilidad": null,
+      "decision": "12",
+      "nota": "Pastos en condición regular (49/69/79/84)"
+    },
+    "espacios naturales": {
+      "filas": ["matorral_buena"],
+      "sensibilidad": null,
+      "decision": "16",
+      "nota": "Componente \"espacios naturales\" de los mosaicos CORINE → matorral, condición buena (TR-55 2-2c, brush, good)"
+    }
+  },
+  "regla_mosaicos": {
+    "decisiones": ["12", "17"],
+    "dos_componentes": "50/50 de los dos componentes que nombra la clase CORINE",
+    "tres_componentes": "un tercio cada uno",
+    "sensibilidad": "70 % al primer componente nombrado y, por separado, 70 % al último; el resto (30 %) repartido por igual entre los demás",
+    "modos": ["base", "primero70", "ultimo70"]
+  },
+  "decisiones": {
+    "12": "Coberturas sin fila (Ingeniería BIAR, 2026-12-06): industrial 72 % y comercial 85 % (TR-55 2-2a); red vial → 98; afloramientos rocosos → 98 como supuesto con sensibilidad suelo desnudo; pastos enmalezados → pastos regular; mosaicos → 50/50 con sensibilidad 70/30 en ambos sentidos. Cualquier clase sin mapear da error",
+    "15": "Typic Placudands → D (2026-12-06): el horizonte plácico es una capa cementada que retiene agua colgada (NEH-630 cap. 7); sin profundidad en la fuente, D. Afecta solo al IGAC. Se aplica en la tabla UCS → HSG (C3-3), no en las filas de este catálogo",
+    "16": "\"Espacios naturales\" de los mosaicos → matorral en condición buena (TR-55, brush, good) (2026-12-06)",
+    "17": "Mosaicos de tres componentes → un tercio cada uno; sensibilidad del 70 % al primero y al último componente (2026-12-06)",
+    "18": "\"Zonas industriales o comerciales\" (clase CORINE única) → industrial 72 % impermeable; la fila comercial 85 % solo como sensibilidad (2026-12-06)"
+  },
+  "sha256_contenido": "81c84feb09159e4996d66de0bc2a5117baae4981b57cec59151e85ca130f534b"
+}

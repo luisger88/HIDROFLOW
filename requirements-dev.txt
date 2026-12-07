@@ -1,0 +1,17 @@
+# HidroFlow — dependencias de desarrollo (pruebas), R4-C3-1 (2026-12-06)
+# No las usa el motor. Se instalan DESPUÉS del lock de conda y de requirements.txt:
+#   conda create -n <env> --file environment.win-64.lock.txt
+#   <python del env> -m pip install -r requirements.txt
+#   <python del env> -m pip install -r requirements-dev.txt
+# Versiones = las instaladas en el entorno de verificación (pytest --version → 8.4.2).
+# `packaging` (requerida por pytest) NO se fija aquí: ya la trae el lock de conda.
+# Correr las pruebas desde 07_TOOLBOX:
+#   python -m pytest -p no:cacheprovider hf_geo/tests -q
+# Ver docs/reproducibilidad/DEPENDENCIAS_HIDROFLOW.md e INSTALACION_DESDE_CLON_LIMPIO.md
+
+pytest==8.4.2
+# Transitivas de pytest 8.4.2 (PyPI)
+iniconfig==2.1.0
+pluggy==1.5.0
+pygments==2.19.2
+colorama==0.4.6

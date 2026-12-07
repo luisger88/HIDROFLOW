@@ -33,7 +33,29 @@ Biblioteca estándar usada: `argparse, subprocess, sys, os, json, time, pathlib,
 | Paquete | Versión | Nota |
 |---|---|---|
 | fiona | 1.10.1 | No lo importa ningún archivo del motor; geopandas usa pyogrio. |
-| pytest | 8.4.2 | Usado por pruebas de `02_CORE` y `hf_geo/tests` en otras ramas; no existen en esta rama. |
+| pytest | 8.4.2 | Solo para pruebas (ver "Dependencias de desarrollo" más abajo). No está en `requirements.txt` ni en `environment.win-64.lock.txt`: va en `requirements-dev.txt`. |
+
+### Dependencias de desarrollo (pruebas) — `requirements-dev.txt` (R4-C3-1, 2026-12-06)
+
+El motor no las usa. Sirven para correr las pruebas de `07_TOOLBOX/hf_geo/tests` (desde R4-C3-1: `test_catalogo_cn.py`, catálogo CN TR-55 y manifiesto de fuentes).
+
+| Paquete | Versión | Origen | Nota |
+|---|---|---|---|
+| pytest | 8.4.2 | PyPI | La que reporta `pytest --version` en el entorno de verificación |
+| iniconfig / pluggy / pygments / colorama | 2.1.0 / 1.5.0 / 2.19.2 / 0.4.6 | PyPI | Transitivas de pytest 8.4.2 |
+| packaging | la del lock (26.3) | conda (defaults) | Transitiva de pytest. **No se fija en `requirements-dev.txt`** para no cambiar la versión del lock (pytest pide `packaging>=20`) |
+
+El lock de conda no se modifica. Instalación, después del lock y de `requirements.txt`:
+
+```powershell
+& $py -m pip install -r requirements-dev.txt
+```
+
+Pruebas, desde `07_TOOLBOX` (`-p no:cacheprovider` evita que pytest cree `.pytest_cache` en el repo):
+
+```powershell
+cd 07_TOOLBOX; python -m pytest -p no:cacheprovider hf_geo/tests -q
+```
 | arcpy, osgeo (GDAL Python) | no instalados | Solo los usan módulos fuera del motor (`03_MODULOS`, `01_APP/HIDROFLOW/sig`). |
 
 ## 2. Node.js

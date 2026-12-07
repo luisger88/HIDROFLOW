@@ -49,6 +49,26 @@ $py = (conda run -n hidroflow python -c "import sys;print(sys.executable)").Trim
 - `requirements.txt` fija con `==` las 11 dependencias PyPI, incluidas las transitivas. `numpy`, `pandas` y `matplotlib` ya las trae el lock; pip solo comprueba que estén.
 - `pip check` debe responder `No broken requirements found.`
 
+#### 2.1.1 Dependencias de prueba (opcional)
+
+Solo hacen falta para correr las pruebas. El motor no las usa y el lock de conda no las incluye.
+
+```powershell
+& $py -m pip install -r requirements-dev.txt
+```
+
+- `requirements-dev.txt` fija `pytest==8.4.2` y sus transitivas PyPI. `packaging` la trae el lock y no se fija (ver `DEPENDENCIAS_HIDROFLOW.md` §1).
+- Correr las pruebas desde `07_TOOLBOX`. Hoy son las de `hf_geo/tests` (catálogo CN y manifiesto de fuentes de R4-C3-1):
+
+```powershell
+cd 07_TOOLBOX
+```
+```powershell
+& $py -m pytest -p no:cacheprovider hf_geo/tests -q
+```
+
+Resultado esperado: todas pasan (`65 passed`). `-p no:cacheprovider` evita que pytest cree `.pytest_cache` dentro del repo.
+
 ### 2.2 Vía alternativa: `environment.yml`
 
 ```powershell
