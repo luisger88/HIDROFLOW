@@ -496,18 +496,24 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       return tryRespond({ ok: false, status: 'entrada_invalida', artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [`amc inválido: ${amcVal} (permitido I|II|III)`] });
     }
 
-    // R4-C2a: estación IDF obligatoria en la petición (sin default ni herencia del
-    // ContratoCuenca previo). Ausente o desconocida → 400 con la lista de estaciones.
-    let estacionInfo;
+    // R4-C2b-2: estación IDF opcional (sin herencia del ContratoCuenca previo).
+    //   - Sin estación → Thiessen sobre la cuenca (red oficial EPM), criterio "thiessen".
+    //   - Con estación → debe ser admisible; desconocida o no admisible → 400 con la lista.
+    //   - Red IDF ilegible o inconsistente → 500.
+    const hayEstacion = estacion !== undefined && estacion !== null && String(estacion).trim() !== '';
+    let estacionInfo = null;
+    let redIdf;
     try {
-      estacionInfo = idfEstaciones.resolverEstacion(estacion);
+      redIdf = idfEstaciones.cargarRed().red;
+      if (hayEstacion) estacionInfo = idfEstaciones.resolverEstacion(estacion);
     } catch (e) {
-      const esEntrada = e instanceof idfEstaciones.EstacionIDFError && e.codigo !== 'IDF_GOBERNADA_INCONSISTENTE';
-      const status = esEntrada ? 'entrada_invalida' : 'idf_gobernada_inconsistente';
+      const esEntrada = e instanceof idfEstaciones.EstacionIDFError && e.codigo !== 'RED_IDF_INVALIDA';
+      const status = esEntrada ? 'entrada_invalida' : 'red_idf_invalida';
       return res.status(esEntrada ? 400 : 500).json({ ok: false, status, codigo: e.codigo ?? null, artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [e.message] });
     }
     const casoActivoEjec = leerCasoActivo();
-    const estacionVal = estacionInfo.nombre;
+    const estacionVal = estacionInfo ? estacionInfo.nombre : null;
+    const criterioEstacion = estacionInfo ? 'usuario' : 'thiessen';
 
     // Directorio de salida aislado, reutilizando la convención existente salida_<caso>.
     // Sin execution_id formal (decisión congelada): se usa el patrón de directorio ya usado por HidroFlow.
@@ -522,8 +528,9 @@ app.post('/api/caso/ejecutar', async (req, res) => {
         ? path.resolve(baseToolbox, normalizarOut(casoActivoEjec.out))
         : `${baseToolbox}/salida_caso_ejecutar_${Date.now()}`);
 
-    messages.push(`Estación IDF: ${estacionVal} (impuesta por el usuario · procedencia ${estacionInfo.procedencia})`);
-    for (const a of estacionInfo.advertencias) warnings.push(`ADVERTENCIA IDF: ${a}`);
+    messages.push(estacionInfo
+      ? `Estación IDF: ${estacionVal} (${estacionInfo.codigo}) impuesta por el usuario · red ${redIdf.nombre}`
+      : `Estación IDF no impuesta: ponderación por Thiessen · red ${redIdf.nombre}`);
 
     // HF-OUTLET-CABLEADO-001: heredar el DRENAJE ADOPTADO al caso de ejecución.
     // El `run` escribe en <out>/hf_geo; si el caso raíz tiene outlet_adoptado.shp,
@@ -575,8 +582,11 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       ejecucion: {
         outputDir: outDir,
         estacion_idf: estacionVal,
-        criterio_estacion: 'usuario',
-        procedencia_estacion: estacionInfo.procedencia,
+        criterio_estacion: criterioEstacion,
+        red_idf: { nombre: redIdf.nombre, archivo: redIdf.archivo, sha256: redIdf.sha256 },
+        // Resultado IDF (estaciones y pesos, fracción fuera, advertencias): se
+        // completa desde ContratoCuenca.json al terminar la ejecución.
+        idf: null,
       },
     };
     try {
@@ -599,7 +609,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       '--amc', amcVal,
       '--impermeable', String(impermeableVal),
     ];
-    args.push('--estacion', estacionVal);
+    if (estacionVal) args.push('--estacion', estacionVal);
     if (pdf === true) args.push('--pdf');
 
     messages.push('Ejecutando hidroflow_cli.py run (FASES: HF-GEO → HF-HYDRO → HF-EXPEDIENTE)...');
@@ -641,6 +651,27 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       if (fs.existsSync(hidrograma)) artifacts.push(hidrograma);
     }
 
+    // R4-C2b-2: registrar en caso_entrada.json el resultado IDF de la corrida.
+    let idfResultado = null;
+    try {
+      const contratoPath = `${hfGeoDir}/ContratoCuenca.json`;
+      if (proc.status === 0 && fs.existsSync(contratoPath)) {
+        const h = JSON.parse(fs.readFileSync(contratoPath, 'utf-8')).hidrogramas || {};
+        idfResultado = {
+          criterio_estacion: h.criterio_estacion ?? null,
+          red_idf: h.red_idf ?? null,
+          estaciones_idf: h.estaciones_idf ?? [],
+          fraccion_fuera_dominio: h.fraccion_fuera_dominio ?? null,
+          advertencias_idf: h.advertencias_idf ?? [],
+        };
+        for (const a of idfResultado.advertencias_idf) warnings.push(`ADVERTENCIA IDF: ${a}`);
+        casoEntrada.ejecucion.idf = idfResultado;
+        fs.writeFileSync(path.join(outDir, 'caso_entrada.json'), JSON.stringify(casoEntrada, null, 2), 'utf-8');
+      }
+    } catch (e) {
+      warnings.push(`No se pudo registrar el resultado IDF en caso_entrada.json: ${String(e)}`);
+    }
+
     const hasMd = fs.existsSync(expMd);
     const hasPdf = fs.existsSync(expPdf);
     const expHtml = `${outDir}/expediente/expediente.html`;
@@ -665,10 +696,15 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       if (!hasPdf) {
         warnings.push('PDF físico no generado: el motor usó modo HTML (sin wkhtmltopdf/xelatex/pdflatex). Reporte imprimible en expediente.html.');
       }
-      return tryRespond({ ok: true, status: 'completado', artifacts, report, outputDir: outDir, durationMs, messages, warnings, errors });
+      return tryRespond({ ok: true, status: 'completado', idf: idfResultado, artifacts, report, outputDir: outDir, durationMs, messages, warnings, errors });
     }
 
     // ── Manejo de errores diferenciado ──
+    // R4-C2b-2: el error de dominio de Thiessen (fracción fuera, estación más cercana,
+    // cómo continuar) se expone tal cual en errors; el resto de la lógica no cambia.
+    for (const linea of stderr.split(/\r?\n/)) {
+      if (linea.startsWith('ERROR: Thiessen:')) errors.push(linea.replace(/^ERROR: /, ''));
+    }
     if (!hasMd) {
       errors.push('Artefacto esperado inexistente: no se generó expediente.md');
       return tryRespond({ ok: false, status: 'salida_incompleta', artifacts, report: null, outputDir: outDir, durationMs, messages, warnings, errors });

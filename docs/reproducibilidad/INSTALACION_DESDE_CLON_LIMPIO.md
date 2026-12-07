@@ -114,7 +114,7 @@ Esperado:
 & $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\control\run_cli" --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL"
 ```
 
-> **Estación IDF obligatoria desde R4-C2a.** Sin `--estacion` (o con un nombre desconocido) el CLI termina con código 2 y la lista de estaciones con su procedencia. La red oficial de estaciones (fuente EPM 2025 cotejada) y la ponderación por Thiessen quedan pendientes en R4-C2b.
+> **Estación IDF opcional desde R4-C2b.** El caso de control mantiene `--estacion "SAN CRISTOBAL"` (criterio `usuario`, w = 1). Sin `--estacion`, la intensidad se pondera por Thiessen con las estaciones admisibles de la red oficial EPM 2024-11-05 (`HF_IDF_RED_EPM_2024.json`); los pesos quedan en `hf_geo/pesos_idf.json` y en `ContratoCuenca.json → hidrogramas`. Más del 10 % de la cuenca fuera del dominio de la red (casco convexo + 5000 m) → código 2; un nombre desconocido o no admisible → código 2 con la lista de admisibles.
 
 Debe terminar con `HIDROFLOW COMPLETADO` y código 0. La consola imprime `Lcp: 16.61 km`: es la Lcp de la cuenca, **no** Lcp_div.
 
@@ -137,13 +137,13 @@ Si la carpeta no tiene `ContratoCuenca.json`, el script imprime el hash de `para
 | Huella | Valor |
 |---|---|
 | `parametros.json` normalizado | `09a1b921269b82d11d5c6f07e87253485f5f7e02cbfa2d99b379c9a5fd5707ab` |
-| `ContratoCuenca.json` normalizado (desde R4-C2a) | `aa41ff62405cf7ffe51e752e6c766ff891a447a6a2621b3e8ec46b3c861ffb17` |
-| `ContratoCuenca.json` normalizado sin los campos de R4-C2a (`hidrogramas.criterio_estacion`, `estacion`, `procedencia_estacion`, `advertencias_estacion`) | `5b69104a6bf33d7b07431df19a943369a848e676ec55230417750ac20772ceab` (referencia histórica H1) |
+| `ContratoCuenca.json` normalizado (desde R4-C2b-2; R4-C2a era `aa41ff62…1ffb17`) | `a27bd9981315e9ecb88fcadf39c430dca486fb205350aabcd06ba35f2e8754e7` |
+| `ContratoCuenca.json` normalizado sin los campos IDF (`hidrogramas.criterio_estacion`, `red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`) | `915ca3ec86d5a073ff2a146dd8fcb27353590b23169b00f2023db1ce65501cb5`. Difiere de la referencia histórica H1 `5b69104a…72ceab` solo porque la red oficial publica k-n-c con 5 decimales (H1 usaba 4): con los k-n-c de `HF_IDF_001.json` se recupera `5b69104a…` (`10_LOGS\R4_C2b2\analisis_c2b2.txt`) |
 | `geojson/cuenca.geojson` (SHA-256, 16 primeros) | `61E290D6CA6B2707` |
 | `geojson/cauce_ppal.geojson` (SHA-256, 16 primeros) | `3223BA08FF7CC18E` |
 | Lcp_div (`hf_geo/lcp_div.json` → `valor_km`) | 15.6665 km |
 | Tc (`ContratoCuenca.json` → `tc.Tc_final_min`) | 96.3 min |
-| Q2.33 / Q5 / Q10 / Q25 / Q50 / Q100 | 136,9 / 169,9 / 197,6 / 233,5 / 260,8 / 288,2 m³/s |
+| Q2.33 / Q5 / Q10 / Q25 / Q50 / Q100 (desde R4-C2b-2, red oficial EPM 2024-11-05) | 136,91 / 169,88 / 197,66 / 233,49 / 260,76 / 288,17 m³/s (H1: 136,9 / 169,9 / 197,6 / 233,5 / 260,8 / 288,2; diferencia ≤ 0,06) |
 
 Los hashes crudos cambian con la carpeta de salida y la fecha: compare solo los normalizados. No compare `fill`, `flowdir`, `flowacc` ni `streams`: WhiteboxTools `fill_depressions` no es determinista (O1).
 
@@ -172,7 +172,7 @@ Invoke-RestMethod http://localhost:4000/api/caso/ejecutar -Method Post -ContentT
 
 Esperado: `ok: true`, `status: completado` (≈ 30 s) y las huellas de §5.2 sobre `run_proxy\hf_geo`. El aviso "PDF físico no generado" es normal sin wkhtmltopdf ni LaTeX. Detenga el servidor con Ctrl+C.
 
-> **Estación IDF obligatoria desde R4-C2a.** Sin `estacion` en la petición (o con un nombre desconocido) el proxy responde **HTTP 400** (`status: entrada_invalida`) con la lista de estaciones y su procedencia. La red oficial y Thiessen quedan pendientes en R4-C2b.
+> **Estación IDF opcional desde R4-C2b.** Sin `estacion` en la petición el proxy ejecuta con Thiessen (**HTTP 200**, `idf.criterio_estacion: thiessen`, estaciones y pesos en la respuesta y en `caso_entrada.json → ejecucion.idf`). Con un nombre desconocido o no admisible responde **HTTP 400** (`status: entrada_invalida`) con la lista de estaciones admisibles.
 
 ## 7. Auditoría M7 (opcional)
 

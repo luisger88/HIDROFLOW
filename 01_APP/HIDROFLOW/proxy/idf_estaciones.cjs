@@ -1,76 +1,58 @@
 /**
- * idf_estaciones.cjs — Estaciones IDF del motor y regla de selección (R4-C2a).
+ * idf_estaciones.cjs — Red IDF del motor y regla de selección (R4-C2b-2).
  *
- * Regla C2a (estricta): la estación IDF la impone el usuario en cada corrida.
- *   - Sin estación → error con la lista de estaciones y su procedencia.
- *   - Nombre comparado sin distinguir mayúsculas, tildes ni espacios repetidos;
- *     sin coincidencias parciales. Desconocido → error con la lista.
- *   - Thiessen (C2b) queda bloqueado hasta disponer de la fuente EPM 2025 cotejada.
+ * Fuente única: 07_TOOLBOX/datos_gobernados/HF_IDF_RED_EPM_2024.json (red oficial
+ * EPM, curvas del 2024-11-05), generado por build_idf_red_epm_2024.py. No hay
+ * tabla interna: k-n-c y coordenadas se leen de ese archivo y se registra su
+ * SHA-256. Solo participan las estaciones con `admisible: true`
+ * (R4_CRITERIOS_HIDROLOGICOS.md §C2, criterio de Ingeniería BIAR).
  *
- * Procedencia (los valores k-n-c y coordenadas NO se modifican aquí):
- *   - GOBERNADA: está en 07_TOOLBOX/datos_gobernados/HF_IDF_001.json; sus k-n-c se
- *     verifican contra ese JSON al cargar y cualquier diferencia es un error.
- *   - PDF_EPM_NO_GOBERNADA: transcrita del PDF de EPM, sin artefacto gobernado.
- *   - ESTIMADA: valores de referencia estimados (fuente "REF"); se advierte.
+ * Selección (C2b):
+ *   - Con estación impuesta (--estacion): debe ser admisible; w = 1,
+ *     criterio_estacion = "usuario". Nombre desconocido o no admisible → error con
+ *     la lista. Se acepta el nombre de la curva, el de la tabla de coordenadas o el
+ *     código, sin distinguir mayúsculas, tildes ni espacios; sin coincidencias parciales.
+ *   - Sin estación: ponderación por Thiessen (hf_geo/thiessen_idf.py) → pesos que
+ *     se validan aquí con validarPesos().
  *
- * Uso como CLI (lo llama hidroflow_cli.py antes de HF-GEO):
+ * HF_IDF_001.json deja de ser fuente de la estación: es dato histórico del
+ * expediente gobernado de La Iguana.
+ *
+ * Uso como CLI (lo llama hidroflow_cli.py):
  *   node idf_estaciones.cjs --listar
  *   node idf_estaciones.cjs --validar "<nombre>"   → JSON en stdout, código 0;
  *                                                     error en stderr, código 2.
+ *   node idf_estaciones.cjs --red                  → JSON con archivo, sha256 y red.
  */
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
-// ═══════════════════════════════════════════════════════
-// IDF — ESTACIONES EPM (9 estaciones, Valle de Aburrá)
-// Tabla trasladada sin cambios desde hf_hydro_cli.cjs (R4-C2a). NO es dato gobernado.
-// ═══════════════════════════════════════════════════════
-const ESTACIONES_EPM = {
-  "SAN CRISTOBAL": {codigo:"2701046",lat:6.2814,lon:-75.6363,alt:1890,fuente:"PDF",
-    params:{"2.33":{k:53.8109,n:0.9272,c:0.4},"5":{k:62.6125,n:0.9396,c:0.4},"10":{k:69.7680,n:0.9476,c:0.4},"25":{k:78.7968,n:0.9556,c:0.4},"50":{k:85.4885,n:0.9606,c:0.4},"100":{k:92.1268,n:0.9648,c:0.4}}},
-  "SAN ANTONIO DE PRADO":{codigo:"2701038",lat:6.1851,lon:-75.6600,alt:2000,fuente:"PDF",
-    params:{"2.33":{k:54.0898,n:0.9012,c:0.4},"5":{k:63.3234,n:0.8946,c:0.4},"10":{k:70.8343,n:0.8905,c:0.4},"25":{k:80.3161,n:0.8864,c:0.4},"50":{k:87.3459,n:0.8840,c:0.4},"100":{k:94.3211,n:0.8819,c:0.4}}},
-  "MEDELLIN":{codigo:"2701517",lat:6.2530,lon:-75.5686,alt:1491,fuente:"PDF",
-    params:{"2.33":{k:46.4859,n:0.9644,c:0.4},"5":{k:55.1623,n:0.9767,c:0.4},"10":{k:62.2186,n:0.9843,c:0.4},"25":{k:71.1259,n:0.9918,c:0.4},"50":{k:77.7297,n:0.9962,c:0.4},"100":{k:84.2820,n:1.0000,c:0.4}}},
-  "AYURA":{codigo:"2701093",lat:6.1657,lon:-75.5659,alt:1750,fuente:"PDF",
-    params:{"2.33":{k:45.2947,n:0.9370,c:0.4},"5":{k:54.8433,n:0.9612,c:0.4},"10":{k:62.6277,n:0.9763,c:0.4},"25":{k:72.4701,n:0.9914,c:0.4},"50":{k:79.7758,n:1.0005,c:0.4},"100":{k:87.0304,n:1.0082,c:0.4}}},
-  "CALDAS":{codigo:"2701036",lat:6.0530,lon:-75.6278,alt:1930,fuente:"PDF",
-    params:{"2.33":{k:55.1908,n:0.9454,c:0.4},"5":{k:63.5724,n:0.9302,c:0.4},"10":{k:70.3848,n:0.9207,c:0.4},"25":{k:78.9803,n:0.9113,c:0.4},"50":{k:85.3502,n:0.9056,c:0.4},"100":{k:91.6695,n:0.9007,c:0.4}}},
-  "CHORRILLOS":{codigo:"--",lat:6.270,lon:-75.590,alt:1900,fuente:"PDF",
-    params:{"2.33":{k:51.4450,n:0.9544,c:0.4},"5":{k:59.8108,n:0.9572,c:0.4},"10":{k:66.6249,n:0.9591,c:0.4},"25":{k:75.2346,n:0.9611,c:0.4},"50":{k:81.6221,n:0.9624,c:0.4},"100":{k:87.9625,n:0.9634,c:0.4}}},
-  "VILLA HERMOSA":{codigo:"2701045",lat:6.2570,lon:-75.5475,alt:1690,fuente:"PDF",
-    params:{"2.33":{k:44.7082,n:0.9447,c:0.4},"5":{k:51.3948,n:0.9485,c:0.4},"10":{k:56.8290,n:0.9509,c:0.4},"25":{k:63.6847,n:0.9533,c:0.4},"50":{k:68.7650,n:0.9548,c:0.4},"100":{k:73.8041,n:0.9560,c:0.4}}},
-  "CUCARACHO":{codigo:"2701114",lat:6.2838,lon:-75.6079,alt:1830,fuente:"REF",
-    params:{"2.33":{k:53.17,n:0.938,c:0.4},"5":{k:62.57,n:0.947,c:0.4},"10":{k:70.20,n:0.953,c:0.4},"25":{k:79.82,n:0.959,c:0.4},"50":{k:86.95,n:0.963,c:0.4},"100":{k:94.01,n:0.965,c:0.4}}},
-  "NIQUIA":{codigo:"2701076",lat:6.3463,lon:-75.5459,alt:1439,fuente:"REF",
-    params:{"2.33":{k:52.08,n:0.938,c:0.4},"5":{k:60.70,n:0.948,c:0.4},"10":{k:67.74,n:0.955,c:0.4},"25":{k:76.62,n:0.961,c:0.4},"50":{k:83.22,n:0.966,c:0.4},"100":{k:89.77,n:0.969,c:0.4}}},
-};
-
-const PROCEDENCIA = {
-  GOBERNADA: 'GOBERNADA',
-  PDF: 'PDF_EPM_NO_GOBERNADA',
-  ESTIMADA: 'ESTIMADA',
-};
+const ARCHIVO_RED = 'HF_IDF_RED_EPM_2024.json';
+const TOL_SUMA_PESOS = 1e-9;
 
 class EstacionIDFError extends Error {
   constructor(codigo, mensaje) {
     super(mensaje);
     this.name = 'EstacionIDFError';
-    this.codigo = codigo; // ESTACION_REQUERIDA | ESTACION_DESCONOCIDA | IDF_GOBERNADA_INCONSISTENTE
+    // ESTACION_REQUERIDA | ESTACION_DESCONOCIDA | ESTACION_NO_ADMISIBLE |
+    // PESOS_INVALIDOS | RED_IDF_INVALIDA
+    this.codigo = codigo;
   }
 }
 
-function rutaIdfGobernado() {
+function rutaRed() {
   const dir = process.env.HF_DATOS_GOBERNADOS
     ? path.resolve(process.env.HF_DATOS_GOBERNADOS)
     : path.resolve(__dirname, '..', '..', '..', '07_TOOLBOX', 'datos_gobernados');
-  return path.join(dir, 'HF_IDF_001.json');
+  return path.join(dir, ARCHIVO_RED);
 }
 
-/** Mayúsculas, sin tildes, espacios colapsados. No admite coincidencias parciales. */
+/** Mayúsculas, sin tildes, '_' y espacios (incluido NBSP) colapsados. */
 function normalizarNombre(s) {
   return String(s ?? '')
+    .replace(/[ _]/g, ' ')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .toUpperCase().replace(/\s+/g, ' ').trim();
 }
@@ -78,100 +60,146 @@ function normalizarNombre(s) {
 let _cache = null;
 
 /**
- * Carga la tabla con su procedencia y verifica las estaciones gobernadas
- * contra HF_IDF_001.json (k-n-c por Tr). Cualquier diferencia → error.
+ * Carga la red oficial. Devuelve { red, estaciones (admisibles), noAdmisibles }.
+ * Cualquier inconsistencia del archivo → RED_IDF_INVALIDA.
  */
-function cargarEstaciones() {
+function cargarRed() {
   if (_cache) return _cache;
-  const ruta = rutaIdfGobernado();
-  let gob;
+  const ruta = rutaRed();
+  let bytes, doc;
   try {
-    gob = JSON.parse(fs.readFileSync(ruta, 'utf-8'));
+    bytes = fs.readFileSync(ruta);
+    doc = JSON.parse(bytes.toString('utf-8'));
   } catch (e) {
-    throw new EstacionIDFError('IDF_GOBERNADA_INCONSISTENTE',
-      `No se pudo leer el IDF gobernado ${ruta}: ${e.message}`);
+    throw new EstacionIDFError('RED_IDF_INVALIDA', `No se pudo leer la red IDF ${ruta}: ${e.message}`);
   }
-  const adoptada = gob?.estacion_adoptada;
-  const gobernadas = new Map();
-  if (adoptada?.nombre) gobernadas.set(normalizarNombre(adoptada.nombre), adoptada);
-
-  for (const [clave, g] of gobernadas) {
-    const nombreTabla = Object.keys(ESTACIONES_EPM).find(n => normalizarNombre(n) === clave);
-    if (!nombreTabla) {
-      throw new EstacionIDFError('IDF_GOBERNADA_INCONSISTENTE',
-        `La estación gobernada '${g.nombre}' (${ruta}) no está en la tabla de estaciones del motor.`);
-    }
-    const tabla = ESTACIONES_EPM[nombreTabla].params;
-    const trsTabla = Object.keys(tabla).map(Number).sort((a, b) => a - b).join(',');
-    const trsGob = Object.keys(g.params || {}).map(Number).sort((a, b) => a - b).join(',');
-    const difs = [];
-    if (trsTabla !== trsGob) difs.push(`Tr tabla [${trsTabla}] ≠ Tr gobernado [${trsGob}]`);
-    for (const tr of Object.keys(tabla)) {
-      const pg = g.params?.[tr];
-      if (!pg) continue;
-      for (const p of ['k', 'n', 'c']) {
-        if (Number(tabla[tr][p]) !== Number(pg[p])) difs.push(`Tr=${tr} ${p}: tabla ${tabla[tr][p]} ≠ gobernado ${pg[p]}`);
+  const fechas = doc.fecha_curvas || [];
+  if (doc.identificador !== 'HF_IDF_RED_EPM_2024' || fechas.length !== 1 || !Array.isArray(doc.estaciones)) {
+    throw new EstacionIDFError('RED_IDF_INVALIDA',
+      `${ruta}: se esperaba HF_IDF_RED_EPM_2024 con una sola fecha de curva y la lista de estaciones.`);
+  }
+  const red = {
+    nombre: `EPM ${fechas[0]}`,
+    archivo: `07_TOOLBOX/datos_gobernados/${ARCHIVO_RED}`,
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+    sha256_contenido: doc.sha256_contenido ?? null,
+    ecuacion: doc.ecuacion?.forma ?? null,
+    rango_duraciones_h: (doc.ecuacion?.rango_duraciones_publicado_min || []).map(m => m / 60),
+    dominio_thiessen: doc.dominio_thiessen ?? null,
+  };
+  const estaciones = [];
+  const noAdmisibles = [];
+  for (const e of doc.estaciones) {
+    const params = {};
+    for (const [tr, p] of Object.entries(e.params || {})) {
+      if (![p.k, p.n, p.c].every(Number.isFinite)) {
+        throw new EstacionIDFError('RED_IDF_INVALIDA', `${ruta}: k-n-c no numéricos en ${e.codigo} Tr=${tr}`);
       }
+      params[tr] = { k: p.k, n: p.n, c: p.c };
     }
-    if (difs.length) {
-      throw new EstacionIDFError('IDF_GOBERNADA_INCONSISTENTE',
-        `Los k-n-c de '${nombreTabla}' no coinciden con ${ruta}:\n  - ${difs.join('\n  - ')}`);
-    }
+    const item = {
+      nombre: e.nombre_curva,
+      codigo: e.codigo,
+      alias: [...new Set([e.nombre_curva, e.nombre_coordenadas, e.codigo].map(normalizarNombre))],
+      lat: e.coordenadas?.epsg_4326?.lat ?? null,
+      lon: e.coordenadas?.epsg_4326?.lon ?? null,
+      alt: e.coordenadas?.elevacion_msnm ?? null,
+      fecha_curva: e.fecha_curva,
+      documento_fuente: e.registro?.documento_fuente ?? null,
+      params,
+      admisible: e.admisible === true,
+      motivos_no_admisible: e.motivos_no_admisible || [],
+    };
+    (item.admisible ? estaciones : noAdmisibles).push(item);
   }
-
-  const lista = Object.entries(ESTACIONES_EPM).map(([nombre, est]) => {
-    let procedencia, nota = null;
-    if (gobernadas.has(normalizarNombre(nombre))) procedencia = PROCEDENCIA.GOBERNADA;
-    else if (est.fuente === 'REF') procedencia = PROCEDENCIA.ESTIMADA;
-    else procedencia = PROCEDENCIA.PDF;
-    if (procedencia === PROCEDENCIA.GOBERNADA) nota = 'k-n-c verificados contra HF_IDF_001.json';
-    else if (!est.codigo || est.codigo === '--') nota = 'sin código';
-    return { nombre, clave: normalizarNombre(nombre), codigo: est.codigo, procedencia, nota, est };
-  });
-  _cache = { lista, rutaGobernado: ruta };
+  // Un alias no puede señalar a dos estaciones.
+  const vistos = new Map();
+  for (const e of [...estaciones, ...noAdmisibles]) for (const a of e.alias) {
+    if (vistos.has(a) && vistos.get(a) !== e.codigo) {
+      throw new EstacionIDFError('RED_IDF_INVALIDA', `${ruta}: el nombre '${a}' es ambiguo (${vistos.get(a)} y ${e.codigo}).`);
+    }
+    vistos.set(a, e.codigo);
+  }
+  _cache = { red, estaciones, noAdmisibles, ruta };
   return _cache;
 }
 
 function textoEstacionesDisponibles() {
-  const { lista } = cargarEstaciones();
-  return 'Estaciones disponibles (nombre · código · procedencia):\n' + lista.map(e =>
-    `  - ${e.nombre} · ${e.codigo} · ${e.procedencia}${e.nota && e.procedencia !== PROCEDENCIA.GOBERNADA ? ` (${e.nota})` : ''}`
-  ).join('\n');
+  const { red, estaciones, noAdmisibles } = cargarRed();
+  let t = `Estaciones admisibles de la red ${red.nombre} (nombre · código):\n`
+    + estaciones.map(e => `  - ${e.nombre} · ${e.codigo}`).join('\n');
+  if (noAdmisibles.length) {
+    t += '\nNo admisibles:\n' + noAdmisibles.map(e =>
+      `  - ${e.nombre} · ${e.codigo}: ${e.motivos_no_admisible.join(' ') || 'sin motivo registrado'}`).join('\n');
+  }
+  return t;
 }
 
 function mensajeEstacionRequerida() {
-  return 'Falta la estación IDF (--estacion). R4-C2a: no hay estación por defecto ni se hereda de un '
-    + 'ContratoCuenca previo; la ponderación por Thiessen (C2b) está bloqueada hasta disponer de la '
-    + 'fuente EPM 2025 cotejada. Indique una estación explícita.\n' + textoEstacionesDisponibles();
+  return 'Falta la estación IDF. Sin --estacion el motor pondera por Thiessen (requiere '
+    + 'la cuenca delimitada y los pesos de hf_geo/thiessen_idf.py).\n' + textoEstacionesDisponibles();
 }
 
 /**
  * Resuelve la estación impuesta por el usuario. Devuelve
- * { nombre, entrada, codigo, procedencia, nota, advertencias, est }.
+ * { nombre, entrada, codigo, est } con est = estación de la red.
  */
 function resolverEstacion(entrada) {
-  const { lista } = cargarEstaciones();
+  const { estaciones, noAdmisibles } = cargarRed();
   const clave = normalizarNombre(entrada);
   if (!clave) throw new EstacionIDFError('ESTACION_REQUERIDA', mensajeEstacionRequerida());
-  const e = lista.find(x => x.clave === clave);
+  const e = estaciones.find(x => x.alias.includes(clave));
   if (!e) {
+    const na = noAdmisibles.find(x => x.alias.includes(clave));
+    if (na) {
+      throw new EstacionIDFError('ESTACION_NO_ADMISIBLE',
+        `Estación IDF no admisible: '${entrada}' (${na.codigo}). Falta: ${na.motivos_no_admisible.join(' ')}\n`
+        + textoEstacionesDisponibles());
+    }
     throw new EstacionIDFError('ESTACION_DESCONOCIDA',
-      `Estación IDF desconocida: '${entrada}'. No se admiten nombres parciales.\n` + textoEstacionesDisponibles());
+      `Estación IDF desconocida o fuera de la red oficial: '${entrada}'. No se admiten nombres parciales.\n`
+      + textoEstacionesDisponibles());
   }
-  const advertencias = [];
-  if (e.procedencia === PROCEDENCIA.ESTIMADA) {
-    advertencias.push(`ESTIMADA: los k-n-c de ${e.nombre} son valores de referencia estimados (fuente REF), no transcritos de la fuente EPM ni gobernados.`);
+  return { nombre: e.nombre, entrada: String(entrada), codigo: e.codigo, est: e };
+}
+
+/**
+ * Valida el archivo de pesos de Thiessen (pesos_idf.json) contra la red cargada:
+ * misma red (SHA-256), estaciones admisibles, pesos > 0 con suma 1.
+ * Devuelve { componentes: [{est, peso, area_km2}], pesos } .
+ */
+function validarPesos(pesos) {
+  const { red, estaciones } = cargarRed();
+  if (!pesos || pesos.metodo !== 'thiessen') {
+    throw new EstacionIDFError('PESOS_INVALIDOS', 'pesos_idf.json no es un resultado de Thiessen.');
   }
-  return {
-    nombre: e.nombre, entrada: String(entrada), codigo: e.codigo,
-    procedencia: e.procedencia, nota: e.nota, advertencias, est: e.est,
-  };
+  if (pesos.estado !== 'ok') {
+    throw new EstacionIDFError('PESOS_INVALIDOS', `Thiessen terminó con estado '${pesos.estado}': ${(pesos.errores || []).join(' ')}`);
+  }
+  if (String(pesos.red?.sha256 || '').toLowerCase() !== red.sha256) {
+    throw new EstacionIDFError('PESOS_INVALIDOS',
+      `Los pesos se calcularon con otra red IDF (sha256 ${pesos.red?.sha256}) que la cargada (${red.sha256}).`);
+  }
+  const componentes = (pesos.estaciones || []).map(p => {
+    const est = estaciones.find(e => e.codigo === String(p.codigo));
+    if (!est) {
+      throw new EstacionIDFError('PESOS_INVALIDOS', `La estación ${p.codigo} de los pesos no es admisible o no está en la red.`);
+    }
+    if (!(Number.isFinite(p.peso) && p.peso > 0)) {
+      throw new EstacionIDFError('PESOS_INVALIDOS', `Peso inválido para ${p.codigo}: ${p.peso}`);
+    }
+    return { est, peso: p.peso, area_km2: p.area_km2 ?? null };
+  });
+  const suma = componentes.reduce((s, c) => s + c.peso, 0);
+  if (!componentes.length || Math.abs(suma - 1) > TOL_SUMA_PESOS) {
+    throw new EstacionIDFError('PESOS_INVALIDOS', `Los pesos de Thiessen suman ${suma}, no 1.`);
+  }
+  return { componentes, pesos };
 }
 
 module.exports = {
-  ESTACIONES_EPM, PROCEDENCIA, EstacionIDFError,
-  normalizarNombre, cargarEstaciones, resolverEstacion,
-  textoEstacionesDisponibles, mensajeEstacionRequerida,
+  EstacionIDFError, normalizarNombre, rutaRed, cargarRed, resolverEstacion,
+  validarPesos, textoEstacionesDisponibles, mensajeEstacionRequerida,
 };
 
 // ── CLI ──
@@ -182,10 +210,15 @@ if (require.main === module) {
       console.log(textoEstacionesDisponibles());
     } else if (args[0] === '--validar') {
       const r = resolverEstacion(args[1]);
-      const { est, ...sinParams } = r;
-      console.log(JSON.stringify(sinParams));
+      const { red } = cargarRed();
+      console.log(JSON.stringify({ nombre: r.nombre, entrada: r.entrada, codigo: r.codigo,
+        red: { nombre: red.nombre, sha256: red.sha256 } }));
+    } else if (args[0] === '--red') {
+      const { red, estaciones, noAdmisibles, ruta } = cargarRed();
+      console.log(JSON.stringify({ ...red, ruta, admisibles: estaciones.map(e => e.codigo),
+        no_admisibles: noAdmisibles.map(e => e.codigo) }));
     } else {
-      console.error('Uso: node idf_estaciones.cjs --listar | --validar "<nombre>"');
+      console.error('Uso: node idf_estaciones.cjs --listar | --validar "<nombre>" | --red');
       process.exit(64);
     }
   } catch (e) {

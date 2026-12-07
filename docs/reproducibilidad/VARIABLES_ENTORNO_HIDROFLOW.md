@@ -116,7 +116,7 @@ Comando de la línea base (de `R2_M0_LINEA_BASE.md`, con las variables anteriore
 & $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\R2_M5\run" --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL"
 ```
 
-> **Estación IDF obligatoria desde R4-C2a:** sin `--estacion` el CLI termina con código 2 y la lista de estaciones. La red oficial (fuente EPM 2025 cotejada) y la ponderación por Thiessen quedan pendientes en R4-C2b.
+> **Estación IDF opcional desde R4-C2b:** el ejemplo de control mantiene `--estacion "SAN CRISTOBAL"`. Sin `--estacion`, la intensidad se pondera por Thiessen con las estaciones admisibles de la red oficial EPM 2024-11-05 (`07_TOOLBOX/datos_gobernados/HF_IDF_RED_EPM_2024.json`, que también resuelve `HF_DATOS_GOBERNADOS`). Si más del 10 % de la cuenca queda fuera del dominio de la red (casco convexo de las estaciones + 5000 m), el CLI termina con código 2; entre 0 y 10 %, advierte. Una estación desconocida o no admisible (p. ej. `CHORRILLOS`) termina con código 2 y la lista de admisibles.
 
 ---
 
@@ -162,16 +162,16 @@ Cualquier cambio de variables o de valores por defecto debe reproducir exactamen
 | Huella | Valor de referencia | Origen |
 |---|---|---|
 | `parametros.json` (SHA-256 normalizado, sin `geojson`) | `09a1b921…5707ab` (`09a1b921269b82d11d5c6f07e87253485f5f7e02cbfa2d99b379c9a5fd5707ab`) | `R2_M0_LINEA_BASE.md` §3 |
-| `ContratoCuenca.json` (SHA-256 normalizado, sin `fecha` ni `entrada_hf_geo`), desde R4-C2a | `aa41ff62…1ffb17` (`aa41ff62405cf7ffe51e752e6c766ff891a447a6a2621b3e8ec46b3c861ffb17`) | R4-C2a (`10_LOGS\R4_C2a`): añade `hidrogramas.criterio_estacion`, `estacion`, `procedencia_estacion`, `advertencias_estacion` |
-| `ContratoCuenca.json` normalizado y además sin esos 4 campos de R4-C2a | `5b69104a…72ceab` (`5b69104a6bf33d7b07431df19a943369a848e676ec55230417750ac20772ceab`) | `HITO_H1_RECUPERACION_MOTOR.md` (referencia histórica) |
+| `ContratoCuenca.json` (SHA-256 normalizado, sin `fecha` ni `entrada_hf_geo`), desde R4-C2b-2 | `a27bd998…8754e7` (`a27bd9981315e9ecb88fcadf39c430dca486fb205350aabcd06ba35f2e8754e7`) | R4-C2b-2 (`10_LOGS\R4_C2b2`): red oficial EPM 2024-11-05 (k-n-c con 5 decimales) y campos `hidrogramas.red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf` (retira `estacion`, `procedencia_estacion`, `advertencias_estacion`). R4-C2a era `aa41ff62…1ffb17` |
+| `ContratoCuenca.json` normalizado y además sin los campos IDF (`criterio_estacion`, `red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`) | `915ca3ec…501cb5` (`915ca3ec86d5a073ff2a146dd8fcb27353590b23169b00f2023db1ce65501cb5`) | Con los k-n-c de 4 decimales de `HF_IDF_001.json` da la referencia histórica H1 `5b69104a…72ceab` (`HITO_H1_RECUPERACION_MOTOR.md`); ver `10_LOGS\R4_C2b2\analisis_c2b2.txt` |
 | Lcp_div | **15,6665 km** | `HITO_H1…` / `D1_D2_DIAGNOSTICO.md` |
 | Tc | **96,3 min** (promedio de 7 métodos) | ídem |
-| Q2.33 | **136,9 m³/s** | ídem |
-| Q5 | **169,9 m³/s** | ídem |
-| Q10 | **197,6 m³/s** | ídem |
-| Q25 | **233,5 m³/s** | ídem |
-| Q50 | **260,8 m³/s** | ídem |
-| Q100 | **288,2 m³/s** | ídem |
+| Q2.33 | **136,9 m³/s** (R4-C2b-2: 136,91) | ídem |
+| Q5 | **169,9 m³/s** (R4-C2b-2: 169,88) | ídem |
+| Q10 | **197,6 m³/s** (R4-C2b-2: 197,66) | ídem |
+| Q25 | **233,5 m³/s** (R4-C2b-2: 233,49) | ídem |
+| Q50 | **260,8 m³/s** (R4-C2b-2: 260,76) | ídem |
+| Q100 | **288,2 m³/s** (R4-C2b-2: 288,17) | ídem |
 
 No se comparan por hash `fill`, `flowdir`, `flowacc` ni `streams`: WhiteboxTools `fill_depressions` no es determinista (observación O1 de M0).
 

@@ -3,21 +3,22 @@
  * 
  * Uso:
  *   node hf_hydro_cli.cjs --entrada parametros.json --salida ContratoCuenca.json
- *     --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL" --tr 100
+ *     --cn 88 --amc II --impermeable 15 (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
  */
 
 const fs = require('fs');
 const path = require('path');
 
 // ═══════════════════════════════════════════════════════
-// IDF — ESTACIONES EPM: tabla, procedencia y regla de selección en
-// idf_estaciones.cjs (R4-C2a: estación explícita, sin valor por defecto).
+// IDF — red oficial EPM (HF_IDF_RED_EPM_2024.json) y regla de selección en
+// idf_estaciones.cjs (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen.
 // ═══════════════════════════════════════════════════════
-const { resolverEstacion, EstacionIDFError } = require('./idf_estaciones.cjs');
+const { resolverEstacion, validarPesos, cargarRed, mensajeEstacionRequerida, EstacionIDFError } = require('./idf_estaciones.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
 // ═══════════════════════════════════════════════════════
+/** Intensidad de una estación (mm/h). Tr fuera de tabla: interpolación log-log entre Tr vecinos. */
 function idfI(est, d_min, Tr) {
   const d_h = d_min / 60;
   const keys = Object.keys(est.params).map(Number).sort((a,b) => a - b);
@@ -33,6 +34,14 @@ function idfI(est, d_min, Tr) {
   const I1 = k1 / Math.pow(c1 + d_h, n1), I2 = k2 / Math.pow(c2 + d_h, n2);
   const f = (Math.log(Tr) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
   return I1 * Math.pow(I2 / I1, f);
+}
+
+/**
+ * C2: i(D,T) = Σ w_k · i_k(D,T). Cada estación se evalúa con su propia curva
+ * (y su propia interpolación de Tr); nunca se promedian k-n-c.
+ */
+function idfPonderada(componentes, d_min, Tr) {
+  return componentes.reduce((s, c) => s + c.peso * idfI(c.est, d_min, Tr), 0);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -60,9 +69,9 @@ function interpDist(table, tPct) {
 // ═══════════════════════════════════════════════════════
 // HIETOGRAMA
 // ═══════════════════════════════════════════════════════
-function calcHietograma(est, Tr, dur_h, dt_min, distType) {
+function calcHietograma(componentes, Tr, dur_h, dt_min, distType) {
   distType = distType || "EPM_Q1";
-  const Ptotal = idfI(est, dur_h * 60, Tr) * dur_h;
+  const Ptotal = idfPonderada(componentes, dur_h * 60, Tr) * dur_h;
   const steps = Math.round(dur_h * 60 / dt_min);
   const data = [];
   for (let i = 0; i <= steps; i++) {
@@ -128,6 +137,58 @@ function calcHidroCompleto(lluvRows, uh_struct, dt_min) {
 }
 
 // ═══════════════════════════════════════════════════════
+// SELECCIÓN IDF (R4-C2b-2)
+// ═══════════════════════════════════════════════════════
+/**
+ * --estacion X      → solo admisibles, w = 1, criterio "usuario".
+ * --pesos-idf F     → pesos_idf.json de hf_geo/thiessen_idf.py, criterio "thiessen".
+ * Ninguno, o ambos  → error (EstacionIDFError).
+ */
+function resolverIdf(entradaEstacion, rutaPesos, durH) {
+  const { red } = cargarRed();
+  const hayEstacion = entradaEstacion != null && String(entradaEstacion).trim() !== '';
+  if (hayEstacion && rutaPesos) {
+    throw new EstacionIDFError('PESOS_INVALIDOS', 'Use --estacion o --pesos-idf, no ambos.');
+  }
+  let componentes, criterioEstacion, estacionNombre, fraccionFuera = null;
+  const advertencias = [];
+  if (hayEstacion) {
+    const e = resolverEstacion(entradaEstacion);
+    componentes = [{ est: e.est, peso: 1, area_km2: null, entrada: e.entrada }];
+    criterioEstacion = 'usuario';
+    estacionNombre = e.nombre;
+  } else if (rutaPesos) {
+    let pesos;
+    try {
+      pesos = JSON.parse(fs.readFileSync(rutaPesos, 'utf-8'));
+    } catch (e) {
+      throw new EstacionIDFError('PESOS_INVALIDOS', `No se pudo leer ${rutaPesos}: ${e.message}`);
+    }
+    const v = validarPesos(pesos);
+    componentes = v.componentes;
+    criterioEstacion = 'thiessen';
+    estacionNombre = 'THIESSEN';
+    fraccionFuera = pesos.fraccion_fuera_dominio;
+    advertencias.push(...(pesos.advertencias || []));
+  } else {
+    throw new EstacionIDFError('ESTACION_REQUERIDA', mensajeEstacionRequerida());
+  }
+  const [dMin, dMax] = red.rango_duraciones_h;
+  if (Number.isFinite(dMin) && (durH < dMin || durH > dMax)) {
+    advertencias.push(`Duración ${durH} h fuera del rango publicado de la curva IDF (${dMin}-${dMax} h): extrapolación.`);
+  }
+  return {
+    componentes, criterioEstacion, estacionNombre, advertencias, fraccionFuera,
+    red: { nombre: red.nombre, archivo: red.archivo, sha256: red.sha256 },
+    estacionesRegistro: componentes.map(c => ({
+      nombre: c.est.nombre, codigo: c.est.codigo, peso: c.peso,
+      ...(c.area_km2 != null ? { area_km2: c.area_km2 } : {}),
+      ...(c.entrada != null ? { entrada: c.entrada } : {}),
+    })),
+  };
+}
+
+// ═══════════════════════════════════════════════════════
 // MAIN
 // ═══════════════════════════════════════════════════════
 async function main() {
@@ -142,12 +203,11 @@ async function main() {
   const dtMin = parseInt(getArg('dt', '5'));
   const durH = parseFloat(getArg('duracion', '3'));
 
-  // ── Estacion IDF (R4-C2a): explícita; sin estación o nombre desconocido → error ──
+  // ── IDF (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen ──
   // Se resuelve antes de cualquier cálculo para fallar pronto.
-  const estacion = resolverEstacion(getArg('estacion', null));
-  const estacionNombre = estacion.nombre;
-  const est = estacion.est;
-  for (const a of estacion.advertencias) console.log(`  ADVERTENCIA IDF: ${a}`);
+  const idf = resolverIdf(getArg('estacion', null), getArg('pesos-idf', null), durH);
+  const { componentes, criterioEstacion, estacionNombre } = idf;
+  for (const a of idf.advertencias) console.log(`  ADVERTENCIA IDF: ${a}`);
 
   // ── Cargar parametros HF-GEO ──
   const geoRaw = JSON.parse(fs.readFileSync(entradaPath, 'utf-8'));
@@ -208,7 +268,7 @@ async function main() {
   let hidrogramaPrincipal = null;
 
   for (const Tr of Trs) {
-    const hiet = calcHietograma(est, Tr, durH, dtMin, "EPM_Q1");
+    const hiet = calcHietograma(componentes, Tr, durH, dtMin, "EPM_Q1");
     const lluvEfect = engine.calcLluviaEfectiva(hiet, cnEfectivo);
     const hu = calcHUSCS(area, tcH, dtMin);
     const hidro = calcHidroCompleto(lluvEfect, hu, dtMin);
@@ -272,11 +332,12 @@ async function main() {
     hidrogramas: {
       distribucion_temporal: 'EPM_Q1',
       duracion_h: durH, dt_min: dtMin, estacion_idf: estacionNombre,
-      // R4-C2a: trazabilidad de la estación (impuesta por el usuario).
-      criterio_estacion: 'usuario',
-      estacion: { nombre: estacionNombre, entrada: estacion.entrada, codigo: estacion.codigo, nota: estacion.nota },
-      procedencia_estacion: estacion.procedencia,
-      advertencias_estacion: estacion.advertencias,
+      // R4-C2b-2: trazabilidad IDF (red oficial, criterio y pesos).
+      criterio_estacion: criterioEstacion,
+      red_idf: idf.red,
+      estaciones_idf: idf.estacionesRegistro,
+      fraccion_fuera_dominio: idf.fraccionFuera,
+      advertencias_idf: idf.advertencias,
       principal: hidrogramaPrincipal,
       resumen: resumenHidrogramas,
     },
@@ -287,7 +348,8 @@ async function main() {
   console.log(`ContratoCuenca generado: ${salidaPath}`);
   console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo}`);
   console.log(`  Tc: ${tcSummary.promedio_min} min (promedio de ${tcSummary.n} metodos)`);
-  console.log(`  IDF: ${estacionNombre} (${est.fuente}) · procedencia ${estacion.procedencia} · criterio: usuario`);
+  console.log(`  IDF: red ${idf.red.nombre} (sha256 ${idf.red.sha256.slice(0, 12)}…) · criterio: ${criterioEstacion} · `
+    + idf.estacionesRegistro.map(e => `${e.nombre} ${e.peso.toFixed(4)}`).join(', '));
   console.log(`  HU: SCS — Tp=${hidrogramaPrincipal.Tp_min} min`);
   console.log(`  Hidrogramas calculados para Tr = ${Trs.join(', ')}:`);
   for (const r of resumenHidrogramas) {
@@ -319,7 +381,7 @@ async function main() {
     cnBase: cnBaseInput, cnAjustado: cnBaseInput, cnEfectivo,
     amc: amcInput, pctImp: pctImpInput, retencion,
     tcList, tcSummary, metodosTc,
-    estacionNombre, est, procedenciaEstacion: estacion.procedencia, dtMin, durH,
+    estacionNombre, idf, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
     geoRaw, salidaPath,
   });
@@ -379,10 +441,12 @@ function construirDecisionTree(d) {
     area, lcp, hmax, hmin, cotaMayor, cotaMenor, pendCuencaPct,
     cnBase, cnAjustado, cnEfectivo, amc, pctImp, retencion,
     tcList, tcSummary, metodosTc,
-    estacionNombre, est, procedenciaEstacion, dtMin, durH,
+    estacionNombre, idf, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
     geoRaw, salidaPath,
   } = d;
+  const esThiessen = idf.criterioEstacion === 'thiessen';
+  const textoPesos = idf.estacionesRegistro.map(e => `${e.nombre} (${e.codigo}) w=${e.peso.toFixed(4)}`).join(', ');
 
   const principal = hidrogramaPrincipal || (resumenHidrogramas || []).find(r => r.Tr === 100) || null;
   const qp = principal?.Qp_m3s ?? null;
@@ -470,21 +534,27 @@ function construirDecisionTree(d) {
   resultados.push({
     resultado: 'IDF',
     descripcion: 'Intensidad de lluvia de diseño (k/(c+d)^n)',
-    valor: { estacion: estacionNombre, fuente: est?.fuente ?? null, codigo: est?.codigo ?? null, procedencia: procedenciaEstacion ?? null },
+    valor: { estacion: estacionNombre, criterio: idf.criterioEstacion, red: idf.red, estaciones: idf.estacionesRegistro, fraccion_fuera_dominio: idf.fraccionFuera },
     unidad: 'mm/h',
     metodosConsiderados: [
-      { id: 'idf_epm', nombre: 'IDF EPM (k-n-c por Tr)', competencia: 'principal', estado: 'ejecutado', restricciones: ['Solo estaciones con parámetros k/n/c'], evidencia: 'idf_estaciones.cjs (ESTACIONES_EPM) + idfI' },
-      { id: 'idf_ponderada', nombre: 'IDF Ponderada (IDW/Thiessen/Altitudinal)', competencia: 'condicionada', estado: 'considerado_no_ejecutado_en_caso', restricciones: ['Ponderación formal pendiente (ModInfluencia); no alimenta el cálculo oficial'], evidencia: 'ModInfluencia (HidroFlow.jsx) — no ligado al caso' },
+      { id: 'idf_epm', nombre: 'IDF EPM de una estación (k-n-c por Tr)', competencia: 'principal', estado: esThiessen ? 'considerado_no_ejecutado' : 'ejecutado', restricciones: ['Solo estaciones admisibles de la red oficial EPM 2024-11-05'], evidencia: 'idf_estaciones.cjs (HF_IDF_RED_EPM_2024.json) + idfI' },
+      { id: 'idf_thiessen', nombre: 'IDF ponderada por Thiessen (R4 C2)', competencia: 'principal', estado: esThiessen ? 'ejecutado' : 'considerado_no_ejecutado', restricciones: ['Dominio: casco convexo de la red + 5000 m; error si más del 10 % de la cuenca queda fuera', 'i(D,T) = Σ w_k·i_k(D,T); nunca se promedian k-n-c'], evidencia: 'hf_geo/thiessen_idf.py → pesos_idf.json + idfPonderada' },
     ],
-    criterioAdopcion: `Estación impuesta por el usuario (--estacion; R4-C2a, sin valor por defecto ni herencia). Adoptada: ${estacionNombre} (procedencia ${procedenciaEstacion})`,
-    metodoAdoptado: `IDF EPM · ${estacionNombre}`,
-    porQueEste: `La estación ${estacionNombre} se adoptó como fuente IDF del caso (curva k-n-c EPM).`,
-    porQueNoOtros: 'La IDF ponderada (IDW/Thiessen/Altitudinal) no se adoptó porque la ponderación multi-estación formal está pendiente (ponderacion_formal_pendiente) y no alimenta el cálculo oficial del caso.',
+    criterioAdopcion: esThiessen
+      ? `Sin estación impuesta: ponderación por Thiessen de la red ${idf.red.nombre}. Pesos: ${textoPesos}`
+      : `Estación impuesta por el usuario (--estacion), w = 1: ${textoPesos}`,
+    metodoAdoptado: esThiessen ? 'IDF EPM ponderada por Thiessen' : `IDF EPM · ${estacionNombre}`,
+    porQueEste: esThiessen
+      ? 'Criterio C2: la intensidad de la cuenca se pondera por los polígonos de Thiessen de las estaciones IDF admisibles.'
+      : `El usuario impuso la estación ${estacionNombre}; la imposición queda registrada (criterio_estacion = usuario).`,
+    porQueNoOtros: esThiessen
+      ? 'No se impuso estación (--estacion); C2 adopta Thiessen por defecto.'
+      : 'Thiessen no se aplicó porque el usuario impuso una estación.',
     competencia: 'IDF EPM (principal)',
-    restricciones: ['Solo estaciones parametrizadas con k-n-c participan', 'Estaciones REF son estimadas'],
-    justificacion: `IDF de ${estacionNombre} (fuente ${est?.fuente ?? 'desconocida'})`,
-    evidencia: 'ContratoCuenca.json → hidrogramas.estacion_idf, criterio_estacion, procedencia_estacion',
-    fuentes: ['hf_hydro_cli.cjs → --estacion + idf_estaciones.cjs', 'ContratoCuenca.json (hidrogramas.estacion_idf)'],
+    restricciones: ['Solo estaciones admisibles (R4 C2, Ingeniería BIAR)', 'Duraciones publicadas: 0,25-6 h'],
+    justificacion: `IDF ${idf.criterioEstacion}: ${textoPesos}`,
+    evidencia: 'ContratoCuenca.json → hidrogramas.criterio_estacion, red_idf, estaciones_idf, fraccion_fuera_dominio, advertencias_idf',
+    fuentes: ['hf_hydro_cli.cjs → resolverIdf + idfPonderada', 'idf_estaciones.cjs', 'HF_IDF_RED_EPM_2024.json'],
   });
 
   // 4. Distribución temporal

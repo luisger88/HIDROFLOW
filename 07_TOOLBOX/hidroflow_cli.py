@@ -276,15 +276,21 @@ def _run(cmd, cwd=None, description=''):
 
 
 class EstacionIDFError(Exception):
-    """Estación IDF ausente o desconocida (R4-C2a)."""
+    """Estación IDF desconocida o no admisible, o Thiessen fuera de dominio (R4-C2b-2)."""
+
+
+def ruta_red_idf():
+    """Red IDF oficial: misma resolución que idf_estaciones.cjs (HF_DATOS_GOBERNADOS o default)."""
+    base = os.environ.get('HF_DATOS_GOBERNADOS') or (PROJECT_ROOT / '07_TOOLBOX' / 'datos_gobernados')
+    return Path(base).resolve() / 'HF_IDF_RED_EPM_2024.json'
 
 
 def validar_estacion(estacion):
-    """R4-C2a: la estación IDF es obligatoria y debe existir (sin default ni herencia).
+    """R4-C2b-2: la estación impuesta debe ser admisible en la red oficial.
 
-    Delega en idf_estaciones.cjs (misma tabla, procedencia y mensaje que HF-HYDRO y
-    el proxy). Devuelve el dict de la estación resuelta; lanza EstacionIDFError con
-    la lista de estaciones disponibles si falta o es desconocida.
+    Delega en idf_estaciones.cjs (misma red y mensaje que HF-HYDRO y el proxy).
+    Devuelve el dict de la estación resuelta; lanza EstacionIDFError con la lista
+    de estaciones admisibles si es desconocida o no admisible.
     """
     r = subprocess.run([NODE_EXE, str(IDF_ESTACIONES), '--validar', estacion or ''],
                        capture_output=True, text=True, encoding='utf-8', timeout=60)
@@ -293,13 +299,38 @@ def validar_estacion(estacion):
     return json.loads(r.stdout)
 
 
+def pesos_thiessen(geo_dir):
+    """R4-C2b-2: pesos de Thiessen de la red oficial sobre la cuenca delimitada.
+
+    Escribe hf_geo/pesos_idf.json y hf_geo/geojson/thiessen_idf.geojson. Fracción
+    de cuenca fuera del dominio > umbral (0,10) → EstacionIDFError.
+    """
+    from hf_geo.thiessen_idf import calcular_pesos, escribir, ThiessenError
+    pesos_json = geo_dir / 'pesos_idf.json'
+    try:
+        r = calcular_pesos(geo_dir / 'geojson' / 'cuenca.geojson', ruta_red_idf())
+    except (ThiessenError, OSError, ValueError, KeyError) as e:
+        raise EstacionIDFError(f'Thiessen: {e}')
+    escribir(r, pesos_json, geo_dir / 'geojson' / 'thiessen_idf.geojson')
+    for adv in r['advertencias']:
+        print(f'  ADVERTENCIA IDF: {adv}')
+    if r['errores']:
+        raise EstacionIDFError('Thiessen: ' + ' '.join(r['errores']))
+    print('  [Thiessen IDF] ' + ', '.join(f"{x['nombre']} {x['peso']:.4f}" for x in r['estaciones'])
+          + f" · fuera del dominio {r['fraccion_fuera_dominio'] * 100:.2f} %")
+    return pesos_json
+
+
 def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estacion=None, pdf=False):
     """Pipeline completo: HF-GEO → HF-HYDRO → HF-INTEGRATION."""
-    # R4-C2a: validar la estación antes de HF-GEO para fallar pronto.
-    est_info = validar_estacion(estacion)
-    print(f'  Estación IDF (usuario): {est_info["nombre"]} · procedencia {est_info["procedencia"]}')
-    for adv in est_info.get('advertencias', []):
-        print(f'  ADVERTENCIA IDF: {adv}')
+    # R4-C2b-2: con --estacion se valida antes de HF-GEO (fallar pronto);
+    # sin ella, la IDF se pondera por Thiessen tras delimitar la cuenca.
+    if estacion is not None and str(estacion).strip():
+        est_info = validar_estacion(estacion)
+        print(f'  Estación IDF (usuario): {est_info["nombre"]} ({est_info["codigo"]}) · red {est_info["red"]["nombre"]}')
+    else:
+        estacion = None
+        print('  Estación IDF: no impuesta → ponderación por Thiessen (red oficial EPM)')
 
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -386,8 +417,12 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
     if not parametros_json.exists():
         print('  [HF-HYDRO] SKIP — parametros.json no encontrado')
     else:
-        # R4-C2a: la estación es la que impuso el usuario en ESTA corrida
-        # (validada al inicio); no se hereda del ContratoCuenca previo.
+        # R4-C2b-2: estación impuesta en ESTA corrida (validada al inicio) o, sin
+        # ella, pesos de Thiessen; nunca se hereda del ContratoCuenca previo.
+        if estacion is not None:
+            arg_idf = ['--estacion', str(estacion)]
+        else:
+            arg_idf = ['--pesos-idf', str(pesos_thiessen(geo_dir))]
         cmd_hydro = [
             NODE_EXE, str(HF_HYDRO_CLI),
             '--entrada', str(parametros_json),
@@ -395,7 +430,7 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
             '--cn', str(cn),
             '--amc', amc,
             '--impermeable', str(impermeable),
-            '--estacion', str(estacion),
+            *arg_idf,
         ]
         ok2, d2 = _run(cmd_hydro, description='HF-HYDRO')
         ok_all = ok_all and ok2
@@ -469,8 +504,8 @@ def main():
     cmd_run.add_argument('--amc', default='II', choices=['I', 'II', 'III'], help='AMC (default: II)')
     cmd_run.add_argument('--impermeable', type=float, default=15, help='% impermeable (default: 15)')
     cmd_run.add_argument('--estacion', default=None,
-                         help='Estación IDF (obligatoria, R4-C2a: sin valor por defecto; '
-                              'sin ella el CLI termina con error y la lista de estaciones)')
+                         help='Estación IDF impuesta (opcional; solo admisibles de la red oficial EPM). '
+                              'Sin ella, la IDF se pondera por Thiessen sobre la cuenca (R4-C2b)')
     cmd_run.add_argument('--pdf', action='store_true', help='Generar PDF del expediente')
 
     cmd_pdf = sub.add_parser('pdf', help='Convertir expediente.md a PDF')
