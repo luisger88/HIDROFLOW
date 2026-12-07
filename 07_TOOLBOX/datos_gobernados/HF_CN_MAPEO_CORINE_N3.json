@@ -1,0 +1,269 @@
+{
+  "identificador": "HF_CN_MAPEO_CORINE_N3",
+  "version": "1.1",
+  "unidad": "R4-C3-2",
+  "fecha": "2026-12-06",
+  "cambios": [
+    {"version": "1.1", "decisiones": ["20", "21"], "cambio": "Aprobadas 2.1.1 y 5.1.1/5.1.2/5.1.4 (decisión 20). 2.2.3 Cultivos permanentes arbóreos y 2.2.4 Cultivos agroforestales (nueva) → bosque_pastos_huerto_buena (decisión 21). Catálogo citado v1.1"}
+  ],
+  "estado": "versionado; el motor todavía no lo usa (C3-5)",
+  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.2.4 (mapeo CORINE N3 → fila, anticipado en R4_C3/calcular_c3_0b.py), §6 (sin doble conteo), §7.1 (decisiones 12, 16, 17, 18 y 19) y §8 (C3-2). Sustituye la reclasificación por subcadena de mod_12_coberturas",
+  "catalogo": {
+    "identificador": "HF_CN_CATALOGO_TR55",
+    "version": "1.1",
+    "sha256_contenido": "d53d5322d4ca2dc846c41d49c2344850b37430c1678f6872636dc74daba941c3",
+    "nota": "Las filas y equivalencias que cita esta tabla son las de ese catálogo. Si el catálogo cambia, esta tabla se revisa y se regenera (el cargador comprueba el SHA)"
+  },
+  "leyenda": "CORINE Land Cover adaptada para Colombia (IDEAM), nivel 3. La clave de cada clase es su código nivel 3 'n.n.n'",
+  "regla_sin_mapear": "Una clase nivel 3 que no está en `clases` (por código o por nombre) → error. No hay clase 'Desconocido' ni respaldo a 'Cultivos'",
+  "regla_impermeable": "El % impermeable implícito es el de la fila TR-55 (tabla 2-2a). No se mezcla otra vez con CN 98 (diagnóstico §6; se aplica en C3-5)",
+  "lectores": {
+    "amva_2022_2023": {
+      "fuente": "cobertura_amva_2022_2023",
+      "campo_nombre": "N3_COBERT",
+      "campo_codigo": "OBSERV",
+      "regla": "La clase se identifica por el nombre de N3_COBERT (nombre o alias de la tabla, sin distinguir tildes, mayúsculas, espacios ni signos). OBSERV trae 'código nombre' o solo el nombre: si trae código, debe ser el de la clase; si solo trae nombre, debe ser un nombre o alias de la misma clase. Si no coinciden → error"
+    },
+    "ideam_clc_2024": {
+      "fuente": "cobertura_ideam_clc_2024",
+      "campo_nombre": "nivel_3",
+      "campo_codigo": "codigo",
+      "regla": "Decisión 19. El código nivel 3 se lee de nivel_3 ('código y nombre', dominio Nivel3_Corine) y de los 3 primeros dígitos de codigo (Long, nivel más detallado). Los dos deben coincidir y el nombre de nivel_3 debe ser un nombre o alias de esa clase. Si no → error"
+    }
+  },
+  "clases": {
+    "1.1.1": {
+      "nombre": "Tejido urbano continuo",
+      "alias": [],
+      "asignacion": [{"fila": "urbano_comercial_85"}],
+      "decision": "§4.2.4 y §6: densidad CORINE; continuo → comercial y de negocios 85 % impermeable (TR-55 2-2a)",
+      "confirmar_biar": false
+    },
+    "1.1.2": {
+      "nombre": "Tejido urbano discontinuo",
+      "alias": [],
+      "asignacion": [{"fila": "urbano_residencial_65"}],
+      "decision": "§4.2.4 y §6: densidad CORINE; discontinuo → residencial ≤ 1/8 acre 65 % impermeable (TR-55 2-2a)",
+      "confirmar_biar": false
+    },
+    "1.2.1": {
+      "nombre": "Zonas industriales o comerciales",
+      "alias": [],
+      "asignacion": [{"equivalencia": "zonas industriales o comerciales"}],
+      "decision": "Decisión 18: industrial 72 % impermeable; comercial 85 % solo como sensibilidad",
+      "confirmar_biar": false
+    },
+    "1.2.2": {
+      "nombre": "Red vial, ferroviaria y terrenos asociados",
+      "alias": [],
+      "asignacion": [{"equivalencia": "red vial"}],
+      "decision": "Decisión 12: red vial → calles pavimentadas con bordillo y alcantarillado (98)",
+      "confirmar_biar": false
+    },
+    "1.3.1": {
+      "nombre": "Zonas de extracción minera",
+      "alias": [],
+      "asignacion": [{"fila": "suelo_desnudo"}],
+      "decision": "§4.2.4: extracción minera → suelo desnudo. §2.1: no es 'Urbano' (superficie permeable)",
+      "confirmar_biar": false
+    },
+    "1.4.1": {
+      "nombre": "Zonas verdes urbanas",
+      "alias": [],
+      "asignacion": [{"fila": "pastos_buena"}],
+      "decision": "§4.2.4: zonas verdes → pastos buena (= open space, good condition, TR-55 2-2a). §2.1 y §8: no es 'Urbano'",
+      "confirmar_biar": false
+    },
+    "1.4.2": {
+      "nombre": "Instalaciones recreativas",
+      "alias": ["Instalaciones recreativa"],
+      "asignacion": [{"fila": "pastos_buena"}],
+      "decision": "§4.2.4: instalaciones recreativas → pastos buena (= open space, good condition). §2.1 y §8: no es 'Urbano'. Alias: N3_COBERT de la capa AMVA trae el nombre truncado",
+      "confirmar_biar": false
+    },
+    "2.1.1": {
+      "nombre": "Otros cultivos transitorios",
+      "alias": [],
+      "asignacion": [{"fila": "cultivos_hilera_recta_buena"}],
+      "decision": "Decisión 20 (aprobada): regla de cultivos de §4.2.4 (cultivos → hilera recta, buena; C&T no aplica en ladera andina sin terrazas, catálogo C3-1 b). No está en La Iguana, V1 ni V2 (0,30 km² del dominio IDF)",
+      "confirmar_biar": false
+    },
+    "2.2.1": {
+      "nombre": "Cultivos permanentes herbáceos",
+      "alias": [],
+      "asignacion": [{"fila": "cultivos_hilera_recta_buena"}],
+      "decision": "§4.2.4: cultivos permanentes → cultivos en hilera recta, buena",
+      "confirmar_biar": false
+    },
+    "2.2.2": {
+      "nombre": "Cultivos permanentes arbustivos",
+      "alias": [],
+      "asignacion": [{"fila": "cultivos_hilera_recta_buena"}],
+      "decision": "§4.2.4: cultivos permanentes → cultivos en hilera recta, buena",
+      "confirmar_biar": false
+    },
+    "2.2.3": {
+      "nombre": "Cultivos permanentes arbóreos",
+      "alias": [],
+      "asignacion": [{"fila": "bosque_pastos_huerto_buena"}],
+      "decision": "Decisión 21 (corregida): cultivos permanentes arbóreos → combinación bosque-pastos (huerto o plantación de árboles), buena, 32/58/72/79 (TR-55 2-2c). No está en La Iguana, V1 ni V2 (0,69 km² del dominio IDF)",
+      "confirmar_biar": false
+    },
+    "2.2.4": {
+      "nombre": "Cultivos agroforestales",
+      "alias": [],
+      "asignacion": [{"fila": "bosque_pastos_huerto_buena"}],
+      "decision": "Decisión 21: cultivos agroforestales → combinación bosque-pastos (huerto o plantación de árboles), buena, 32/58/72/79 (TR-55 2-2c). Está en la capa AMVA, fuera del dominio IDF. Código 2.2.4 del dominio CORINE del POMCA Aburrá (salidas/c3_0b/dominios_pomca.txt)",
+      "confirmar_biar": false
+    },
+    "2.3.1": {
+      "nombre": "Pastos limpios",
+      "alias": [],
+      "asignacion": [{"fila": "pastos_buena"}],
+      "decision": "§4.2.4: pastos limpios → pastos buena",
+      "confirmar_biar": false
+    },
+    "2.3.2": {
+      "nombre": "Pastos arbolados",
+      "alias": [],
+      "asignacion": [{"fila": "pastos_buena"}],
+      "decision": "§4.2.4: pastos arbolados → pastos buena",
+      "confirmar_biar": false
+    },
+    "2.3.3": {
+      "nombre": "Pastos enmalezados",
+      "alias": [],
+      "asignacion": [{"equivalencia": "pastos enmalezados"}],
+      "decision": "Decisión 12: pastos enmalezados → pastos condición regular (49/69/79/84)",
+      "confirmar_biar": false
+    },
+    "2.4.1": {
+      "nombre": "Mosaico de cultivos",
+      "alias": [],
+      "asignacion": [{"fila": "cultivos_hilera_recta_buena"}],
+      "decision": "§4.2.4: mosaico de cultivos → cultivos en hilera recta, buena (un solo componente nombrado: no es mosaico ponderado)",
+      "confirmar_biar": false
+    },
+    "2.4.2": {
+      "nombre": "Mosaico de pastos y cultivos",
+      "alias": [],
+      "asignacion": [{"fila": "pastos_buena"}, {"fila": "cultivos_hilera_recta_buena"}],
+      "decision": "Decisión 12: mosaico → 50/50 de los componentes en el orden en que los nombra la clase; sensibilidad 70/30 en ambos sentidos",
+      "confirmar_biar": false
+    },
+    "2.4.3": {
+      "nombre": "Mosaico de cultivos, pastos y espacios naturales",
+      "alias": [],
+      "asignacion": [{"fila": "cultivos_hilera_recta_buena"}, {"fila": "pastos_buena"}, {"equivalencia": "espacios naturales"}],
+      "decision": "Decisiones 12, 16 y 17: un tercio cada componente; espacios naturales → matorral buena; sensibilidad 70 % al primero y al último",
+      "confirmar_biar": false
+    },
+    "2.4.4": {
+      "nombre": "Mosaico de pastos con espacios naturales",
+      "alias": [],
+      "asignacion": [{"fila": "pastos_buena"}, {"equivalencia": "espacios naturales"}],
+      "decision": "Decisiones 12 y 16: 50/50; espacios naturales → matorral buena; sensibilidad 70/30 en ambos sentidos",
+      "confirmar_biar": false
+    },
+    "2.4.5": {
+      "nombre": "Mosaico de cultivos y espacios naturales",
+      "alias": [],
+      "asignacion": [{"fila": "cultivos_hilera_recta_buena"}, {"equivalencia": "espacios naturales"}],
+      "decision": "Decisiones 12 y 16: 50/50; espacios naturales → matorral buena; sensibilidad 70/30 en ambos sentidos",
+      "confirmar_biar": false
+    },
+    "3.1.1": {
+      "nombre": "Bosque denso",
+      "alias": [],
+      "asignacion": [{"fila": "bosque_buena"}],
+      "decision": "§4.2.4: bosques → bosque buena",
+      "confirmar_biar": false
+    },
+    "3.1.2": {
+      "nombre": "Bosque abierto",
+      "alias": [],
+      "asignacion": [{"fila": "bosque_buena"}],
+      "decision": "§4.2.4: bosques → bosque buena",
+      "confirmar_biar": false
+    },
+    "3.1.3": {
+      "nombre": "Bosque fragmentado",
+      "alias": [],
+      "asignacion": [{"fila": "bosque_buena"}],
+      "decision": "§4.2.4: bosques → bosque buena",
+      "confirmar_biar": false
+    },
+    "3.1.4": {
+      "nombre": "Bosque de galería y ripario",
+      "alias": ["Bosque de galería y/o ripario"],
+      "asignacion": [{"fila": "bosque_buena"}],
+      "decision": "§4.2.4: bosques → bosque buena. Alias: la capa AMVA usa las dos grafías para el mismo código 3.1.4",
+      "confirmar_biar": false
+    },
+    "3.1.5": {
+      "nombre": "Plantación forestal",
+      "alias": [],
+      "asignacion": [{"fila": "bosque_buena"}],
+      "decision": "§4.2.4: plantación → bosque buena",
+      "confirmar_biar": false
+    },
+    "3.2.1": {
+      "nombre": "Herbazal",
+      "alias": [],
+      "asignacion": [{"fila": "pastos_buena"}],
+      "decision": "§4.2.4: herbazal → pastos buena",
+      "confirmar_biar": false
+    },
+    "3.2.2": {
+      "nombre": "Arbustal",
+      "alias": [],
+      "asignacion": [{"fila": "matorral_buena"}],
+      "decision": "§4.2.4: arbustal → matorral buena",
+      "confirmar_biar": false
+    },
+    "3.2.3": {
+      "nombre": "Vegetación secundaria o en transición",
+      "alias": [],
+      "asignacion": [{"fila": "matorral_buena"}],
+      "decision": "§4.2.4: vegetación secundaria → matorral buena",
+      "confirmar_biar": false
+    },
+    "3.3.2": {
+      "nombre": "Afloramientos rocosos",
+      "alias": [],
+      "asignacion": [{"equivalencia": "afloramientos rocosos"}],
+      "decision": "Decisión 12: afloramientos rocosos → 98 (supuesto marcado); sensibilidad suelo desnudo",
+      "confirmar_biar": false
+    },
+    "3.3.3": {
+      "nombre": "Tierras desnudas y degradadas",
+      "alias": [],
+      "asignacion": [{"fila": "suelo_desnudo"}],
+      "decision": "§4.2.4: tierras desnudas → suelo desnudo",
+      "confirmar_biar": false
+    },
+    "5.1.1": {
+      "nombre": "Ríos (50 m)",
+      "alias": [],
+      "asignacion": [{"fila": "agua"}],
+      "decision": "Decisión 20 (aprobada): catálogo C3-1 (b), cuerpos de agua → 98 (supuesto marcado, sin sensibilidad posible por encima de CN_MAX). No está en La Iguana, V1 ni V2 (1,43 km² del dominio IDF)",
+      "confirmar_biar": false
+    },
+    "5.1.2": {
+      "nombre": "Lagunas, lagos y ciénagas naturales",
+      "alias": [],
+      "asignacion": [{"fila": "agua"}],
+      "decision": "Decisión 20 (aprobada): catálogo C3-1 (b), cuerpos de agua → 98 (supuesto marcado). No está en La Iguana, V1 ni V2 (0,04 km² del dominio IDF)",
+      "confirmar_biar": false
+    },
+    "5.1.4": {
+      "nombre": "Cuerpos de agua artificiales",
+      "alias": [],
+      "asignacion": [{"fila": "agua"}],
+      "decision": "Decisión 20 (aprobada): catálogo C3-1 (b), cuerpos de agua → 98 (supuesto marcado). No está en La Iguana, V1 ni V2 (0,62 km² del dominio IDF)",
+      "confirmar_biar": false
+    }
+  },
+  "pendiente_clc_2024": "Al registrar la descarga de IDEAM Cobertura de la Tierra 100K Periodo 2024 (decisión 19), listar las clases nivel 3 que tocan el dominio IDF. Las que no estén en `clases` se agregan con su decisión; mientras tanto, error",
+  "sha256_contenido": "d31e14a94add016dee0ebf1803aa52c34ebdc7a614e6a79d3c8edcd7f8cbf137"
+}

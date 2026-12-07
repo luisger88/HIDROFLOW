@@ -1,7 +1,10 @@
 {
   "identificador": "HF_CN_CATALOGO_TR55",
-  "version": "1.0",
-  "unidad": "R4-C3-1",
+  "version": "1.1",
+  "unidad": "R4-C3-1; revisión R4-C3-2 (decisión 21)",
+  "cambios": [
+    {"version": "1.1", "unidad": "R4-C3-2", "decision": "21", "cambio": "Fila nueva bosque_pastos_huerto_buena (TR-55 tabla 2-2c, woods—grass combination, orchard or tree farm, good) para Cultivos permanentes arbóreos y Cultivos agroforestales"}
+  ],
   "fecha": "2026-12-06",
   "estado": "versionado; el motor todavía no lo usa (C3-5)",
   "base": "CATALOGO_CN_OFICIAL_001 (D:\\HidroFlow\\docs\\governance\\CATALOGO_CN_OFICIAL_001.md, l.37-47) con la corrección de la fila de cultivos y del agua (C3-1 b) y las filas de la decisión 12 (C3-1 c). Diagnóstico: docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §2.4, §4.2.4, §6, §7.1 y §8",
@@ -67,6 +70,15 @@
       "pct_impermeable": null,
       "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Woods", "condicion": "good"},
       "origen": "CATALOGO_CN_OFICIAL_001 (Bosque buena)",
+      "supuesto": false,
+      "sensibilidad": null
+    },
+    "bosque_pastos_huerto_buena": {
+      "nombre": "Combinación bosque-pastos (huerto o plantación de árboles), condición buena",
+      "cn": {"A": 32, "B": 58, "C": 72, "D": 79},
+      "pct_impermeable": null,
+      "fuente": {"documento": "TR-55 (1986)", "tabla": "2-2c", "fila": "Woods—grass combination (orchard or tree farm)", "condicion": "good"},
+      "origen": "Añadida por la decisión 21 (Cultivos permanentes arbóreos y Cultivos agroforestales)",
       "supuesto": false,
       "sensibilidad": null
     },
@@ -202,7 +214,9 @@
     "15": "Typic Placudands → D (2026-12-06): el horizonte plácico es una capa cementada que retiene agua colgada (NEH-630 cap. 7); sin profundidad en la fuente, D. Afecta solo al IGAC. Se aplica en la tabla UCS → HSG (C3-3), no en las filas de este catálogo",
     "16": "\"Espacios naturales\" de los mosaicos → matorral en condición buena (TR-55, brush, good) (2026-12-06)",
     "17": "Mosaicos de tres componentes → un tercio cada uno; sensibilidad del 70 % al primero y al último componente (2026-12-06)",
-    "18": "\"Zonas industriales o comerciales\" (clase CORINE única) → industrial 72 % impermeable; la fila comercial 85 % solo como sensibilidad (2026-12-06)"
+    "18": "\"Zonas industriales o comerciales\" (clase CORINE única) → industrial 72 % impermeable; la fila comercial 85 % solo como sensibilidad (2026-12-06)",
+    "20": "Aprobadas las asignaciones de C3-2: 2.1.1 Otros cultivos transitorios → cultivos_hilera_recta_buena; 5.1.1, 5.1.2 y 5.1.4 (cuerpos de agua) → agua (2026-12-06). Se aplica en HF_CN_MAPEO_CORINE_N3",
+    "21": "2.2.3 Cultivos permanentes arbóreos y Cultivos agroforestales → bosque_pastos_huerto_buena = 32/58/72/79 (TR-55 2-2c, woods—grass combination, orchard or tree farm, good), no supuesto (2026-12-06)"
   },
-  "sha256_contenido": "81c84feb09159e4996d66de0bc2a5117baae4981b57cec59151e85ca130f534b"
+  "sha256_contenido": "d53d5322d4ca2dc846c41d49c2344850b37430c1678f6872636dc74daba941c3"
 }

@@ -1,0 +1,337 @@
+{
+ "origen": "R4-C3-2: capa AMVA Coberturas_2022_2023.shp recortada a cada cuenca como en docs/hidrologia/R4_C3/calcular_c3_0b.py (EPSG:32618, make_valid, intersección), agrupada por (N3_COBERT, OBSERV). Cuencas de hf_geo.cli delimitar (README de R4_C3, paso 1) con SHA-256 de cuenca.geojson iguales a la línea base",
+ "referencia": "docs/hidrologia/R4_C3/salidas/c3_0b/resultados_c3_0b.json → <cuenca>.envolvente_n3_uniforme",
+ "IGUANA": {
+  "cuenca_geojson_sha256": "61e290d6ca6b27071d4a107c7ce6f498adb4107382ae21162a1223101eccf43e",
+  "area_cuenca_m2": 50671800.0,
+  "clases": [
+   {
+    "N3_COBERT": "Tejido urbano continuo",
+    "OBSERV": "1.1.1 Tejido urbano continuo",
+    "area_m2": 11256880.757
+   },
+   {
+    "N3_COBERT": "Pastos limpios",
+    "OBSERV": "2.3.1 Pastos limpios",
+    "area_m2": 7585768.31
+   },
+   {
+    "N3_COBERT": "Vegetación secundaria o en transición",
+    "OBSERV": "3.2.3 Vegetación secundaria o en transición",
+    "area_m2": 5175042.798
+   },
+   {
+    "N3_COBERT": "Tejido urbano discontinuo",
+    "OBSERV": "1.1.2 Tejido urbano discontinuo",
+    "area_m2": 4640690.019
+   },
+   {
+    "N3_COBERT": "Pastos arbolados",
+    "OBSERV": "2.3.2 Pastos arbolados",
+    "area_m2": 4228348.426
+   },
+   {
+    "N3_COBERT": "Bosque de galería y ripario",
+    "OBSERV": "3.1.4 Bosque de galeria y/o ripario",
+    "area_m2": 2669447.006
+   },
+   {
+    "N3_COBERT": "Bosque fragmentado",
+    "OBSERV": "3.1.3 Bosque fragmentado",
+    "area_m2": 2640643.268
+   },
+   {
+    "N3_COBERT": "Bosque abierto",
+    "OBSERV": "3.1.2 Bosque abierto",
+    "area_m2": 2355671.035
+   },
+   {
+    "N3_COBERT": "Pastos enmalezados",
+    "OBSERV": "2.3.3 Pastos enmalezados",
+    "area_m2": 2162862.313
+   },
+   {
+    "N3_COBERT": "Mosaico de pastos con espacios naturales",
+    "OBSERV": "2.4.4 Mosaico de pastos con espacios naturales",
+    "area_m2": 1724818.202
+   },
+   {
+    "N3_COBERT": "Arbustal",
+    "OBSERV": "3.2.2 Arbustal",
+    "area_m2": 1439547.204
+   },
+   {
+    "N3_COBERT": "Herbazal",
+    "OBSERV": "3.2.1 Herbazal",
+    "area_m2": 1269177.292
+   },
+   {
+    "N3_COBERT": "Mosaico de pastos y cultivos",
+    "OBSERV": "2.4.2 Mosaico de pastos y cultivos",
+    "area_m2": 1265141.889
+   },
+   {
+    "N3_COBERT": "Plantación forestal",
+    "OBSERV": "3.1.5 Plantación forestal",
+    "area_m2": 643800.718
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos",
+    "OBSERV": "2.4.1 Mosaico de cultivos",
+    "area_m2": 466825.181
+   },
+   {
+    "N3_COBERT": "Red vial, ferroviaria y terrenos asociados",
+    "OBSERV": "1.2.2 Red vial, ferroviaria y terrenos asociados",
+    "area_m2": 300820.241
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+    "OBSERV": "2.4.3 Mosaico de cultivos, pastos y espacios naturales",
+    "area_m2": 225704.089
+   },
+   {
+    "N3_COBERT": "Zonas de extracción minera",
+    "OBSERV": "1.3.1 Zonas de extracción minera",
+    "area_m2": 174106.568
+   },
+   {
+    "N3_COBERT": "Zonas industriales o comerciales",
+    "OBSERV": "1.2.1 Zonas industriales o comerciales",
+    "area_m2": 139668.301
+   },
+   {
+    "N3_COBERT": "Zonas verdes urbanas",
+    "OBSERV": "1.4.1 Zonas verdes urbanas",
+    "area_m2": 106184.48
+   },
+   {
+    "N3_COBERT": "Tierras desnudas y degradadas",
+    "OBSERV": "3.3.3 Tierras desnudas y degradadas",
+    "area_m2": 62964.345
+   },
+   {
+    "N3_COBERT": "Vegetación secundaria o en transición",
+    "OBSERV": "Vegetación secundaria o en transición",
+    "area_m2": 40305.198
+   },
+   {
+    "N3_COBERT": "Cultivos permanentes herbáceos",
+    "OBSERV": "2.2.1 Cultivos permanentes herbáceos",
+    "area_m2": 29024.066
+   },
+   {
+    "N3_COBERT": "Mosaico de pastos con espacios naturales",
+    "OBSERV": "Mosaico de pastos con espacios naturales",
+    "area_m2": 20789.053
+   },
+   {
+    "N3_COBERT": "Cultivos permanentes arbustivos",
+    "OBSERV": "2.2.2 Cultivos permanentes arbustivos",
+    "area_m2": 15794.69
+   },
+   {
+    "N3_COBERT": "Afloramientos rocosos",
+    "OBSERV": "3.3.2 Afloramientos rocosos",
+    "area_m2": 12807.332
+   },
+   {
+    "N3_COBERT": "Bosque denso",
+    "OBSERV": "Bosque denso",
+    "area_m2": 8007.981
+   },
+   {
+    "N3_COBERT": "Instalaciones recreativa",
+    "OBSERV": "1.4.2 Instalaciones recreativas",
+    "area_m2": 7847.802
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+    "OBSERV": "Mosaico de cultivos, pastos y espacios naturales",
+    "area_m2": 409.466
+   }
+  ]
+ },
+ "V1": {
+  "cuenca_geojson_sha256": "b4707a1f07fc98377cfa10b0620787bd820dde3c53f35991cdc2c551bc301d34",
+  "area_cuenca_m2": 5020200.0,
+  "clases": [
+   {
+    "N3_COBERT": "Vegetación secundaria o en transición",
+    "OBSERV": "3.2.3 Vegetación secundaria o en transición",
+    "area_m2": 2667743.757
+   },
+   {
+    "N3_COBERT": "Tejido urbano continuo",
+    "OBSERV": "1.1.1 Tejido urbano continuo",
+    "area_m2": 838583.464
+   },
+   {
+    "N3_COBERT": "Bosque fragmentado",
+    "OBSERV": "3.1.3 Bosque fragmentado",
+    "area_m2": 462126.223
+   },
+   {
+    "N3_COBERT": "Tejido urbano discontinuo",
+    "OBSERV": "1.1.2 Tejido urbano discontinuo",
+    "area_m2": 396291.287
+   },
+   {
+    "N3_COBERT": "Pastos enmalezados",
+    "OBSERV": "2.3.3 Pastos enmalezados",
+    "area_m2": 301323.729
+   },
+   {
+    "N3_COBERT": "Zonas verdes urbanas",
+    "OBSERV": "1.4.1 Zonas verdes urbanas",
+    "area_m2": 187532.14
+   },
+   {
+    "N3_COBERT": "Bosque de galería y ripario",
+    "OBSERV": "3.1.4 Bosque de galeria y/o ripario",
+    "area_m2": 145157.184
+   },
+   {
+    "N3_COBERT": "Bosque denso",
+    "OBSERV": "Bosque denso",
+    "area_m2": 8465.533
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+    "OBSERV": "Mosaico de cultivos, pastos y espacios naturales",
+    "area_m2": 2472.684
+   },
+   {
+    "N3_COBERT": "Pastos limpios",
+    "OBSERV": "Pastos limpios",
+    "area_m2": 990.462
+   }
+  ]
+ },
+ "V2": {
+  "cuenca_geojson_sha256": "26ccc5f5c35d8a5c8bc134c726984a9d85547fcc72fa3f4246634c243993a043",
+  "area_cuenca_m2": 35117100.0,
+  "clases": [
+   {
+    "N3_COBERT": "Bosque fragmentado",
+    "OBSERV": "3.1.3 Bosque fragmentado",
+    "area_m2": 11331492.765
+   },
+   {
+    "N3_COBERT": "Tejido urbano discontinuo",
+    "OBSERV": "1.1.2 Tejido urbano discontinuo",
+    "area_m2": 6559479.332
+   },
+   {
+    "N3_COBERT": "Pastos limpios",
+    "OBSERV": "2.3.1 Pastos limpios",
+    "area_m2": 5742785.464
+   },
+   {
+    "N3_COBERT": "Tejido urbano continuo",
+    "OBSERV": "1.1.1 Tejido urbano continuo",
+    "area_m2": 3578745.603
+   },
+   {
+    "N3_COBERT": "Vegetación secundaria o en transición",
+    "OBSERV": "3.2.3 Vegetación secundaria o en transición",
+    "area_m2": 3314471.862
+   },
+   {
+    "N3_COBERT": "Pastos enmalezados",
+    "OBSERV": "2.3.3 Pastos enmalezados",
+    "area_m2": 964927.917
+   },
+   {
+    "N3_COBERT": "Bosque de galería y ripario",
+    "OBSERV": "3.1.4 Bosque de galeria y/o ripario",
+    "area_m2": 872816.844
+   },
+   {
+    "N3_COBERT": "Mosaico de pastos y cultivos",
+    "OBSERV": "2.4.2 Mosaico de pastos y cultivos",
+    "area_m2": 625104.427
+   },
+   {
+    "N3_COBERT": "Plantación forestal",
+    "OBSERV": "3.1.5 Plantación forestal",
+    "area_m2": 471331.001
+   },
+   {
+    "N3_COBERT": "Zonas verdes urbanas",
+    "OBSERV": "1.4.1 Zonas verdes urbanas",
+    "area_m2": 270930.084
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos",
+    "OBSERV": "2.4.1 Mosaico de cultivos",
+    "area_m2": 254557.085
+   },
+   {
+    "N3_COBERT": "Pastos arbolados",
+    "OBSERV": "2.3.2 Pastos arbolados",
+    "area_m2": 246201.105
+   },
+   {
+    "N3_COBERT": "Mosaico de pastos con espacios naturales",
+    "OBSERV": "2.4.4 Mosaico de pastos con espacios naturales",
+    "area_m2": 193317.211
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+    "OBSERV": "2.4.3 Mosaico de cultivos, pastos y espacios naturales",
+    "area_m2": 186531.929
+   },
+   {
+    "N3_COBERT": "Arbustal",
+    "OBSERV": "3.2.2 Arbustal",
+    "area_m2": 96580.637
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos y espacios naturales",
+    "OBSERV": "2.4.5 Mosaico de cultivos y espacios naturales",
+    "area_m2": 67529.287
+   },
+   {
+    "N3_COBERT": "Bosque denso",
+    "OBSERV": "3.1.1 Bosque denso",
+    "area_m2": 61587.979
+   },
+   {
+    "N3_COBERT": "Cultivos permanentes herbáceos",
+    "OBSERV": "2.2.1 Cultivos permanentes herbáceos",
+    "area_m2": 55893.532
+   },
+   {
+    "N3_COBERT": "Cultivos permanentes arbustivos",
+    "OBSERV": "2.2.2 Cultivos permanentes arbustivos",
+    "area_m2": 44248.21
+   },
+   {
+    "N3_COBERT": "Zonas industriales o comerciales",
+    "OBSERV": "1.2.1 Zonas industriales o comerciales",
+    "area_m2": 19685.644
+   },
+   {
+    "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+    "OBSERV": "Mosaico de cultivos, pastos y espacios naturales",
+    "area_m2": 17898.203
+   },
+   {
+    "N3_COBERT": "Mosaico de pastos y cultivos",
+    "OBSERV": "Mosaico de pastos y cultivos",
+    "area_m2": 8840.297
+   },
+   {
+    "N3_COBERT": "Vegetación secundaria o en transición",
+    "OBSERV": "Vegetación secundaria o en transición",
+    "area_m2": 6349.57
+   },
+   {
+    "N3_COBERT": "Pastos arbolados",
+    "OBSERV": "Pastos arbolados",
+    "area_m2": 1970.577
+   }
+  ]
+ }
+}

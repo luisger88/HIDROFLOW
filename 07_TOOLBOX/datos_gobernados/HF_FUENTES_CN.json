@@ -1,12 +1,16 @@
 {
   "identificador": "HF_FUENTES_CN",
-  "version": "1.0",
-  "unidad": "R4-C3-1",
+  "version": "1.1",
+  "unidad": "R4-C3-1; revisión R4-C3-2 (decisión 19)",
   "fecha": "2026-12-06",
-  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.0, §4.1, §4.2.1 y decisiones 5, 6, 7 y 14 de §7.1",
+  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.0, §4.1, §4.2.1 y decisiones 5, 6, 7, 14 y 19 de §7.1",
+  "cambios": [
+    {"version": "1.1", "unidad": "R4-C3-2", "decision": "19", "cambio": "El respaldo de cobertura pasa de IDEAM CLC 2020 (cobertura_ideam_clc_2020, eliminada: no estaba en disco y no aporta frente a la versión 2024 con la misma leyenda) a IDEAM Cobertura de la Tierra 100K Periodo 2024 (cobertura_ideam_clc_2024). Motivo: para diseño se usa la cobertura oficial más reciente"},
+    {"version": "1.1", "unidad": "R4-C3-2", "decision": null, "cambio": "Registrada como descartada la capa Coberturas_de_la_Tierra_2023_SI_Escala_1_25000 (cobertura_sinchi_2023_amazonia): fuera del dominio (Amazonía, SINCHI)"}
+  ],
   "admisibilidad": {
     "criterio": "Mismo esquema que la red IDF (R4_CRITERIOS_HIDROLOGICOS.md §C2): una fuente es admisible solo si consta su entidad responsable, el documento fuente identificado por SHA-256, la escala o resolución, el año, el CRS y el SHA-256 de cada archivo (directo o mediante un MANIFIESTO_SHA256.csv identificado por su SHA-256), y no tiene bloqueos. Las fuentes históricas y descartadas nunca son admisibles. 07_TOOLBOX/hf_geo/catalogo_cn.py recalcula esta evaluación y rechaza el archivo si no coincide con `admisible`",
-    "combinada": "Decisión 7: el CN de C3 hereda la condición de la cobertura. Mientras no esté en disco el documento de fuente de AMVA 2022-2023 o de IDEAM CLC 2020, el CN de C3 es provisional y el motor no lo usa por defecto"
+    "combinada": "Decisión 7: el CN de C3 hereda la condición de la cobertura. Mientras no esté en disco el documento de fuente de AMVA 2022-2023 o de IDEAM Cobertura de la Tierra 100K Periodo 2024 (decisión 19), el CN de C3 es provisional y el motor no lo usa por defecto"
   },
   "ubicaciones": {
     "HIDROFLOW_DATA_ROOT": "Rutas relativas a la variable HIDROFLOW_DATA_ROOT (en esta máquina D:\\HidroFlow\\01_DEM_HIDRO, solo lectura)",
@@ -41,21 +45,33 @@
       "estado": "pendiente",
       "admisible": false,
       "motivos_no_admisible": ["falta entidad responsable", "falta documento fuente identificado por SHA-256", "falta escala o resolución"],
-      "pendiente": "Documento de fuente del AMVA (entidad, insumo, escala, fecha y método CORINE). Si no aparece, C3 se implementa con IDEAM CLC 2020 (respaldo)",
+      "pendiente": "Documento de fuente del AMVA (entidad, insumo, escala, fecha y método CORINE). Si no aparece, C3 se implementa con IDEAM Cobertura de la Tierra 100K Periodo 2024 (respaldo, decisión 19)",
       "condiciones": [],
       "notas": "Los .sbn/.sbx están solo en la nube y no se leyeron (índices espaciales; no son datos)"
     },
     {
-      "id": "cobertura_ideam_clc_2020",
+      "id": "cobertura_ideam_clc_2024",
       "componente": "cobertura",
       "rol": "respaldo",
-      "nombre": "IDEAM Corine Land Cover Colombia 2020, 1:100.000",
-      "entidad": "Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM)",
+      "nombre": "IDEAM Cobertura de la Tierra 100K Periodo 2024 (Mapa Nacional de Coberturas de la Tierra, CORINE Land Cover adaptada para Colombia), 1:100.000",
+      "entidad": "Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM), Subdirección de Ecosistemas e Información Ambiental",
       "documento_fuente": null,
+      "ficha_catalogo": {
+        "catalogo": "Catálogo de Objetos del IDEAM",
+        "nombre_capa": "e_cobertura_tierra_2024",
+        "uuid": "65d97271-149f-4b75-a5d0-34f86cb7518a",
+        "version": "1.0",
+        "tipo": "vector",
+        "estado": "oficializada",
+        "creada": "2026-05-15",
+        "modificada": "2026-06-25",
+        "campos": ["codigo (Long, nivel más detallado)", "nivel_1", "nivel_2", "nivel_3 (texto 'código y nombre'; dominio Nivel3_Corine)", "nivel_4", "nivel_5", "nivel_6", "area_ha", "nom_dpto", "nom_mpio", "Cod_dane_mpio", "nom_aa", "confiabili", "cambio"],
+        "verificacion": "Datos de la ficha verificados por el usuario (decisión 19, 2026-12-06). La ficha no está en disco: no tiene SHA-256 y no cuenta como documento fuente"
+      },
       "escala_o_resolucion": "1:100.000",
-      "anio": "2020",
+      "anio": "2024",
       "crs": null,
-      "leyenda": "CORINE Land Cover Colombia nivel 3 (misma leyenda y mismo mapeo a TR-55 que la capa AMVA)",
+      "leyenda": "CORINE Land Cover adaptada para Colombia, nivel 3 (misma leyenda que la capa AMVA; mismo mapeo HF_CN_MAPEO_CORINE_N3). Lectura: código de nivel 3 desde nivel_3 y desde los 3 primeros dígitos de codigo, que deben coincidir (hf_geo/mapeo_corine_n3.codigo_clc2024)",
       "cobertura_dominio_idf_pct": null,
       "ubicacion": "local",
       "archivos": [],
@@ -64,9 +80,9 @@
       "estado": "pendiente",
       "admisible": false,
       "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "falta CRS", "falta SHA-256 de cada archivo"],
-      "pendiente": "No está en el disco. Descarga del usuario desde los geoservicios del IDEAM; registrar URL, fecha, documento metodológico y SHA-256 de cada archivo",
+      "pendiente": "Pendiente de descarga. Descarga del usuario desde el IDEAM; registrar URL, fecha, CRS, documento metodológico (SHA-256) y SHA-256 de cada archivo. Al registrarla, listar las clases nivel 3 que tocan el dominio IDF y agregar a HF_CN_MAPEO_CORINE_N3 las que falten, con su decisión",
       "condiciones": [],
-      "notas": "Entidad oficial y metodología publicada: pasa a admisible al registrar la descarga"
+      "notas": "Decisión 19 (2026-12-06): reemplaza a IDEAM CLC 2020 como respaldo, porque para diseño se usa la cobertura oficial más reciente. Entidad oficial y metodología publicada: pasa a admisible al registrar la descarga"
     },
     {
       "id": "cobertura_esri_io_lulc_2024",
@@ -92,6 +108,30 @@
       "pendiente": "Registrar la descarga (Esri Living Atlas: URL, versión y fecha; licencia CC BY 4.0)",
       "condiciones": [],
       "notas": ""
+    },
+    {
+      "id": "cobertura_sinchi_2023_amazonia",
+      "componente": "cobertura",
+      "rol": "descartada",
+      "nombre": "Coberturas_de_la_Tierra_2023_SI_Escala_1_25000 (coberturas 1:25.000 del Instituto SINCHI para la Amazonía)",
+      "entidad": "Instituto Amazónico de Investigaciones Científicas SINCHI (según el linaje del .shp.xml)",
+      "documento_fuente": null,
+      "escala_o_resolucion": "1:25.000",
+      "anio": "2023",
+      "crs": "GCS SIRGAS (geográficas)",
+      "leyenda": "CORINE Land Cover adaptada para Colombia (monitoreo amazónico SINCHI)",
+      "cobertura_dominio_idf_pct": 0.0,
+      "ubicacion": "local",
+      "carpeta": "D:\\OneDrive - AREA METROPOLITANA DEL VALLE DE ABURRA\\Ortofoto2021_Cobertura2022_23\\Coberturas_de_la_Tierra_2023_SI_Escala_1_25000 (318 MB)",
+      "archivos": [],
+      "manifiesto": null,
+      "bloqueos": ["fuera del dominio (Amazonía, SINCHI)"],
+      "estado": "descartada",
+      "admisible": false,
+      "motivos_no_admisible": ["falta documento fuente identificado por SHA-256", "falta SHA-256 de cada archivo", "rol descartada: no se usa para calcular", "bloqueo: fuera del dominio (Amazonía, SINCHI)"],
+      "pendiente": null,
+      "condiciones": [],
+      "notas": "Registro de Ingeniería BIAR (2026-12-06, sin decisión nueva). Linaje del .shp.xml: C:\\sinchi\\…, labsigysr, 6 SIATAC\\…MAC_DatosAbiertos. Extensión del .shx: X −76,4936 a −67,7062; Y −0,1360 a 4,1676 (GCS SIRGAS): Amazonía, no cubre el Valle de Aburrá. No se leyó completa (318 MB) y no se calculó SHA-256"
     },
     {
       "id": "cobertura_coberturas96",
@@ -255,5 +295,5 @@
       "notas": "GDB vacía: solo tablas de sistema, sin clases ni dominios (diagnóstico §4.2.1)"
     }
   ],
-  "sha256_contenido": "e0c94c34eba5071ca98a5abaf11844494b89d11c2d9e998bc6fff94aec90dbdb"
+  "sha256_contenido": "5d0f1cb4b7c047a88dd4ff348f3b4d16c0ac5bc750cadbd6b381135e4cad910f"
 }

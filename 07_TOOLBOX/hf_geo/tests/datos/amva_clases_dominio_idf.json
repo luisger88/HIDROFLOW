@@ -1,0 +1,291 @@
+{
+ "origen": "R4-C3-2: lectura de la capa AMVA Coberturas_2022_2023.shp (SHA-256 .shp 1b9f4262…62065a, .dbf cb4637f9…9a09f5; HF_FUENTES_CN cobertura_amva_2022_2023) en EPSG:32618, polígonos que intersecan el dominio IDF (casco convexo de HF_IDF_RED_EPM_2024 + margen_m), agrupados por (N3_COBERT, OBSERV); km² = área dentro del dominio",
+ "clases_n3_en_dominio": 33,
+ "clase_fuera_del_dominio": [
+  "Cultivos agroforestales"
+ ],
+ "registros": [
+  {
+   "N3_COBERT": "Bosque abierto",
+   "OBSERV": "3.1.2 Bosque abierto",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 13.0682
+  },
+  {
+   "N3_COBERT": "Bosque de galería y ripario",
+   "OBSERV": "3.1.4 Bosque de galeria y/o ripario",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 29.8404
+  },
+  {
+   "N3_COBERT": "Bosque de galería y/o ripario",
+   "OBSERV": "Bosque de galería y/o ripario",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 0.466
+  },
+  {
+   "N3_COBERT": "Bosque denso",
+   "OBSERV": "3.1.1 Bosque denso",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 5.8012
+  },
+  {
+   "N3_COBERT": "Bosque denso",
+   "OBSERV": "Bosque denso",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 9.2092
+  },
+  {
+   "N3_COBERT": "Bosque fragmentado",
+   "OBSERV": "3.1.3 Bosque fragmentado",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 78.8562
+  },
+  {
+   "N3_COBERT": "Bosque fragmentado",
+   "OBSERV": "Bosque fragmentado",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 1.1165
+  },
+  {
+   "N3_COBERT": "Plantación forestal",
+   "OBSERV": "3.1.5 Plantación forestal",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 38.9262
+  },
+  {
+   "N3_COBERT": "Plantación forestal",
+   "OBSERV": "Plantación forestal",
+   "N2_COBERT": "Bosques",
+   "km2_en_dominio": 9.1163
+  },
+  {
+   "N3_COBERT": "Afloramientos rocosos",
+   "OBSERV": "3.3.2 Afloramientos rocosos",
+   "N2_COBERT": "Áreas abiertas, sin o con poca vegetación",
+   "km2_en_dominio": 0.0149
+  },
+  {
+   "N3_COBERT": "Tierras desnudas y degradadas",
+   "OBSERV": "3.3.3 Tierras desnudas y degradadas",
+   "N2_COBERT": "Áreas abiertas, sin o con poca vegetación",
+   "km2_en_dominio": 1.7924
+  },
+  {
+   "N3_COBERT": "Arbustal",
+   "OBSERV": "3.2.2 Arbustal",
+   "N2_COBERT": "Áreas con vegetación herbácea y/o arbustiva",
+   "km2_en_dominio": 8.5821
+  },
+  {
+   "N3_COBERT": "Herbazal",
+   "OBSERV": "3.2.1 Herbazal",
+   "N2_COBERT": "Áreas con vegetación herbácea y/o arbustiva",
+   "km2_en_dominio": 2.3103
+  },
+  {
+   "N3_COBERT": "Vegetación secundaria o en transición",
+   "OBSERV": "3.2.3 Vegetación secundaria o en transición",
+   "N2_COBERT": "Áreas con vegetación herbácea y/o arbustiva",
+   "km2_en_dominio": 94.2293
+  },
+  {
+   "N3_COBERT": "Vegetación secundaria o en transición",
+   "OBSERV": "Vegetación secundaria o en transición",
+   "N2_COBERT": "Áreas con vegetación herbácea y/o arbustiva",
+   "km2_en_dominio": 18.9123
+  },
+  {
+   "N3_COBERT": "Cuerpos de agua artificiales",
+   "OBSERV": "5.1.4 Cuerpos de agua artificiales",
+   "N2_COBERT": "Aguas continentales",
+   "km2_en_dominio": 0.6184
+  },
+  {
+   "N3_COBERT": "Lagunas, lagos y ciénagas naturales",
+   "OBSERV": "5.1.2 Lagunas, lagos y ciénagas naturales",
+   "N2_COBERT": "Aguas continentales",
+   "km2_en_dominio": 0.0376
+  },
+  {
+   "N3_COBERT": "Ríos (50 m)",
+   "OBSERV": "5.1.1 Rios (50m)",
+   "N2_COBERT": "Aguas continentales",
+   "km2_en_dominio": 1.4271
+  },
+  {
+   "N3_COBERT": "Cultivos permanentes arbustivos",
+   "OBSERV": "2.2.2 Cultivos permanentes arbustivos",
+   "N2_COBERT": "Cultivos permanentes",
+   "km2_en_dominio": 0.6596
+  },
+  {
+   "N3_COBERT": "Cultivos permanentes arbustivos",
+   "OBSERV": "Cultivos permanentes arbustivos",
+   "N2_COBERT": "Cultivos permanentes",
+   "km2_en_dominio": 0.1697
+  },
+  {
+   "N3_COBERT": "Cultivos permanentes arbóreos",
+   "OBSERV": "2.2.3 Cultivos permanentes arbóreos",
+   "N2_COBERT": "Cultivos permanentes",
+   "km2_en_dominio": 0.6885
+  },
+  {
+   "N3_COBERT": "Cultivos permanentes herbáceos",
+   "OBSERV": "2.2.1 Cultivos permanentes herbáceos",
+   "N2_COBERT": "Cultivos permanentes",
+   "km2_en_dominio": 0.0872
+  },
+  {
+   "N3_COBERT": "Otros cultivos transitorios",
+   "OBSERV": "2.1.1 Otros cultivos transitorios",
+   "N2_COBERT": "Cultivos transitorios",
+   "km2_en_dominio": 0.3029
+  },
+  {
+   "N3_COBERT": "Pastos arbolados",
+   "OBSERV": "2.3.2 Pastos arbolados",
+   "N2_COBERT": "Pastos",
+   "km2_en_dominio": 60.3479
+  },
+  {
+   "N3_COBERT": "Pastos arbolados",
+   "OBSERV": "Pastos arbolados",
+   "N2_COBERT": "Pastos",
+   "km2_en_dominio": 1.1566
+  },
+  {
+   "N3_COBERT": "Pastos enmalezados",
+   "OBSERV": "2.3.3 Pastos enmalezados",
+   "N2_COBERT": "Pastos",
+   "km2_en_dominio": 44.4393
+  },
+  {
+   "N3_COBERT": "Pastos enmalezados",
+   "OBSERV": "Pastos enmalezados",
+   "N2_COBERT": "Pastos",
+   "km2_en_dominio": 3.903
+  },
+  {
+   "N3_COBERT": "Pastos limpios",
+   "OBSERV": "2.3.1 Pastos limpios",
+   "N2_COBERT": "Pastos",
+   "km2_en_dominio": 82.7907
+  },
+  {
+   "N3_COBERT": "Pastos limpios",
+   "OBSERV": "Pastos limpios",
+   "N2_COBERT": "Pastos",
+   "km2_en_dominio": 3.0969
+  },
+  {
+   "N3_COBERT": "Mosaico de cultivos",
+   "OBSERV": "2.4.1 Mosaico de cultivos",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 1.4408
+  },
+  {
+   "N3_COBERT": "Mosaico de cultivos y espacios naturales",
+   "OBSERV": "2.4.5 Mosaico de cultivos y espacios naturales",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 0.28
+  },
+  {
+   "N3_COBERT": "Mosaico de cultivos y espacios naturales",
+   "OBSERV": "Mosaico de cultivos y espacios naturales",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 0.2787
+  },
+  {
+   "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+   "OBSERV": "2.4.3 Mosaico de cultivos, pastos y espacios naturales",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 23.7061
+  },
+  {
+   "N3_COBERT": "Mosaico de cultivos, pastos y espacios naturales",
+   "OBSERV": "Mosaico de cultivos, pastos y espacios naturales",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 6.7468
+  },
+  {
+   "N3_COBERT": "Mosaico de pastos con espacios naturales",
+   "OBSERV": "2.4.4 Mosaico de pastos con espacios naturales",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 18.679
+  },
+  {
+   "N3_COBERT": "Mosaico de pastos con espacios naturales",
+   "OBSERV": "Mosaico de pastos con espacios naturales",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 5.0762
+  },
+  {
+   "N3_COBERT": "Mosaico de pastos y cultivos",
+   "OBSERV": "2.4.2 Mosaico de pastos y cultivos",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 3.3329
+  },
+  {
+   "N3_COBERT": "Mosaico de pastos y cultivos",
+   "OBSERV": "Mosaico de pastos y cultivos",
+   "N2_COBERT": "Áreas agrícolas heterogéneas",
+   "km2_en_dominio": 0.1834
+  },
+  {
+   "N3_COBERT": "Zonas de extracción minera",
+   "OBSERV": "1.3.1 Zonas de extracción minera",
+   "N2_COBERT": "Zonas de extracción minera y escombreras",
+   "km2_en_dominio": 7.862
+  },
+  {
+   "N3_COBERT": "Red vial, ferroviaria y terrenos asociados",
+   "OBSERV": "1.2.2 Red vial, ferroviaria y terrenos asociados",
+   "N2_COBERT": "Zonas industriales o comerciales y redes de comunicación",
+   "km2_en_dominio": 1.7127
+  },
+  {
+   "N3_COBERT": "Zonas industriales o comerciales",
+   "OBSERV": "1.2.1 Zonas industriales o comerciales",
+   "N2_COBERT": "Zonas industriales o comerciales y redes de comunicación",
+   "km2_en_dominio": 5.1824
+  },
+  {
+   "N3_COBERT": "Zonas industriales o comerciales",
+   "OBSERV": "Zonas industriales o comerciales",
+   "N2_COBERT": "Zonas industriales o comerciales y redes de comunicación",
+   "km2_en_dominio": 0.102
+  },
+  {
+   "N3_COBERT": "Tejido urbano continuo",
+   "OBSERV": "1.1.1 Tejido urbano continuo",
+   "N2_COBERT": "Zonas urbanizadas",
+   "km2_en_dominio": 182.4471
+  },
+  {
+   "N3_COBERT": "Tejido urbano discontinuo",
+   "OBSERV": "1.1.2 Tejido urbano discontinuo",
+   "N2_COBERT": "Zonas urbanizadas",
+   "km2_en_dominio": 76.473
+  },
+  {
+   "N3_COBERT": "Tejido urbano discontinuo",
+   "OBSERV": "Tejido urbano discontinuo",
+   "N2_COBERT": "Zonas urbanizadas",
+   "km2_en_dominio": 6.1359
+  },
+  {
+   "N3_COBERT": "Instalaciones recreativa",
+   "OBSERV": "1.4.2 Instalaciones recreativas",
+   "N2_COBERT": "Zonas verdes artificializadas, no agrícolas",
+   "km2_en_dominio": 0.1393
+  },
+  {
+   "N3_COBERT": "Zonas verdes urbanas",
+   "OBSERV": "1.4.1 Zonas verdes urbanas",
+   "N2_COBERT": "Zonas verdes artificializadas, no agrícolas",
+   "km2_en_dominio": 6.0091
+  }
+ ]
+}

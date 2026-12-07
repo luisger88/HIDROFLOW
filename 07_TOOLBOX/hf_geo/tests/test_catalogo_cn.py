@@ -32,6 +32,7 @@ VALORES_TR55 = {
     "vial_pavimentada": (98, 98, 98, 98, "2-2a", None),
     "afloramiento_roca": (98, 98, 98, 98, "2-2a", None),
     "bosque_buena": (30, 55, 70, 77, "2-2c", "good"),
+    "bosque_pastos_huerto_buena": (32, 58, 72, 79, "2-2c", "good"),
     "matorral_buena": (30, 48, 65, 73, "2-2c", "good"),
     "pastos_buena": (39, 61, 74, 80, "2-2c", None),
     "pastos_regular": (49, 69, 79, 84, "2-2c", "fair"),
@@ -112,6 +113,16 @@ def test_equivalencias(cat, termino, filas, sensibilidad, decision):
 def test_decisiones_15_a_18_registradas(cat):
     assert {"12", "15", "16", "17", "18"} <= set(cat["decisiones"])
     assert cat["regla_mosaicos"]["decisiones"] == ["12", "17"]
+
+
+def test_decision_21_fila_bosque_pastos_huerto(cat):
+    """Decisión 21 (catálogo v1.1): TR-55 2-2c, woods—grass combination (orchard or tree farm), good."""
+    assert cat["version"] == "1.1"
+    f = cc.fila(cat, "bosque_pastos_huerto_buena")
+    assert f["fuente"]["fila"] == "Woods—grass combination (orchard or tree farm)"
+    assert f["supuesto"] is False and f["sensibilidad"] is None and f["pct_impermeable"] is None
+    assert {"20", "21"} <= set(cat["decisiones"])
+    assert cat["cambios"][-1]["decision"] == "21"
 
 
 # Mosaicos (decisiones 12 y 17)
@@ -203,8 +214,9 @@ def test_catalogo_invalido_se_rechaza(cat, tmp_path, mutar, mensaje):
 
 @pytest.mark.parametrize("fid, componente, rol, estado, admisible", [
     ("cobertura_amva_2022_2023", "cobertura", "principal", "pendiente", False),
-    ("cobertura_ideam_clc_2020", "cobertura", "respaldo", "pendiente", False),
+    ("cobertura_ideam_clc_2024", "cobertura", "respaldo", "pendiente", False),
     ("cobertura_esri_io_lulc_2024", "cobertura", "contraste", "pendiente", False),
+    ("cobertura_sinchi_2023_amazonia", "cobertura", "descartada", "descartada", False),
     ("cobertura_coberturas96", "cobertura", "historica", "historica", False),
     ("suelo_pomca_aburra_2017", "suelo", "principal", "admisible_con_condiciones", True),
     ("suelo_igac_antioquia_vf", "suelo", "secundaria", "no_admisible", False),
@@ -238,6 +250,35 @@ def test_amva_pendiente_del_documento(fuentes):
 def test_fuente_desconocida(fuentes):
     with pytest.raises(cc.FuentesCNError, match="sin registrar"):
         cc.fuente(fuentes, "corine_2018")
+
+
+def test_decision_19_respaldo_clc_2024(fuentes):
+    """Decisión 19: el respaldo de cobertura es IDEAM Cobertura de la Tierra 100K Periodo 2024;
+    la entrada CLC 2020 se eliminó (no estaba en disco y no aporta frente a la 2024)."""
+    respaldos = [f["id"] for f in fuentes["fuentes"] if f["componente"] == "cobertura" and f["rol"] == "respaldo"]
+    assert respaldos == ["cobertura_ideam_clc_2024"]
+    f = cc.fuente(fuentes, "cobertura_ideam_clc_2024")
+    assert f["entidad"].startswith("Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM)")
+    assert (f["escala_o_resolucion"], f["anio"]) == ("1:100.000", "2024")
+    ficha = f["ficha_catalogo"]
+    assert (ficha["nombre_capa"], ficha["uuid"], ficha["version"]) == (
+        "e_cobertura_tierra_2024", "65d97271-149f-4b75-a5d0-34f86cb7518a", "1.0")
+    assert (ficha["creada"], ficha["modificada"], ficha["estado"]) == ("2026-05-15", "2026-06-25", "oficializada")
+    assert any(c.startswith("nivel_3") for c in ficha["campos"]) and any(c.startswith("codigo") for c in ficha["campos"])
+    with pytest.raises(cc.FuentesCNError, match="falta documento fuente.*falta CRS.*falta SHA-256 de cada archivo"):
+        cc.exigir_admisible(fuentes, "cobertura_ideam_clc_2024")
+    with pytest.raises(cc.FuentesCNError, match="sin registrar"):
+        cc.fuente(fuentes, "cobertura_ideam_clc_2020")
+    assert any(c["decision"] == "19" for c in fuentes["cambios"])
+    assert "2024" in fuentes["admisibilidad"]["combinada"] and "CLC 2020" not in fuentes["admisibilidad"]["combinada"]
+
+
+def test_sinchi_descartada_fuera_del_dominio(fuentes):
+    f = cc.fuente(fuentes, "cobertura_sinchi_2023_amazonia")
+    assert f["bloqueos"] == ["fuera del dominio (Amazonía, SINCHI)"]
+    assert f["cobertura_dominio_idf_pct"] == 0.0
+    with pytest.raises(cc.FuentesCNError, match=r"bloqueo: fuera del dominio \(Amazonía, SINCHI\)"):
+        cc.exigir_admisible(fuentes, "cobertura_sinchi_2023_amazonia")
 
 
 def test_todos_los_sha_registrados_son_validos(fuentes):
