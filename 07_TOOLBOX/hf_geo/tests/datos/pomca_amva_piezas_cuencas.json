@@ -1,0 +1,901 @@
+{
+ "descripcion": "Piezas del cruce cobertura AMVA 2022-2023 × POMCA Suelo dentro de cada cuenca (EPSG:32618), agregadas por código CORINE N3, unidad de suelo y RES_TAX_UC. Generado con hf_geo.producir_hsg.cruzar (R4-C3-3) desde las capas verificadas por SHA-256; sin geometría",
+ "cobertura_sha256": {
+  "Coberturas_2022_2023.cpg": "3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824",
+  "Coberturas_2022_2023.dbf": "cb4637f91b4291b6e4c1aa69e1110939ad0cdc1e76fb25a3ec03deed0c9a09f5",
+  "Coberturas_2022_2023.prj": "a214f5f397ee2aa008c9e08b63572c9fc07f40735949e6996e7016eff52cefd4",
+  "Coberturas_2022_2023.shp": "1b9f42624a24c8c0fb7a6254ed56518f052709b0794f411378851ca17b62065a",
+  "Coberturas_2022_2023.shp.xml": "cba8c4e60b29c669547bc4b4f8f660b4d446ffccb903185d7a42ab3c1d608746",
+  "Coberturas_2022_2023.shx": "19445f90335570b7f1cbe480beae7f3127b42ae2fd43973a615b758e86ea4608"
+ },
+ "suelo_sha256": {
+  "manifiesto": {
+   "archivo": "MANIFIESTO_SHA256.csv",
+   "sha256": "23b7c75ba2f67655c9d89cf24bd54fe280eecb3af630782eda6839d497fdc61c"
+  },
+  "tabla_gdb": "a0000023e",
+  "archivos": {
+   "a0000023e.freelist": "0388a91b18faee33a28652ae5249b60404c9024914c8702a49530f4a2214ef2e",
+   "a0000023e.gdbindexes": "d165e7ca7ec96fef0c72d736cfedcbbd15e594f21fd8b5900e7f303c6b68597a",
+   "a0000023e.gdbtable": "1c7892442e51967a2a92ec50e9fca910b468c94b3a904f85549dae7aaa0c35a6",
+   "a0000023e.gdbtablx": "d6c7b1afd18d1409438b282beb9527d8d4326cfa898b8430e7d38ae2aaba6cd3",
+   "a0000023e.spx": "32896cadd40d0fab6de4deeff3df0f50b564b1766040f59f1c82084ec2bb34a6"
+  }
+ },
+ "IGUANA": {
+  "cuenca_geojson_sha256": "61e290d6ca6b27071d4a107c7ce6f498adb4107382ae21162a1223101eccf43e",
+  "area_cuenca_m2": 50671800.0,
+  "piezas": [
+   {
+    "cod": "1.1.1",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 611608.099
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 5416885.372
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 606394.761
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MQE",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 22022.796
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 4599969.73
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 546867.592
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 4086285.441
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 7426.922
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 110.064
+   },
+   {
+    "cod": "1.2.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 139668.301
+   },
+   {
+    "cod": "1.2.2",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 19410.738
+   },
+   {
+    "cod": "1.2.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 244773.793
+   },
+   {
+    "cod": "1.2.2",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 36136.886
+   },
+   {
+    "cod": "1.2.2",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 498.824
+   },
+   {
+    "cod": "1.3.1",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 46963.449
+   },
+   {
+    "cod": "1.3.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 127143.119
+   },
+   {
+    "cod": "1.4.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 106184.48
+   },
+   {
+    "cod": "1.4.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 7847.802
+   },
+   {
+    "cod": "2.2.1",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 17098.746
+   },
+   {
+    "cod": "2.2.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 11925.32
+   },
+   {
+    "cod": "2.2.2",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 15794.69
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 719457.872
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 6491821.093
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 367023.84
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 7465.504
+   },
+   {
+    "cod": "2.3.2",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 18064.666
+   },
+   {
+    "cod": "2.3.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 4196840.508
+   },
+   {
+    "cod": "2.3.2",
+    "unidad": "MQE",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 12283.587
+   },
+   {
+    "cod": "2.3.2",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 1159.664
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 1195519.896
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 905971.135
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 61371.281
+   },
+   {
+    "cod": "2.4.1",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 152803.898
+   },
+   {
+    "cod": "2.4.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 303102.801
+   },
+   {
+    "cod": "2.4.1",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 10918.482
+   },
+   {
+    "cod": "2.4.2",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 63931.156
+   },
+   {
+    "cod": "2.4.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 1201210.733
+   },
+   {
+    "cod": "2.4.3",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 28493.186
+   },
+   {
+    "cod": "2.4.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 184816.916
+   },
+   {
+    "cod": "2.4.3",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 12393.987
+   },
+   {
+    "cod": "2.4.4",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 177486.155
+   },
+   {
+    "cod": "2.4.4",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 1546788.529
+   },
+   {
+    "cod": "2.4.4",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 543.523
+   },
+   {
+    "cod": "3.1.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 0.0
+   },
+   {
+    "cod": "3.1.1",
+    "unidad": "MKB",
+    "res_tax_uc": "lithic hapludands tipic haplfibrist",
+    "area_m2": 0.0
+   },
+   {
+    "cod": "3.1.2",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 231836.31
+   },
+   {
+    "cod": "3.1.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 2089104.742
+   },
+   {
+    "cod": "3.1.2",
+    "unidad": "MKB",
+    "res_tax_uc": "lithic hapludands tipic haplfibrist",
+    "area_m2": 34729.98
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 833834.098
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 1805949.596
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 859.573
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 333150.691
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 2088229.706
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 149413.941
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MQE",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 291.471
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 98361.197
+   },
+   {
+    "cod": "3.1.5",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 58905.696
+   },
+   {
+    "cod": "3.1.5",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 584895.021
+   },
+   {
+    "cod": "3.2.1",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 397459.126
+   },
+   {
+    "cod": "3.2.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 865960.999
+   },
+   {
+    "cod": "3.2.1",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 5757.158
+   },
+   {
+    "cod": "3.2.2",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 959775.288
+   },
+   {
+    "cod": "3.2.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 478897.956
+   },
+   {
+    "cod": "3.2.2",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 873.96
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 641632.369
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 3829298.815
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MKB",
+    "res_tax_uc": "lithic hapludands tipic haplfibrist",
+    "area_m2": 0.0
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 435994.801
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 268116.814
+   },
+   {
+    "cod": "3.3.2",
+    "unidad": "MQA",
+    "res_tax_uc": "typic hapludands tipic dystrudepts",
+    "area_m2": 12807.332
+   },
+   {
+    "cod": "3.3.3",
+    "unidad": "AKB",
+    "res_tax_uc": "andic dystrudepts  tipic hapludands",
+    "area_m2": 3901.873
+   },
+   {
+    "cod": "3.3.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 59062.473
+   }
+  ]
+ },
+ "V1": {
+  "cuenca_geojson_sha256": "b4707a1f07fc98377cfa10b0620787bd820dde3c53f35991cdc2c551bc301d34",
+  "area_cuenca_m2": 5020200.0,
+  "piezas": [
+   {
+    "cod": "1.1.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 134933.698
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 120351.876
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 583297.89
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 294685.751
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 68132.045
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 33473.491
+   },
+   {
+    "cod": "1.4.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 187532.14
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 0.0
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 6586.348
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 294737.381
+   },
+   {
+    "cod": "2.4.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 0.003
+   },
+   {
+    "cod": "3.1.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 0.001
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 125720.299
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 336405.924
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 72497.615
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 72659.569
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 1448773.344
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 1104084.94
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 111689.741
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 3195.728
+   }
+  ]
+ },
+ "V2": {
+  "cuenca_geojson_sha256": "26ccc5f5c35d8a5c8bc134c726984a9d85547fcc72fa3f4246634c243993a043",
+  "area_cuenca_m2": 35117100.0,
+  "piezas": [
+   {
+    "cod": "1.1.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 70380.327
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 4897.221
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 17103.036
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 66492.109
+   },
+   {
+    "cod": "1.1.1",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 3419872.911
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 6118492.572
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 22200.778
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 384908.857
+   },
+   {
+    "cod": "1.1.2",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 33877.092
+   },
+   {
+    "cod": "1.2.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 8469.364
+   },
+   {
+    "cod": "1.2.1",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 11216.28
+   },
+   {
+    "cod": "1.4.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 147843.722
+   },
+   {
+    "cod": "1.4.1",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 114774.229
+   },
+   {
+    "cod": "1.4.1",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 8312.133
+   },
+   {
+    "cod": "2.2.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 55893.528
+   },
+   {
+    "cod": "2.2.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 44248.21
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 4867573.408
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 114655.289
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 711322.425
+   },
+   {
+    "cod": "2.3.1",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 49234.342
+   },
+   {
+    "cod": "2.3.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 246201.107
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 797334.67
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 82914.996
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 71095.476
+   },
+   {
+    "cod": "2.3.3",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 13582.774
+   },
+   {
+    "cod": "2.4.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 254557.082
+   },
+   {
+    "cod": "2.4.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 625104.432
+   },
+   {
+    "cod": "2.4.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 186531.989
+   },
+   {
+    "cod": "2.4.4",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 144895.533
+   },
+   {
+    "cod": "2.4.4",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 48421.678
+   },
+   {
+    "cod": "2.4.5",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 64778.22
+   },
+   {
+    "cod": "2.4.5",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 2751.067
+   },
+   {
+    "cod": "3.1.1",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 61587.979
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 8688009.188
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 168029.863
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 2393145.501
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 62752.898
+   },
+   {
+    "cod": "3.1.3",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 19555.308
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 829404.353
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 1160.309
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 39435.299
+   },
+   {
+    "cod": "3.1.4",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 2816.884
+   },
+   {
+    "cod": "3.1.5",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 156406.243
+   },
+   {
+    "cod": "3.1.5",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 313507.142
+   },
+   {
+    "cod": "3.1.5",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 1417.615
+   },
+   {
+    "cod": "3.2.2",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 96580.637
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MKA",
+    "res_tax_uc": "tipic hapludands tipic fulvudands",
+    "area_m2": 2944680.236
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MKD",
+    "res_tax_uc": "typic endoaquepts typic dystrudepts",
+    "area_m2": 151.392
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MQB",
+    "res_tax_uc": "typic dystrudepts humic dystrudepts",
+    "area_m2": 282834.439
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "MQD",
+    "res_tax_uc": "humic  dystrudepts oxic dystrudepts",
+    "area_m2": 54543.098
+   },
+   {
+    "cod": "3.2.3",
+    "unidad": "ZU",
+    "res_tax_uc": "",
+    "area_m2": 32275.452
+   }
+  ]
+ }
+}

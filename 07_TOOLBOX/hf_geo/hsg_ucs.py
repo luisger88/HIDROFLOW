@@ -1,0 +1,239 @@
+"""hsg_ucs.py — Tabla versionada UCS → grupo hidrológico de suelo (HSG) del POMCA Aburrá (R4-C3-3).
+
+Unidad C3-3 de docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §8, con la regla NRCS NEH-630 cap. 7 de §4.2.2
+y las decisiones 1-4, 6, 10, 11, 13 y 15 de §7.1.
+
+Datos: 07_TOOLBOX/datos_gobernados/HF_HSG_UCS.json (con `sha256_contenido`, mismo patrón que el
+catálogo de C3-1). Cada unidad lleva su grupo, la regla aplicada, las decisiones que la respaldan,
+los atributos citados del campo de origen (RES_TAX_UC, CARACT_SUE) y la marca `dudoso` con sus
+grupos de sensibilidad.
+
+Este módulo solo lee, valida y resuelve. No hace geometría (ver producir_hsg.py) y el motor todavía
+NO lo usa (eso es C3-5).
+
+Reglas:
+  - Unidad sin HSG en la tabla → HSGUCSError que nombra la unidad (nunca un grupo por defecto).
+  - CL_HIDROL del POMCA no se lee (decisión 6).
+  - Polígono ZU con atributos de suelo → error. Polígono sin unidad y sin ZU → error.
+  - Atributos del polígono distintos de los que respaldan la asignación → error.
+  - Grupos duales A/D, B/D y C/D → D (decisión 1).
+  - POMCA sin PORCENTAJE: componente dominante (primer taxón de RES_TAX_UC) con advertencia (decisión 11).
+
+Uso:
+  python -m hf_geo.hsg_ucs            valida la tabla e imprime un resumen
+Código de salida: 0 válido · 2 inválido.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+from hf_geo import catalogo_cn as cc
+
+RUTA_TABLA = cc.DIR_DATOS / "HF_HSG_UCS.json"
+GRUPOS = cc.GRUPOS
+ZU = "ZU"
+CLAVE_DUDOSOS = "dudosos"
+
+
+class HSGUCSError(ValueError):
+    """Unidad de suelo sin HSG, atributos inconsistentes o tabla UCS → HSG no válida."""
+
+
+# ---------------------------------------------------------------------------------------------
+# Carga y validación
+
+def _grupos_ok(x) -> bool:
+    return isinstance(x, list) and all(g in GRUPOS for g in x) and len(set(x)) == len(x)
+
+
+def validar_tabla(tabla: dict) -> None:
+    reglas = tabla.get("reglas") or {}
+    fs = tabla.get("fuente_suelo") or {}
+    if not fs.get("id") or not fs.get("campo_unidad"):
+        raise HSGUCSError("tabla HSG sin fuente_suelo (id y campo_unidad)")
+    if "CL_HIDROL" not in (fs.get("campos_no_leidos") or {}):
+        raise HSGUCSError("la tabla HSG debe declarar CL_HIDROL como campo no leído (decisión 6)")
+    zu = tabla.get("zona_urbana") or {}
+    unidades = tabla.get("unidades")
+    if not isinstance(unidades, dict) or not unidades:
+        raise HSGUCSError("tabla HSG sin unidades")
+    for uni, x in [(ZU, zu)] + list(unidades.items()):
+        if x.get("grupo") not in GRUPOS:
+            raise HSGUCSError(f"unidad {uni!r}: grupo {x.get('grupo')!r} no válido (A, B, C o D; duales → D)")
+        if x.get("regla") not in reglas:
+            raise HSGUCSError(f"unidad {uni!r}: regla {x.get('regla')!r} no es una regla de la tabla")
+        dec = x.get("decisiones")
+        if not isinstance(dec, list) or not dec or not all(isinstance(d, str) and d for d in dec):
+            raise HSGUCSError(f"unidad {uni!r}: falta la lista de decisiones que la respaldan")
+        if not _grupos_ok(x.get("sensibilidad")) or x["grupo"] in x["sensibilidad"]:
+            raise HSGUCSError(f"unidad {uni!r}: sensibilidad {x.get('sensibilidad')!r} no válida "
+                              "(grupos A-D distintos del grupo asignado)")
+    for uni, x in unidades.items():
+        if uni == ZU:
+            raise HSGUCSError("ZU va en zona_urbana, no en unidades")
+        if not isinstance(x.get("dudoso"), bool):
+            raise HSGUCSError(f"unidad {uni!r}: falta la marca booleana `dudoso`")
+        if x["dudoso"] and not ({"B", "D"} - {x["grupo"]}) <= set(x["sensibilidad"]):
+            raise HSGUCSError(f"unidad {uni!r}: un caso dudoso debe reportar sensibilidad B y D (decisión 10)")
+        if x["dudoso"] and not x["sensibilidad"]:
+            raise HSGUCSError(f"unidad {uni!r}: dudosa sin grupos de sensibilidad")
+        at = x.get("atributos") or {}
+        for k in ("taxonomia", "descripcion"):
+            if not (at.get(k) or {}).get("campo") or not isinstance(at[k].get("valor"), str):
+                raise HSGUCSError(f"unidad {uni!r}: falta el atributo citado {k} (campo y valor)")
+    for eid, e in (tabla.get("escenarios") or {}).items():
+        cambios = e.get("cambios")
+        if not isinstance(cambios, dict) or not cambios or not e.get("decision"):
+            raise HSGUCSError(f"escenario {eid!r}: faltan cambios o la decisión")
+        for uni, g in cambios.items():
+            if g not in GRUPOS:
+                raise HSGUCSError(f"escenario {eid!r}: grupo {g!r} no válido")
+            if uni not in unidades and uni not in (ZU, CLAVE_DUDOSOS):
+                raise HSGUCSError(f"escenario {eid!r}: unidad {uni!r} no está en la tabla")
+
+
+def cargar_tabla(ruta: Path | str = RUTA_TABLA) -> dict:
+    tabla = cc._leer_json(Path(ruta), "HF_HSG_UCS", HSGUCSError)
+    validar_tabla(tabla)
+    return tabla
+
+
+# ---------------------------------------------------------------------------------------------
+# Taxonomía y componentes (decisiones 1, 11, 13 y 15)
+
+GRAN_GRUPO = re.compile(r"(epts|ands|ents|ists?|ults|ox|alfs|olls|erts|ids)$")
+CORRECCIONES = {"tipic": "typic", "tipiz": "typic", "hidric": "hydric"}
+
+
+def taxones(texto: str) -> list[str]:
+    """'humic  dystrudepts oxic dystrudepts' → ['humic dystrudepts', 'oxic dystrudepts']: un taxón
+    termina en la palabra con sufijo de gran grupo. Corrige 'tipic'/'tipiz' → 'typic', 'hidric' → 'hydric'."""
+    out, cur = [], []
+    for w in str(texto or "").replace(",", " ").lower().split():
+        cur.append(CORRECCIONES.get(w, w))
+        if GRAN_GRUPO.search(cur[-1]):
+            out.append(" ".join(cur))
+            cur = []
+    if cur:
+        out.append(" ".join(cur))
+    return out
+
+
+def grupo_componente(taxon: str, defecto: str) -> str:
+    """HSG de un componente taxonómico en una UCS cuyo grupo por defecto es `defecto`.
+    D: contacto lítico, orgánicos, afloramientos, plácico (Placudands, decisión 15), gran grupo
+       ácuico (Aqu-, decisión 1). C como mínimo: subgrupos ácuicos. Resto: el grupo por defecto.
+    El aluminio no es capa restrictiva (decisión 13): no aparece en esta regla."""
+    if defecto not in GRUPOS:
+        raise HSGUCSError(f"grupo por defecto no válido: {defecto!r}")
+    t = str(taxon or "").strip().lower()
+    if not t:
+        return defecto
+    ultimo = t.split()[-1]
+    if (t.startswith("lithic") or re.search(r"(saprist|fibrist|hemist)s?$", t) or "afloramiento" in t
+            or t.endswith("placudands") or re.search(r"\b\w*aqu(epts|ents|ults|alfs|olls|ands|ox)\b", ultimo)):
+        return "D"
+    if re.match(r"(aquic|fluvaquentic|aquentic|oxyaquic)\b", t):
+        return max(defecto, "C")
+    return defecto
+
+
+# ---------------------------------------------------------------------------------------------
+# Unidad de un polígono y distribución de grupos
+
+def _txt(x) -> str:
+    return "" if x is None else str(x).strip()
+
+
+def unidad_de_poligono(tabla: dict, simb_u_car, observ, res_tax_uc) -> str:
+    """Unidad de un polígono del POMCA: 'ZU' (SIMB_U_CAR = ZU, sin atributos de suelo) u OBSERV."""
+    fs = tabla["fuente_suelo"]
+    if _txt(simb_u_car) == fs.get("valor_zona_urbana", ZU):
+        if _txt(observ) or _txt(res_tax_uc):
+            raise HSGUCSError(f"POMCA: polígono ZU con atributos de suelo (OBSERV {_txt(observ)!r}, "
+                              f"RES_TAX_UC {_txt(res_tax_uc)!r})")
+        return ZU
+    uni = _txt(observ)
+    if not uni:
+        raise HSGUCSError(f"POMCA: polígono sin unidad (OBSERV vacío) y sin SIMB_U_CAR = ZU "
+                          f"(SIMB_U_CAR {_txt(simb_u_car)!r})")
+    return uni
+
+
+def ficha_unidad(tabla: dict, uni: str) -> dict:
+    if uni == ZU:
+        return tabla["zona_urbana"]
+    try:
+        return tabla["unidades"][uni]
+    except KeyError:
+        raise HSGUCSError(
+            f"unidad de suelo sin HSG en la tabla HF_HSG_UCS: {uni!r} "
+            f"(unidades asignadas: {', '.join(sorted(tabla['unidades']))}; agregarla con la regla "
+            "de §4.2.2 y la decisión de Ingeniería BIAR que la respalde)") from None
+
+
+def verificar_atributos(tabla: dict, uni: str, res_tax_uc, caract_sue) -> None:
+    """Los atributos del polígono deben ser los que respaldan la asignación de la tabla."""
+    if uni == ZU:
+        return
+    at = ficha_unidad(tabla, uni)["atributos"]
+    for k, v in (("taxonomia", res_tax_uc), ("descripcion", caract_sue)):
+        esperado = at[k]["valor"]
+        if _txt(v) != esperado.strip():
+            raise HSGUCSError(f"unidad {uni!r}: {at[k]['campo']} = {_txt(v)!r} no es el valor que respalda "
+                              f"la asignación ({esperado!r}): revisar la tabla HF_HSG_UCS")
+
+
+def grupo_por_defecto(tabla: dict, uni: str, escenario: dict | None = None) -> str:
+    """Grupo por defecto de la unidad en un escenario de sensibilidad (cambios de la tabla)."""
+    x = ficha_unidad(tabla, uni)
+    cambios = escenario or {}
+    if uni in cambios:
+        return cambios[uni]
+    if uni != ZU and x.get("dudoso") and CLAVE_DUDOSOS in cambios:
+        return cambios[CLAVE_DUDOSOS]
+    return x["grupo"]
+
+
+def distribucion(tabla: dict, uni: str, res_tax_uc, escenario: dict | None = None) -> tuple[dict[str, float], str | None]:
+    """Distribución de grupos de suelo de la unidad ({grupo: fracción}) y la advertencia de componente
+    dominante (decisión 11; el POMCA no trae PORCENTAJE). ZU → un solo grupo, sin advertencia."""
+    defecto = grupo_por_defecto(tabla, uni, escenario)
+    if uni == ZU:
+        return {defecto: 1.0}, None
+    tax = taxones(res_tax_uc)
+    dom = tax[0] if tax else ""
+    g = grupo_componente(dom, defecto)
+    return {g: 1.0}, f"POMCA {uni}: sin PORCENTAJE; componente dominante '{dom}' → {g}"
+
+
+def escenario(tabla: dict, eid: str) -> dict:
+    try:
+        return tabla["escenarios"][eid]["cambios"]
+    except KeyError:
+        raise HSGUCSError(f"escenario de sensibilidad desconocido: {eid!r} "
+                          f"(válidos: {', '.join(sorted(tabla['escenarios']))})") from None
+
+
+def main(argv=None) -> int:
+    try:
+        tabla = cargar_tabla()
+    except HSGUCSError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 2
+    print(f"{RUTA_TABLA.name} v{tabla['version']}: {len(tabla['unidades'])} unidades + ZU · "
+          f"sha256_contenido {tabla['sha256_contenido']}")
+    zu = tabla["zona_urbana"]
+    print(f"  ZU   {zu['grupo']}  regla {zu['regla']:3s} decisiones {','.join(zu['decisiones'])}  "
+          f"sensibilidad {','.join(zu['sensibilidad'])}")
+    for uni, x in sorted(tabla["unidades"].items()):
+        marca = "  [dudoso]" if x["dudoso"] else ""
+        print(f"  {uni:4s} {x['grupo']}  regla {x['regla']:3s} decisiones {','.join(x['decisiones']):5s} "
+              f"sensibilidad {','.join(x['sensibilidad']) or '—'}{marca}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
