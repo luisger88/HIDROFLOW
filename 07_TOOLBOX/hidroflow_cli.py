@@ -3,7 +3,9 @@
 Orquesta HF-GEO → HF-HYDRO → HF-INTEGRATION sin modificar baselines.
 
 Uso:
-  python hidroflow_cli.py run --dem DEM.tif --lon -75.5852 --lat 6.2622 --out ./salida/
+  python hidroflow_cli.py run --dem DEM.tif --lon -75.5852 --lat 6.2622 --out ./salida/ --cn 88 --impermeable 15
+  python hidroflow_cli.py run ... --cn-c3 [--aceptar-cn-provisional]      (CN de C3, R4-C3-5)
+El CN no tiene valor por defecto: sin --cn ni --cn-c3 la corrida termina con código 2.
 """
 
 import argparse
@@ -321,8 +323,79 @@ def pesos_thiessen(geo_dir):
     return pesos_json
 
 
-def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estacion=None, pdf=False):
-    """Pipeline completo: HF-GEO → HF-HYDRO → HF-INTEGRATION."""
+class CNError(Exception):
+    """CN ausente, ambiguo o provisional sin aceptación; --impermeable con el CN de C3 (R4-C3-5)."""
+
+
+OPCIONES_CN = ('Opciones: (a) CN impuesto por el usuario: --cn <valor> --impermeable <%> (0 si no hay mezcla '
+               'con CN 98); (b) CN de C3 (coberturas × HSG, hf_geo.producir_cn): --cn-c3 y, si es provisional, '
+               'además --aceptar-cn-provisional (decisión 7).')
+COBERTURA_C3 = 'cobertura_amva_2022_2023'
+
+
+def estado_cn_c3(cobertura_id=COBERTURA_C3):
+    """Decisión 7: el CN de C3 hereda el estado de la cobertura en HF_FUENTES_CN (provisional/admisible)."""
+    from hf_geo import catalogo_cn as cc
+    from hf_geo import producir_hsg as ph
+    try:
+        return ph.estado_cn(ph.fuente_cobertura(cc.cargar_fuentes(), cobertura_id))
+    except (ph.ProducirHSGError, cc.FuentesCNError) as e:
+        raise CNError(f'C3: {e}')
+
+
+def validar_cn(cn=None, impermeable=None, cn_c3=False, aceptar_cn_provisional=False):
+    """R4-C3-5: el CN no tiene valor por defecto. Devuelve el estado ('impuesto', 'provisional' o
+    'admisible'); lanza CNError con las dos opciones. Se llama antes de HF-GEO (fallar pronto)."""
+    if cn is not None and cn_c3:
+        raise CNError('Use --cn o --cn-c3, no ambos. ' + OPCIONES_CN)
+    if cn is None and not cn_c3:
+        raise CNError('Falta el CN: no hay valor por defecto (R4-C3-5; el CN 88 ya no se aplica). ' + OPCIONES_CN)
+    if cn_c3:
+        if impermeable is not None:
+            raise CNError('--impermeable no se acepta con el CN de C3 (--cn-c3): el % impermeable ya está en las '
+                          'filas urbanas de TR-55 y mezclarlo otra vez con CN 98 lo contaría dos veces (§6). '
+                          'Quite --impermeable, o use --cn <valor> --impermeable <%> para imponer el CN.')
+        estado, motivos = estado_cn_c3()
+        if estado == 'provisional' and not aceptar_cn_provisional:
+            raise CNError('El CN de C3 es provisional y no se usa por defecto (decisión 7): '
+                          + ' '.join(motivos) + ' ' + OPCIONES_CN)
+        return estado
+    if aceptar_cn_provisional:
+        raise CNError('--aceptar-cn-provisional solo aplica al CN de C3 (--cn-c3); con --cn el CN es impuesto '
+                      'por el usuario. ' + OPCIONES_CN)
+    if not 30 <= cn <= 98:
+        raise CNError(f'--cn {cn}: debe estar entre 30 y 98')
+    if impermeable is None:
+        raise CNError('Con --cn impuesto, --impermeable es obligatorio (0 si no hay mezcla con CN 98): no hay '
+                      'valor por defecto (el 15 % ya no se aplica).')
+    if not 0 <= impermeable <= 100:
+        raise CNError(f'--impermeable {impermeable}: debe estar entre 0 y 100')
+    return 'impuesto'
+
+
+def producir_cn_c3(geo_dir, aceptar_cn_provisional):
+    """R4-C3-4 dentro de la corrida: cn.json de la cuenca recién delimitada (hf_geo/cn.json)."""
+    from hf_geo import producir_cn as pcn
+    try:
+        cn, shas = pcn.ejecutar(geo_dir / 'geojson' / 'cuenca.geojson', geo_dir)
+    except pcn.ERRORES as e:
+        raise CNError(f'C3: {e}')
+    if cn['estado'] == 'provisional' and not aceptar_cn_provisional:  # defensa: validar_cn ya lo exige
+        raise CNError('El CN de C3 es provisional y no se usa por defecto (decisión 7). ' + OPCIONES_CN)
+    print(f"  [C3 CN] {cn['cn']['valor']} ({cn['estado']}) · suelo {cn['suelo']['fuente']} · "
+          f"% impermeable derivado {cn['pct_impermeable_derivado']['valor']} (informativo) · "
+          f"cn.json sha256 {shas['cn.json'][:12]}…")
+    return geo_dir / 'cn.json'
+
+
+def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, estacion=None, pdf=False,
+                  cn_c3=False, aceptar_cn_provisional=False):
+    """Pipeline completo: HF-GEO → HF-HYDRO → HF-INTEGRATION.
+
+    R4-C3-5: CN impuesto (cn + impermeable) o CN de C3 (cn_c3, con aceptar_cn_provisional si es
+    provisional). Sin CN → CNError. AMC: II si no se pasa (HF-HYDRO lo declara "por_defecto")."""
+    estado_cn = validar_cn(cn, impermeable, cn_c3, aceptar_cn_provisional)
+    print(f'  CN: {"C3 (coberturas × HSG), " + estado_cn if cn_c3 else f"impuesto por el usuario {cn} (%imp {impermeable})"}')
     # R4-C2b-2: con --estacion se valida antes de HF-GEO (fallar pronto);
     # sin ella, la IDF se pondera por Thiessen tras delimitar la cuenca.
     if estacion is not None and str(estacion).strip():
@@ -407,6 +480,9 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
             encoding='utf-8')
         print(f'  [Lcp_div] {_ld["lcp_div_km"]} km')
 
+    # R4-C3-4/5: CN de C3 de la cuenca delimitada en esta corrida.
+    cn_json = producir_cn_c3(geo_dir, aceptar_cn_provisional) if (cn_c3 and ok1) else None
+
     # ═══════════════════════════════════════════════════
     # FASE 2: HF-HYDRO
     # ═══════════════════════════════════════════════════
@@ -416,6 +492,9 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
 
     if not parametros_json.exists():
         print('  [HF-HYDRO] SKIP — parametros.json no encontrado')
+    elif cn_c3 and cn_json is None:
+        print('  [HF-HYDRO] SKIP — sin cn.json de C3 (HF-GEO falló)')
+        ok_all = False
     else:
         # R4-C2b-2: estación impuesta en ESTA corrida (validada al inicio) o, sin
         # ella, pesos de Thiessen; nunca se hereda del ContratoCuenca previo.
@@ -423,13 +502,17 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
             arg_idf = ['--estacion', str(estacion)]
         else:
             arg_idf = ['--pesos-idf', str(pesos_thiessen(geo_dir))]
+        # R4-C3-5: origen del CN explícito; sin valores por defecto.
+        if cn_c3:
+            arg_cn = ['--cn-json', str(cn_json)] + (['--aceptar-cn-provisional'] if aceptar_cn_provisional else [])
+        else:
+            arg_cn = ['--cn', str(cn), '--impermeable', str(impermeable)]
         cmd_hydro = [
             NODE_EXE, str(HF_HYDRO_CLI),
             '--entrada', str(parametros_json),
             '--salida', str(contrato_json),
-            '--cn', str(cn),
-            '--amc', amc,
-            '--impermeable', str(impermeable),
+            *arg_cn,
+            *(['--amc', amc] if amc else []),
             *arg_idf,
         ]
         ok2, d2 = _run(cmd_hydro, description='HF-HYDRO')
@@ -473,6 +556,11 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
         cn_data = h.get('cn', {})
         print(f'  Tc:        {tc.get("Tc_final_min", "?")} min')
         print(f'  CN:        {cn_data.get("cnBase", "?")} → {cn_data.get("cnEfectivo", "?")}')
+        origen_json = geo_dir / 'cn_origen.json'
+        if origen_json.exists():
+            o = json.loads(origen_json.read_text(encoding='utf-8'))
+            print(f'  CN origen: {o.get("origen")} · {o.get("estado")} · AMC {o.get("amc")} ({o.get("amc_origen")}) '
+                  f'· %imp mezcla {o.get("pct_impermeable_mezcla")}')
 
     exp_md = exp_dir / 'expediente.md'
     if exp_md.exists():
@@ -491,7 +579,8 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
 def main():
     parser = argparse.ArgumentParser(
         description='HidroFlow MVP V1 — CLI Unificado',
-        epilog='Ejemplo: python hidroflow_cli.py run --dem DEM.tif --lon -75.58 --lat 6.26 --out ./salida/'
+        epilog='Ejemplo: python hidroflow_cli.py run --dem DEM.tif --lon -75.58 --lat 6.26 --out ./salida/ '
+               '--cn 88 --impermeable 15   (o --cn-c3 [--aceptar-cn-provisional])'
     )
     sub = parser.add_subparsers(dest='comando')
 
@@ -500,9 +589,17 @@ def main():
     cmd_run.add_argument('--lon', required=True, type=float, help='Longitud del punto de salida (WGS84)')
     cmd_run.add_argument('--lat', required=True, type=float, help='Latitud del punto de salida (WGS84)')
     cmd_run.add_argument('--out', required=True, help='Directorio de salida')
-    cmd_run.add_argument('--cn', type=float, default=88, help='CN base (default: 88)')
-    cmd_run.add_argument('--amc', default='II', choices=['I', 'II', 'III'], help='AMC (default: II)')
-    cmd_run.add_argument('--impermeable', type=float, default=15, help='% impermeable (default: 15)')
+    # R4-C3-5: sin valores por defecto de CN ni de % impermeable (decisión 7, §6).
+    cmd_run.add_argument('--cn', type=float, default=None,
+                         help='CN impuesto por el usuario (AMC II); exige --impermeable. Sin valor por defecto')
+    cmd_run.add_argument('--impermeable', type=float, default=None,
+                         help='%% impermeable de la mezcla con CN 98; solo con --cn (0 si no hay mezcla)')
+    cmd_run.add_argument('--cn-c3', action='store_true',
+                         help='CN de C3: coberturas × HSG de la cuenca delimitada (hf_geo.producir_cn), sin mezcla con CN 98')
+    cmd_run.add_argument('--aceptar-cn-provisional', action='store_true',
+                         help='Acepta de forma explícita el CN de C3 con estado provisional (decisión 7)')
+    cmd_run.add_argument('--amc', default=None, choices=['I', 'II', 'III'],
+                         help='AMC (si no se pasa: II, declarada como por defecto en cn_origen.json)')
     cmd_run.add_argument('--estacion', default=None,
                          help='Estación IDF impuesta (opcional; solo admisibles de la red oficial EPM). '
                               'Sin ella, la IDF se pondera por Thiessen sobre la cuenca (R4-C2b)')
@@ -527,7 +624,11 @@ def main():
     if args.comando == 'run':
         try:
             ok = run_hidroflow(args.dem, args.lon, args.lat, args.out,
-                               args.cn, args.amc, args.impermeable, args.estacion, args.pdf)
+                               args.cn, args.amc, args.impermeable, args.estacion, args.pdf,
+                               cn_c3=args.cn_c3, aceptar_cn_provisional=args.aceptar_cn_provisional)
+        except CNError as e:
+            print(f'ERROR: CN: {e}', file=sys.stderr)
+            sys.exit(2)
         except EstacionIDFError as e:
             print(f'ERROR: {e}', file=sys.stderr)
             sys.exit(2)

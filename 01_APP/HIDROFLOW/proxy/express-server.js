@@ -450,6 +450,8 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       cn,
       amc,
       impermeable,
+      cnC3,
+      aceptarCnProvisional,
       estacion,
       pdf,
       nombreCaso,
@@ -485,15 +487,43 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       return tryRespond({ ok: false, status: 'mdt_inexistente', artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [`MDT no encontrado: ${mdtPath}`] });
     }
 
-    // Parámetros contractuales con defaults del contrato.
-    const cnVal = cn === undefined || cn === null ? 88 : Number(cn);
-    const impermeableVal = impermeable === undefined || impermeable === null ? 15 : Number(impermeable);
-    const amcVal = amc === undefined || amc === null ? 'II' : String(amc).toUpperCase();
-    if (!Number.isFinite(cnVal) || !Number.isFinite(impermeableVal)) {
-      return tryRespond({ ok: false, status: 'entrada_invalida', artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: ['cn e impermeable deben ser numéricos'] });
+    // R4-C3-5: CN sin valor por defecto (ni 88 ni 15 %). Dos orígenes explícitos y excluyentes:
+    //   - { cn, impermeable }                         → CN impuesto por el usuario.
+    //   - { cnC3: true [, aceptarCnProvisional: true] } → CN de C3 (coberturas × HSG), sin mezcla con CN 98;
+    //     si es provisional solo entra con aceptarCnProvisional (decisión 7; lo verifica el CLI → 400).
+    // Cualquier otra combinación → HTTP 400 con las dos opciones.
+    const errorCN = (msg, codigo) => res.status(400).json({ ok: false, status: 'entrada_invalida', codigo, artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [msg] });
+    const OPCIONES_CN_HTTP = 'Opciones: (a) CN impuesto: { "cn": <valor>, "impermeable": <%> } (0 si no hay mezcla con CN 98); '
+      + '(b) CN de C3: { "cnC3": true } y, si su estado es provisional, además { "aceptarCnProvisional": true } (decisión 7).';
+    const hay = (v) => v !== undefined && v !== null && String(v).trim() !== '';
+    const usaC3 = cnC3 === true;
+    const aceptaProv = aceptarCnProvisional === true;
+    let cnVal = null;
+    let impermeableVal = null;
+    if (hay(cn) && usaC3) return errorCN('Envíe cn o cnC3, no ambos. ' + OPCIONES_CN_HTTP, 'CN_AMBIGUO');
+    if (!hay(cn) && !usaC3) return errorCN('Falta el CN: no hay valor por defecto (R4-C3-5; el CN 88 ya no se aplica). ' + OPCIONES_CN_HTTP, 'CN_REQUERIDO');
+    if (usaC3) {
+      if (hay(impermeable)) {
+        return errorCN('impermeable no se acepta con el CN de C3: el % impermeable ya está en las filas urbanas de TR-55 y se contaría dos veces (§6). '
+          + OPCIONES_CN_HTTP, 'IMPERMEABLE_CON_C3');
+      }
+    } else {
+      if (aceptaProv) return errorCN('aceptarCnProvisional solo aplica al CN de C3 (cnC3: true). ' + OPCIONES_CN_HTTP, 'ACEPTACION_SIN_C3');
+      cnVal = Number(cn);
+      if (!Number.isFinite(cnVal) || cnVal < 30 || cnVal > 98) return errorCN(`cn ${cn}: debe ser un número entre 30 y 98`, 'CN_INVALIDO');
+      if (!hay(impermeable)) {
+        return errorCN('Con cn impuesto, impermeable es obligatorio (0 si no hay mezcla con CN 98): no hay valor por defecto. '
+          + OPCIONES_CN_HTTP, 'IMPERMEABLE_REQUERIDO');
+      }
+      impermeableVal = Number(impermeable);
+      if (!Number.isFinite(impermeableVal) || impermeableVal < 0 || impermeableVal > 100) {
+        return errorCN(`impermeable ${impermeable}: debe ser un número entre 0 y 100`, 'IMPERMEABLE_INVALIDO');
+      }
     }
-    if (!['I', 'II', 'III'].includes(amcVal)) {
-      return tryRespond({ ok: false, status: 'entrada_invalida', artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [`amc inválido: ${amcVal} (permitido I|II|III)`] });
+    // AMC: II si no se envía (el CLI la declara "por_defecto" en cn_origen.json); I y III solo explícitas.
+    const amcVal = hay(amc) ? String(amc).toUpperCase() : null;
+    if (amcVal !== null && !['I', 'II', 'III'].includes(amcVal)) {
+      return errorCN(`amc inválido: ${amcVal} (permitido I|II|III)`, 'AMC_INVALIDO');
     }
 
     // R4-C2b-2: estación IDF opcional (sin herencia del ContratoCuenca previo).
@@ -587,6 +617,11 @@ app.post('/api/caso/ejecutar', async (req, res) => {
         // Resultado IDF (estaciones y pesos, fracción fuera, advertencias): se
         // completa desde ContratoCuenca.json al terminar la ejecución.
         idf: null,
+        // R4-C3-5: entrada del CN tal como se pidió; el origen resuelto (cn_origen.json) se añade al terminar.
+        cn_entrada: usaC3
+          ? { origen: 'c3', aceptarCnProvisional: aceptaProv, amc: amcVal }
+          : { origen: 'usuario', cn: cnVal, impermeable: impermeableVal, amc: amcVal },
+        cn_origen: null,
       },
     };
     try {
@@ -605,9 +640,10 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       '--lon', String(lonN),
       '--lat', String(latN),
       '--out', outDir,
-      '--cn', String(cnVal),
-      '--amc', amcVal,
-      '--impermeable', String(impermeableVal),
+      ...(usaC3
+        ? ['--cn-c3', ...(aceptaProv ? ['--aceptar-cn-provisional'] : [])]
+        : ['--cn', String(cnVal), '--impermeable', String(impermeableVal)]),
+      ...(amcVal ? ['--amc', amcVal] : []),
     ];
     if (estacionVal) args.push('--estacion', estacionVal);
     if (pdf === true) args.push('--pdf');
@@ -634,6 +670,13 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     const stderr = (proc.stderr || '').toString();
     if (stdout) messages.push(stdout.trim());
     if (stderr) warnings.push(stderr.trim());
+
+    // R4-C3-5: error de CN del CLI (código 2, "ERROR: CN: …"; p. ej. CN de C3 provisional sin
+    // aceptarCnProvisional) → 400 con el mensaje del CLI.
+    const erroresCN = stderr.split(/\r?\n/).filter(l => l.startsWith('ERROR: CN: ')).map(l => l.replace(/^ERROR: CN: /, ''));
+    if (proc.status === 2 && erroresCN.length) {
+      return res.status(400).json({ ok: false, status: 'entrada_invalida', codigo: 'CN', artifacts: [], report: null, outputDir: outDir, durationMs, messages, warnings, errors: erroresCN });
+    }
 
     // ── Verificación física de artefactos ──
     const expMd = `${outDir}/expediente/expediente.md`;
@@ -666,6 +709,16 @@ app.post('/api/caso/ejecutar', async (req, res) => {
         };
         for (const a of idfResultado.advertencias_idf) warnings.push(`ADVERTENCIA IDF: ${a}`);
         casoEntrada.ejecucion.idf = idfResultado;
+        const origenPath = `${hfGeoDir}/cn_origen.json`;
+        if (fs.existsSync(origenPath)) {
+          const o = JSON.parse(fs.readFileSync(origenPath, 'utf-8'));
+          casoEntrada.ejecucion.cn_origen = {
+            origen: o.origen, estado: o.estado, aceptacion_cn_provisional: o.aceptacion_cn_provisional,
+            cn_base: o.cn_base, cn_efectivo: o.cn_efectivo, amc: o.amc, amc_origen: o.amc_origen,
+            pct_impermeable_mezcla: o.pct_impermeable_mezcla, cn_json: o.cn_json, hsg_cn: o.hsg_cn,
+          };
+          if (o.estado === 'provisional') warnings.push(`CN de C3 provisional (aceptado de forma explícita): ${o.cn_base}`);
+        }
         fs.writeFileSync(path.join(outDir, 'caso_entrada.json'), JSON.stringify(casoEntrada, null, 2), 'utf-8');
       }
     } catch (e) {
@@ -696,7 +749,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       if (!hasPdf) {
         warnings.push('PDF físico no generado: el motor usó modo HTML (sin wkhtmltopdf/xelatex/pdflatex). Reporte imprimible en expediente.html.');
       }
-      return tryRespond({ ok: true, status: 'completado', idf: idfResultado, artifacts, report, outputDir: outDir, durationMs, messages, warnings, errors });
+      return tryRespond({ ok: true, status: 'completado', idf: idfResultado, cn: casoEntrada.ejecucion.cn_origen, artifacts, report, outputDir: outDir, durationMs, messages, warnings, errors });
     }
 
     // ── Manejo de errores diferenciado ──

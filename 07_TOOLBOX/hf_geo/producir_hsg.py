@@ -445,8 +445,9 @@ def producir(cuenca: Path | str, *, cobertura: Path | str | None = None,
              cobertura_id: str = "cobertura_amva_2022_2023", suelo: Path | str | None = None,
              capa_suelo: str = CAPA_SUELO, verificar_sha: bool = True,
              tabla: dict | None = None, cat: dict | None = None, mapeo: dict | None = None,
-             fuentes: dict | None = None) -> tuple[dict, object]:
-    """Devuelve (resultado para hsg_cn.json, GeoDataFrame del suelo recortado con su HSG)."""
+             fuentes: dict | None = None, devolver_piezas: bool = False) -> tuple:
+    """Devuelve (resultado para hsg_cn.json, GeoDataFrame del suelo recortado con su HSG) y, con
+    `devolver_piezas` (C3-4, producir_cn), además las piezas del cruce. hsg_cn.json no cambia."""
     cat = cat if cat is not None else cc.cargar_catalogo()
     mapeo = mapeo if mapeo is not None else mc.cargar_mapeo(cat=cat)
     tabla = tabla if tabla is not None else hu.cargar_tabla()
@@ -474,7 +475,7 @@ def producir(cuenca: Path | str, *, cobertura: Path | str | None = None,
         adv.append(f"suelo {f_su['id']!r} admisible con condiciones: " + " · ".join(f_su["condiciones"]))
     adv += r["advertencias"]
     suelo_poligonos = r.pop("_suelo")
-    r.pop("_piezas")
+    piezas = r.pop("_piezas")
     resultado = {
         "producto": "HF_HSG_CN_CUENCA",
         "unidad": UNIDAD,
@@ -499,6 +500,8 @@ def producir(cuenca: Path | str, *, cobertura: Path | str | None = None,
         "advertencias": adv,
         "contrastes": contrastes(fuentes),
     }
+    if devolver_piezas:
+        return resultado, suelo_poligonos, piezas
     return resultado, suelo_poligonos
 
 

@@ -3,7 +3,12 @@
  * 
  * Uso:
  *   node hf_hydro_cli.cjs --entrada parametros.json --salida ContratoCuenca.json
- *     --cn 88 --amc II --impermeable 15 (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
+ *     (--cn 88 --impermeable 15 | --cn-json cn.json [--aceptar-cn-provisional]) [--amc II]
+ *     (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
+ *
+ * R4-C3-5: el CN no tiene valor por defecto (cn_origen.cjs). --cn es una imposición del usuario;
+ * --cn-json es el CN de C3 (hf_geo.producir_cn), sin mezcla con CN 98 y, si es provisional, solo con
+ * --aceptar-cn-provisional. Sin CN → código 2. La trazabilidad del CN va en cn_origen.json.
  */
 
 const fs = require('fs');
@@ -14,6 +19,7 @@ const path = require('path');
 // idf_estaciones.cjs (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen.
 // ═══════════════════════════════════════════════════════
 const { resolverEstacion, validarPesos, cargarRed, mensajeEstacionRequerida, EstacionIDFError } = require('./idf_estaciones.cjs');
+const { CNError, resolverCN, registroOrigen } = require('./cn_origen.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
@@ -197,9 +203,19 @@ async function main() {
 
   const entradaPath = getArg('entrada', 'parametros.json');
   const salidaPath = getArg('salida', 'ContratoCuenca.json');
-  const cnBaseInput = parseFloat(getArg('cn', '88'));
-  const amcInput = getArg('amc', 'II');
-  const pctImpInput = parseFloat(getArg('impermeable', '15'));
+  // ── CN (R4-C3-5): origen explícito, sin valores por defecto; se resuelve antes que todo ──
+  const cnSel = resolverCN({
+    cn: getArg('cn', null),
+    cnJson: getArg('cn-json', null),
+    aceptarProvisional: args.includes('--aceptar-cn-provisional'),
+    impermeable: getArg('impermeable', null),
+    amc: getArg('amc', null),
+  });
+  const esC3 = cnSel.origen === 'c3';
+  const cnBaseInput = cnSel.cnBase;
+  const amcInput = cnSel.amc;
+  // Fracción impermeable de la mezcla: la del usuario con --cn; 0 con el CN de C3 (§6).
+  const pctImpInput = esC3 ? 0 : cnSel.pctImpMezcla;
   const dtMin = parseInt(getArg('dt', '5'));
   const durH = parseFloat(getArg('duracion', '3'));
 
@@ -252,7 +268,9 @@ async function main() {
   };
 
   // ── CN ──
-  const cnEfectivo = engine.calcCNdinamico({ amcActual: amcInput, porcentajeImpermeable: pctImpInput, cnBase: cnBaseInput });
+  const cnEfectivo = esC3
+    ? engine.calcCNdinamico({ amcActual: amcInput, cnBase: cnBaseInput, origenCN: engine.ORIGEN_CN_C3 })
+    : engine.calcCNdinamico({ amcActual: amcInput, porcentajeImpermeable: pctImpInput, cnBase: cnBaseInput });
   const retencion = engine.calcRetencionSCS(cnEfectivo);
 
   // ── Tc ──
@@ -311,7 +329,20 @@ async function main() {
       perimetro_km: cu.perimetro_km || null,
     },
 
-    cn: {
+    // R4-C3-5: con --cn el bloque conserva sus campos (huellas de §5); el origen, estado y SHA-256
+    // del CN van en cn_origen.json. Con el CN de C3 el bloque los declara además aquí.
+    cn: esC3 ? {
+      cnBase: cnBaseInput, cnAjustado: cnBaseInput, cnEfectivo: cnEfectivo,
+      amc: amcInput, porcentajeImpermeable: 0,
+      S_mm: +retencion.S.toFixed(2), Ia_mm: +retencion.Ia.toFixed(2),
+      trazabilidad: `CN de C3 (coberturas × HSG, cn.json): ${cnSel.estado}`
+        + `${cnSel.aceptado ? ' (aceptado con --aceptar-cn-provisional)' : ''}. `
+        + `Suelo: ${cnSel.c3.doc.suelo?.fuente ?? '?'}. AMC=${amcInput} (${cnSel.amcOrigen}). `
+        + `Sin mezcla con CN 98 (%imp de la mezcla = 0; el derivado ${cnSel.c3.doc.pct_impermeable_derivado?.valor}% `
+        + `solo se informa). Estacion IDF: ${estacionNombre}`,
+      origen: 'c3', estado: cnSel.estado, aceptacion_cn_provisional: cnSel.aceptado,
+      cn_json_sha256: cnSel.c3.sha256, registro: 'cn_origen.json',
+    } : {
       cnBase: cnBaseInput, cnAjustado: cnBaseInput, cnEfectivo: cnEfectivo,
       amc: amcInput, porcentajeImpermeable: pctImpInput,
       S_mm: +retencion.S.toFixed(2), Ia_mm: +retencion.Ia.toFixed(2),
@@ -345,8 +376,12 @@ async function main() {
 
   // ── Escribir ──
   fs.writeFileSync(salidaPath, JSON.stringify(contrato, null, 2), 'utf-8');
+  const origenPath = path.join(path.dirname(salidaPath), 'cn_origen.json');
+  fs.writeFileSync(origenPath, JSON.stringify(registroOrigen(cnSel, { cnEfectivo, retencion }), null, 2), 'utf-8');
   console.log(`ContratoCuenca generado: ${salidaPath}`);
-  console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo}`);
+  console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo} · origen ${cnSel.origen} (${cnSel.estado}`
+    + `${cnSel.aceptado ? ', aceptado' : ''}) · AMC ${amcInput} (${cnSel.amcOrigen}) · %imp mezcla ${pctImpInput}`);
+  console.log(`  Trazabilidad del CN: ${origenPath}`);
   console.log(`  Tc: ${tcSummary.promedio_min} min (promedio de ${tcSummary.n} metodos)`);
   console.log(`  IDF: red ${idf.red.nombre} (sha256 ${idf.red.sha256.slice(0, 12)}…) · criterio: ${criterioEstacion} · `
     + idf.estacionesRegistro.map(e => `${e.nombre} ${e.peso.toFixed(4)}`).join(', '));
@@ -379,7 +414,7 @@ async function main() {
   const arbol = construirDecisionTree({
     area, lcp, hmax, hmin, cotaMayor, cotaMenor, pendCuencaPct,
     cnBase: cnBaseInput, cnAjustado: cnBaseInput, cnEfectivo,
-    amc: amcInput, pctImp: pctImpInput, retencion,
+    amc: amcInput, pctImp: pctImpInput, retencion, cnSel,
     tcList, tcSummary, metodosTc,
     estacionNombre, idf, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
@@ -439,12 +474,15 @@ function evaluarRacionalPorArea(areaKm2) {
 function construirDecisionTree(d) {
   const {
     area, lcp, hmax, hmin, cotaMayor, cotaMenor, pendCuencaPct,
-    cnBase, cnAjustado, cnEfectivo, amc, pctImp, retencion,
+    cnBase, cnAjustado, cnEfectivo, amc, pctImp, retencion, cnSel,
     tcList, tcSummary, metodosTc,
     estacionNombre, idf, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
     geoRaw, salidaPath,
   } = d;
+  const cnC3 = cnSel?.origen === 'c3';
+  const docC3 = cnC3 ? cnSel.c3.doc : null;
+  const textoEstadoC3 = cnC3 ? `${cnSel.estado}${cnSel.aceptado ? ', aceptado con --aceptar-cn-provisional' : ''}` : null;
   const esThiessen = idf.criterioEstacion === 'thiessen';
   const textoPesos = idf.estacionesRegistro.map(e => `${e.nombre} (${e.codigo}) w=${e.peso.toFixed(4)}`).join(', ');
 
@@ -516,18 +554,30 @@ function construirDecisionTree(d) {
     metodosConsiderados: [
       { id: 'scs_cn', nombre: 'SCS-CN', competencia: 'principal', estado: 'ejecutado', restricciones: ['Abstracción inicial Ia = 0.2·S; retención S = 25400/CN − 254'], evidencia: 'hidroEngine.calcRetencionSCS + calcCNdinamico' },
       { id: 'amc_ajuste', nombre: 'Ajuste por AMC', competencia: 'principal', estado: 'ejecutado', restricciones: ['AMC I/II/III según humedad (dinámica SIATA pendiente)'], evidencia: 'hidroEngine.cnIIaCNI/III' },
-      { id: 'impermeable_mezcla', nombre: 'Mezcla por % impermeable', competencia: 'principal', estado: 'ejecutado', restricciones: ['CN_imperv = 98; mezcla por porcentaje impermeable'], evidencia: 'hidroEngine.calcCNdinamico' },
-      { id: 'cobertura_cn', nombre: 'CN desde coberturas (CORINE→CN)', competencia: 'pendiente', estado: 'considerado_no_ejecutado_en_caso', restricciones: ['Requiere coberturas.json (mod_12_coberturas); ausente en el caso'], evidencia: 'mod_12_coberturas.py (no ejecutado en este caso)' },
+      cnC3
+        ? { id: 'impermeable_mezcla', nombre: 'Mezcla por % impermeable', competencia: 'principal', estado: 'no_aplicado', restricciones: ['CN de C3: el % impermeable ya está en las filas urbanas de TR-55; no se mezcla con CN 98 (doble conteo, §6)'], evidencia: 'hidroEngine.calcCNdinamico (origenCN = c3)' }
+        : { id: 'impermeable_mezcla', nombre: 'Mezcla por % impermeable', competencia: 'principal', estado: 'ejecutado', restricciones: ['CN_imperv = 98; mezcla por porcentaje impermeable'], evidencia: 'hidroEngine.calcCNdinamico' },
+      cnC3
+        ? { id: 'cobertura_cn', nombre: 'CN desde coberturas × HSG (C3)', competencia: 'principal', estado: 'ejecutado', restricciones: [`Estado ${textoEstadoC3} (decisión 7)`, `Suelo: ${docC3.suelo?.fuente ?? '?'}`], evidencia: 'hf_geo.producir_cn → cn.json (cn_origen.json)' }
+        : { id: 'cobertura_cn', nombre: 'CN desde coberturas × HSG (C3)', competencia: 'principal', estado: 'considerado_no_ejecutado_en_caso', restricciones: ['El usuario impuso el CN con --cn; el CN de C3 entra con --cn-json (hf_geo.producir_cn)'], evidencia: 'hf_geo.producir_cn (no usado en este caso)' },
     ],
-    criterioAdopcion: `CN base del catálogo (${cnBase}) + ajuste mecánico AMC (${amc}) + mezcla % impermeable (${pctImp}%) → efectivo ${cnEfectivo}`,
-    metodoAdoptado: 'SCS-CN (CN base del catálogo)',
-    porQueEste: 'El CN base proviene del parámetro --cn (catálogo, default 88); el ajuste AMC/%impermeable es mecánico (calcCNdinamico). El CN efectivo alimenta lluvia efectiva e hidrogramas.',
-    porQueNoOtros: 'El CN desde coberturas (CORINE→CN) NO se ejecutó porque el caso no tiene coberturas.json (el eslabón cobertura→CN está pendiente de producción en HF-GEO).',
+    criterioAdopcion: cnC3
+      ? `CN de C3 (${cnBase}, ${textoEstadoC3}) + ajuste mecánico AMC (${amc}), sin mezcla con CN 98 → efectivo ${cnEfectivo}`
+      : `CN base impuesto por el usuario (--cn ${cnBase}) + ajuste mecánico AMC (${amc}) + mezcla % impermeable (${pctImp}%) → efectivo ${cnEfectivo}`,
+    metodoAdoptado: cnC3 ? 'SCS-CN (CN de coberturas × HSG, C3)' : 'SCS-CN (CN impuesto por el usuario)',
+    porQueEste: cnC3
+      ? 'El CN base es el de C3 (cn.json de hf_geo.producir_cn: cobertura × suelo, AMC II); el ajuste AMC es mecánico y no hay mezcla con CN 98 porque las filas urbanas de TR-55 ya incluyen el impermeable. El CN efectivo alimenta lluvia efectiva e hidrogramas.'
+      : 'El CN base es el valor impuesto por el usuario con --cn (sin valor por defecto desde R4-C3-5); el ajuste AMC/%impermeable es mecánico (calcCNdinamico). El CN efectivo alimenta lluvia efectiva e hidrogramas.',
+    porQueNoOtros: cnC3
+      ? 'Un CN impuesto (--cn) no se usó: el caso pidió el CN de C3 de forma explícita (--cn-json).'
+      : 'El CN de coberturas × HSG (C3) no se usó porque el usuario impuso el CN con --cn.',
     competencia: 'SCS-CN (principal)',
     restricciones: ['Límites CN 30–98', 'AMC debe ajustarse desde humedad SIATA (dinámica pendiente)'],
     justificacion: `CN base ${cnBase}, efectivo ${cnEfectivo} (AMC=${amc}, %imp=${pctImp})`,
-    evidencia: 'ContratoCuenca.json → cn.* (cnBase, cnEfectivo, S_mm, Ia_mm, trazabilidad)',
-    fuentes: ['hf_hydro_cli.cjs → --cn/--amc/--impermeable', 'hidroEngine.calcCNdinamico', 'ContratoCuenca.json (cn.*)'],
+    evidencia: 'ContratoCuenca.json → cn.* (cnBase, cnEfectivo, S_mm, Ia_mm, trazabilidad); cn_origen.json (origen, estado, SHA-256)',
+    fuentes: cnC3
+      ? ['hf_hydro_cli.cjs → --cn-json/--aceptar-cn-provisional/--amc', 'hf_geo.producir_cn (cn.json)', 'hidroEngine.calcCNdinamico (origenCN = c3)', 'cn_origen.json']
+      : ['hf_hydro_cli.cjs → --cn/--amc/--impermeable', 'hidroEngine.calcCNdinamico', 'ContratoCuenca.json (cn.*)', 'cn_origen.json'],
   });
 
   // 3. IDF
@@ -716,22 +766,28 @@ function construirDecisionTree(d) {
   // 12. Coberturas
   resultados.push({
     resultado: 'Coberturas',
-    descripcion: 'Clases de cobertura del suelo (CLASE_HF / ÁREA / %)',
-    valor: null,
+    descripcion: 'Clases de cobertura del suelo (CORINE N3 / %)',
+    valor: cnC3 ? (docC3.cobertura_pct_cuenca ?? null) : null,
     unidad: '%',
     metodosConsiderados: [
-      { id: 'cobertura_corine', nombre: 'CORINE Land Cover → 8 clases HF (M12)', competencia: 'principal', estado: 'no_evaluado_en_caso', restricciones: ['Requiere capa de coberturas externa (CAPA_COBERTURA) y coberturas.json'], evidencia: 'mod_12_coberturas.py; coberturas.json AUSENTE en este caso' },
+      cnC3
+        ? { id: 'cobertura_corine', nombre: 'CORINE N3 → filas TR-55 (C3-2) × HSG POMCA (C3-3)', competencia: 'principal', estado: 'ejecutado', restricciones: [`Cobertura ${docC3.fuentes?.cobertura?.id ?? '?'} (${docC3.fuentes?.cobertura?.estado ?? '?'})`], evidencia: 'hf_geo.producir_cn → cn.json' }
+        : { id: 'cobertura_corine', nombre: 'CORINE N3 → filas TR-55 (C3-2) × HSG POMCA (C3-3)', competencia: 'principal', estado: 'no_evaluado_en_caso', restricciones: ['Entra con --cn-json (hf_geo.producir_cn)'], evidencia: 'hf_geo.producir_cn (no usado en este caso)' },
       { id: 'cobertura_sentinel', nombre: 'Sentinel-2 10 m (cobertura viva, futura)', competencia: 'pendiente', estado: 'considerado_no_ejecutado_en_caso', restricciones: ['Pipeline mod_13_satelite (futuro, HF-EPS-SAT-001)'], evidencia: 'HF-EPS-005 (diseño, no implementado)' },
     ],
-    criterioAdopcion: 'No evaluado en el caso (no existe coberturas.json)',
-    metodoAdoptado: null,
-    porQueEste: 'No se adoptó ningún resultado de cobertura porque el caso no produjo coberturas.json (el eslabón cobertura→CN está pendiente de producción en HF-GEO).',
-    porQueNoOtros: 'CORINE (M12) y Sentinel-2 están considerados como fuentes, pero no se ejecutaron en este caso (falta la capa de coberturas y/o el pipeline satelital).',
-    competencia: 'No evaluado',
-    restricciones: ['Coberturas.json ausente en el caso; el CN del caso se tomó del catálogo (88), no de coberturas'],
-    justificacion: 'Coberturas no producidas en el caso Cien Pesos (brecha conocida del árbol)',
-    evidencia: 'Ausente en el caso; referencia: salida_HF-COVER-011/coberturas.json (ejemplos existentes)',
-    fuentes: ['mod_12_coberturas.py', 'HF-COVER-003..010 (diseño/integración)'],
+    criterioAdopcion: cnC3 ? `Coberturas de C3 (cn.json, ${textoEstadoC3})` : 'No evaluado en el caso (CN impuesto por el usuario)',
+    metodoAdoptado: cnC3 ? 'CORINE N3 × HSG (C3)' : null,
+    porQueEste: cnC3
+      ? 'La cobertura entra en el CN de C3 (cobertura × suelo, hf_geo.producir_cn).'
+      : 'No se adoptó ningún resultado de cobertura porque el usuario impuso el CN con --cn.',
+    porQueNoOtros: 'Sentinel-2 está considerado como fuente, pero no se ejecutó (pipeline satelital futuro).',
+    competencia: cnC3 ? 'CORINE N3 (principal)' : 'No evaluado',
+    restricciones: [cnC3
+      ? `El CN del caso es el de coberturas × HSG (C3), estado ${textoEstadoC3}`
+      : `El CN del caso es el impuesto por el usuario (--cn ${cnBase}), no el de coberturas`],
+    justificacion: cnC3 ? `CN de C3 ${cnBase} (${textoEstadoC3})` : 'Coberturas no usadas: CN impuesto por el usuario',
+    evidencia: cnC3 ? 'cn.json, hsg_cn.json y cn_origen.json (SHA-256)' : 'cn_origen.json (origen usuario)',
+    fuentes: ['hf_geo.producir_cn', 'hf_geo.producir_hsg', 'HF_CN_MAPEO_CORINE_N3', 'HF_HSG_UCS'],
   });
 
   const pc = (geoRaw?.punto ?? geoRaw?.punto_salida ?? null);
@@ -774,6 +830,10 @@ function construirDecisionTree(d) {
 }
 
 main().catch(e => {
+  if (e instanceof CNError) {
+    console.error(`ERROR: CN: ${e.message}`);
+    process.exit(2);
+  }
   console.error('Error:', e.message);
   process.exit(e instanceof EstacionIDFError ? 2 : 1);
 });

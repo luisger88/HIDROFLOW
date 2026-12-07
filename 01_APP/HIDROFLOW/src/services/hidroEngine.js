@@ -80,8 +80,27 @@ export function mezclaImpermeable(cnPermeable, porcentajeImp, cnImperv = 98) {
  * - amcActual: "I", "II" o "III"
  * - porcentajeImpermeable: 0 a 100
  * - cnBase: CNII base
+ * - origenCN (opcional): ORIGEN_CN_C3 cuando el CN viene de coberturas × HSG (R4-C3-5).
+ *
+ * R4-C3-5 (doble conteo, diagnóstico §6): con origenCN = ORIGEN_CN_C3 el % impermeable ya está en
+ * las filas urbanas de TR-55, así que NO se mezcla con CN 98 (fracción impermeable = 0). Pasar
+ * porcentajeImpermeable con un CN de C3 es un error, igual que un cnBase no numérico (sin el 75 por
+ * defecto). Sin origenCN el cálculo es el de siempre.
  */
-export function calcCNdinamico({ amcActual, porcentajeImpermeable, cnBase }) {
+export const ORIGEN_CN_C3 = "c3";
+
+export function calcCNdinamico({ amcActual, porcentajeImpermeable, cnBase, origenCN }) {
+  const esC3 = origenCN === ORIGEN_CN_C3;
+  if (esC3) {
+    if (!Number.isFinite(cnBase)) {
+      throw new Error(`calcCNdinamico: CN de C3 no numérico (${cnBase})`);
+    }
+    if (porcentajeImpermeable !== undefined && porcentajeImpermeable !== null) {
+      throw new Error(
+        "calcCNdinamico: con CN de C3 no se mezcla con CN 98 (doble conteo, §6); no pase porcentajeImpermeable"
+      );
+    }
+  }
   let cnPermeable_CNII = Number.isFinite(cnBase) ? +cnBase : 75;
   cnPermeable_CNII = limitarNumero(cnPermeable_CNII, CN_MIN, CN_MAX);
 
@@ -92,11 +111,13 @@ export function calcCNdinamico({ amcActual, porcentajeImpermeable, cnBase }) {
       ? cnIIaCNIII(cnPermeable_CNII)
       : cnPermeable_CNII;
 
-  const cnEfectivo = mezclaImpermeable(
-    cnAjustado,
-    porcentajeImpermeable,
-    98
-  );
+  const cnEfectivo = esC3
+    ? cnAjustado
+    : mezclaImpermeable(
+        cnAjustado,
+        porcentajeImpermeable,
+        98
+      );
 
   return +limitarNumero(cnEfectivo, CN_MIN, CN_MAX).toFixed(1);
 }
