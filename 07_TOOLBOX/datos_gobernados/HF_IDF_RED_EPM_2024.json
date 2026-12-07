@@ -16,9 +16,8 @@
       "2701481",
       "2701517"
     ],
-    "criterio": "Ingeniería BIAR, 2026-12-06 (R4_CRITERIOS_HIDROLOGICOS.md §C2): entidad operadora, estación con código, período de registro, método de ajuste y documento fuente identificado por SHA-256, tomados del documento fuente. Los años efectivos no son requisito (aclaración 2026-12-06); se registran si la fuente los declara.",
-    "no_admisibles": [],
-    "nota_entidad": "La entidad se toma del encabezado del PDF (EMPRESAS PÚBLICAS DE MEDELLÍN, elaborador de la curva). El catálogo Coor_Estac_EPM.xlsx asigna otra entidad operadora a algunas estaciones (ver coordenadas.cotejo.catalogo)."
+    "criterio": "Ingeniería BIAR, 2026-12-06 (R4_CRITERIOS_HIDROLOGICOS.md §C2): entidad responsable de la curva (emisora del documento oficial), estación con código, período de registro, método de ajuste y documento fuente identificado por SHA-256, tomados del documento fuente. Los años efectivos no son requisito (aclaración 2026-12-06); se registran si la fuente los declara.",
+    "no_admisibles": []
   },
   "crs": {
     "origen": "EPSG:4686",
@@ -29,6 +28,10 @@
       "EPSG:4326",
       "EPSG:32618"
     ]
+  },
+  "dominio_thiessen": {
+    "método": "casco convexo 14 estaciones EPSG:32618 + 5000 m",
+    "umbral_error_fraccion_fuera": 0.1
   },
   "ecuacion": {
     "duraciones_tabuladas_min": [
@@ -84,7 +87,6 @@
             "codigo_catalogo": "27010340",
             "distancia_m": 1972.7,
             "elevacion_msnm": 2455,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1948-03-15",
             "fecha_suspension": null,
             "lat": 6.26666667,
@@ -120,6 +122,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -186,6 +189,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "MAZO",
       "nombre_curva": "MAZO",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -279,7 +287,6 @@
             "codigo_catalogo": "27010360",
             "distancia_m": 1632.9,
             "elevacion_msnm": 1875,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1949-08-15",
             "fecha_suspension": null,
             "lat": 6.06666667,
@@ -315,6 +322,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -381,6 +389,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "CALDAS",
       "nombre_curva": "CALDAS",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -474,7 +487,6 @@
             "codigo_catalogo": "27010370",
             "distancia_m": 528.8,
             "elevacion_msnm": 2422,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1949-09-15",
             "fecha_suspension": null,
             "lat": 6.36666667,
@@ -510,6 +522,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -576,6 +589,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "FABRICATO",
       "nombre_curva": "FABRICATO",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -669,7 +687,6 @@
             "codigo_catalogo": "27010380",
             "distancia_m": 765.8,
             "elevacion_msnm": 2000,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1949-08-15",
             "fecha_suspension": null,
             "lat": 6.18333333,
@@ -705,6 +722,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -771,6 +789,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "SAN ANTONIO DE PRADO",
       "nombre_curva": "SAN ANTONIO PRADO",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -864,7 +887,6 @@
             "codigo_catalogo": "27010450",
             "distancia_m": 1106.4,
             "elevacion_msnm": 1690,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1948-07-15",
             "fecha_suspension": null,
             "lat": 6.26666667,
@@ -915,6 +937,7 @@
           }
         }
       ],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -981,6 +1004,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "VILLA HERMOSA PLANTA",
       "nombre_curva": "VILLA HERMOSA",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -1074,7 +1102,6 @@
             "codigo_catalogo": "27010460",
             "distancia_m": 390.4,
             "elevacion_msnm": 1890,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1949-08-15",
             "fecha_suspension": null,
             "lat": 6.28333333,
@@ -1110,6 +1137,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -1176,6 +1204,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "SAN CRISTOBAL",
       "nombre_curva": "SAN CRISTOBAL",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -1269,7 +1302,6 @@
             "codigo_catalogo": "27010560",
             "distancia_m": 1095.9,
             "elevacion_msnm": 1350,
-            "entidad_operadora_catalogo": "ESTADISTICA DEPARTAMENTAL DE ANTIOQUIA",
             "fecha_instalacion": "1959-01-15",
             "fecha_suspension": null,
             "lat": 6.38333333,
@@ -1305,6 +1337,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -1371,6 +1404,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "GIRARDOTA",
       "nombre_curva": "GIRARDOTA",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "ESTADISTICA DEPARTAMENTAL DE ANTIOQUIA"
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -1464,7 +1502,6 @@
             "codigo_catalogo": "27010760",
             "distancia_m": 2646.7,
             "elevacion_msnm": 2150,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1984-08-15",
             "fecha_suspension": null,
             "lat": 6.36666667,
@@ -1500,6 +1537,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -1566,6 +1604,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "NIQUIA",
       "nombre_curva": "NIQUIA",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -1659,7 +1702,6 @@
             "codigo_catalogo": "27010930",
             "distancia_m": 7462.4,
             "elevacion_msnm": 1770,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1972-02-15",
             "fecha_suspension": null,
             "lat": 6.16666667,
@@ -1695,6 +1737,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -1761,6 +1804,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "AYURA",
       "nombre_curva": "AYURA",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -1854,7 +1902,6 @@
             "codigo_catalogo": "27011140",
             "distancia_m": 2720.8,
             "elevacion_msnm": 1830,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1990-10-15",
             "fecha_suspension": null,
             "lat": 6.28333333,
@@ -1890,6 +1937,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -1956,6 +2004,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "CUCARACHO",
       "nombre_curva": "CUCARACHO",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -2049,7 +2102,6 @@
             "codigo_catalogo": "27011150",
             "distancia_m": 3389.0,
             "elevacion_msnm": 2420,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1990-10-15",
             "fecha_suspension": null,
             "lat": 6.25,
@@ -2085,6 +2137,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -2151,6 +2204,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "ASTILLERO",
       "nombre_curva": "ASTILLERO",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -2244,7 +2302,6 @@
             "codigo_catalogo": "27011220",
             "distancia_m": 1255.2,
             "elevacion_msnm": 1580,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1994-05-15",
             "fecha_suspension": null,
             "lat": 6.33333333,
@@ -2280,6 +2337,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -2346,6 +2404,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "EL CONVENTO",
       "nombre_curva": "COPACABANA",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -2439,7 +2502,6 @@
             "codigo_catalogo": "27011250",
             "distancia_m": 999.0,
             "elevacion_msnm": 1545,
-            "entidad_operadora_catalogo": "ESTACIONES PARTICULARES",
             "fecha_instalacion": "1996-02-01",
             "fecha_suspension": null,
             "lat": 6.3,
@@ -2480,6 +2542,7 @@
         }
       },
       "discrepancias_xlsx_pdf": [],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -2546,6 +2609,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "PEDREGAL",
       "nombre_curva": "PEDREGAL",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "ESTACIONES PARTICULARES"
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -2639,7 +2707,6 @@
             "codigo_catalogo": "27015170",
             "distancia_m": 47621.2,
             "elevacion_msnm": 1491,
-            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
             "fecha_instalacion": "1954-06-15",
             "fecha_suspension": "1967-04-15",
             "lat": 6.68333333,
@@ -2690,6 +2757,7 @@
           }
         }
       ],
+      "entidad_responsable_curva": "EPM",
       "fecha_curva": "2024-11-05",
       "fuente": {
         "pdf": {
@@ -2756,6 +2824,11 @@
       "motivos_no_admisible": [],
       "nombre_coordenadas": "MEDELLIN",
       "nombre_curva": "MEDELLIN",
+      "operador_segun_catalogo": {
+        "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+        "nota": "catálogo de baja confiabilidad (ver cotejo de coordenadas)",
+        "valor": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P."
+      },
       "params": {
         "10": {
           "c": 0.4,
@@ -2871,6 +2944,7 @@
     "archivo": "IDF_EPM_2024/MANIFIESTO_SHA256.csv",
     "sha256": "71CD4833E8DD4EBF769361E31596CD13EAA4624843BA6AEEA1B9F88BFA5C3714"
   },
-  "sha256_contenido": "0bb456c6a70680ad84be9dcf612f9eccaed8eb256fc80f8f6b98c920a549cfa9",
+  "nota_hf_idf_001": "HF_IDF_001.json: etiqueta 'EPM 2025 · 20 estaciones' sin respaldo; valores de SAN CRISTOBAL = oficial redondeado a 4 decimales",
+  "sha256_contenido": "1a2186129c7479a60c7345d649b1a5e5552532930ba924b4b608b807bcbf6a05",
   "version": "1.0"
 }

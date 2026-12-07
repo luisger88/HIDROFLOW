@@ -435,16 +435,21 @@ def construir(raiz: Path) -> dict:
             "proj": __import__("pyproj").proj_version_str,
         },
         "admisibilidad": {
-            "criterio": "Ingeniería BIAR, 2026-12-06 (R4_CRITERIOS_HIDROLOGICOS.md §C2): entidad operadora, "
-                        "estación con código, período de registro, método de ajuste y documento fuente "
-                        "identificado por SHA-256, tomados del documento fuente. Los años efectivos no son "
-                        "requisito (aclaración 2026-12-06); se registran si la fuente los declara.",
-            "nota_entidad": "La entidad se toma del encabezado del PDF (EMPRESAS PÚBLICAS DE MEDELLÍN, "
-                            "elaborador de la curva). El catálogo Coor_Estac_EPM.xlsx asigna otra entidad "
-                            "operadora a algunas estaciones (ver coordenadas.cotejo.catalogo).",
+            "criterio": "Ingeniería BIAR, 2026-12-06 (R4_CRITERIOS_HIDROLOGICOS.md §C2): entidad responsable "
+                        "de la curva (emisora del documento oficial), estación con código, período de "
+                        "registro, método de ajuste y documento fuente identificado por SHA-256, tomados del "
+                        "documento fuente. Los años efectivos no son requisito (aclaración 2026-12-06); se "
+                        "registran si la fuente los declara.",
             "admisibles": sorted(e["codigo"] for e in estaciones if e["admisible"]),
             "no_admisibles": sorted(e["codigo"] for e in estaciones if not e["admisible"]),
         },
+        # Decisión de hidrología (2026-12-06) para C2b-2; aquí solo se registra.
+        "dominio_thiessen": {
+            "método": "casco convexo 14 estaciones EPSG:32618 + 5000 m",
+            "umbral_error_fraccion_fuera": 0.10,
+        },
+        "nota_hf_idf_001": "HF_IDF_001.json: etiqueta 'EPM 2025 · 20 estaciones' sin respaldo; valores de "
+                           "SAN CRISTOBAL = oficial redondeado a 4 decimales",
         "envolvente_estaciones_epsg_4326": {"lon_min": min(lons), "lon_max": max(lons),
                                             "lat_min": min(lats), "lat_max": max(lats)},
         "estaciones_con_coordenadas_sin_curva": [
