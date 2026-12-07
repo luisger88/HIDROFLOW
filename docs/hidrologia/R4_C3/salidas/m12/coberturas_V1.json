@@ -1,0 +1,26 @@
+[
+  {
+    "clase_hf": "Matorral",
+    "area_ha": 267.14,
+    "area_km2": 2.6714,
+    "porcentaje": 53.2
+  },
+  {
+    "clase_hf": "Urbano",
+    "area_ha": 142.43,
+    "area_km2": 1.4243,
+    "porcentaje": 28.4
+  },
+  {
+    "clase_hf": "Bosque",
+    "area_ha": 61.66,
+    "area_km2": 0.6166,
+    "porcentaje": 12.3
+  },
+  {
+    "clase_hf": "Pastos",
+    "area_ha": 30.52,
+    "area_km2": 0.3052,
+    "porcentaje": 6.1
+  }
+]

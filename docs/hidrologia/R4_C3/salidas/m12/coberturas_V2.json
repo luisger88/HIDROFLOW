@@ -1,0 +1,32 @@
+[
+  {
+    "clase_hf": "Bosque",
+    "area_ha": 1275.44,
+    "area_km2": 12.7544,
+    "porcentaje": 36.4
+  },
+  {
+    "clase_hf": "Urbano",
+    "area_ha": 1044.29,
+    "area_km2": 10.4429,
+    "porcentaje": 29.8
+  },
+  {
+    "clase_hf": "Pastos",
+    "area_ha": 799.83,
+    "area_km2": 7.9983,
+    "porcentaje": 22.8
+  },
+  {
+    "clase_hf": "Matorral",
+    "area_ha": 342.2,
+    "area_km2": 3.422,
+    "porcentaje": 9.8
+  },
+  {
+    "clase_hf": "Cultivos",
+    "area_ha": 42.28,
+    "area_km2": 0.4228,
+    "porcentaje": 1.2
+  }
+]

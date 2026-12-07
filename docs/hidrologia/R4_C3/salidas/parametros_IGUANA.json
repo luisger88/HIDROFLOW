@@ -1,0 +1,37 @@
+{
+  "hf_geo_version": "1.0.0",
+  "fuente_cauce_principal": "trazado_d8_flowdir (sin longest_flowpath)",
+  "cuenca": {
+    "area_km2": 50.6718,
+    "perimetro_km": 39.2616,
+    "longitud_cuenca_km": 11.28,
+    "ancho_cuenca_km": 8.79,
+    "kc": 1.5559,
+    "f_forma": 0.3982,
+    "n_pixeles": 56302
+  },
+  "cauce_principal": {
+    "lcp_km": 16.6131,
+    "pendiente_cauce_m_m": 0.099006,
+    "cota_max_cauce_msnm": 3124.2,
+    "cota_min_cauce_msnm": 1479.4,
+    "dh_cauce_m": 1644.8,
+    "n_pixeles_cauce": 474
+  },
+  "relieve": {
+    "hmax_msnm": 3142.3,
+    "hmin_msnm": 1479.4,
+    "hmed_msnm": 2206.8,
+    "dh_msnm": 1662.9
+  },
+  "red_hidrografica": {
+    "dd_km_km2": 1.1355,
+    "umbral_acumulacion_celdas": 500,
+    "n_pixeles_streams_cuenca": 1918
+  },
+  "geojson": {
+    "cuenca": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\713294669420\\scratchpad\\c3\\cuencas\\IGUANA\\geojson\\cuenca.geojson",
+    "cauce_ppal": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\713294669420\\scratchpad\\c3\\cuencas\\IGUANA\\geojson\\cauce_ppal.geojson",
+    "streamnet": "C:\\Users\\User\\AppData\\Local\\Temp\\claude\\s\\713294669420\\scratchpad\\c3\\cuencas\\IGUANA\\geojson\\streamnet.geojson"
+  }
+}
