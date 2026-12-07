@@ -216,6 +216,7 @@ def test_catalogo_invalido_se_rechaza(cat, tmp_path, mutar, mensaje):
     ("cobertura_amva_2022_2023", "cobertura", "principal", "pendiente", False),
     ("cobertura_ideam_clc_2024", "cobertura", "respaldo", "pendiente", False),
     ("cobertura_esri_io_lulc_2024", "cobertura", "contraste", "pendiente", False),
+    ("cobertura_siata_lclu_2019_2026", "cobertura", "contraste", "admisible_con_condiciones", True),
     ("cobertura_sinchi_2023_amazonia", "cobertura", "descartada", "descartada", False),
     ("cobertura_coberturas96", "cobertura", "historica", "historica", False),
     ("suelo_pomca_aburra_2017", "suelo", "principal", "admisible_con_condiciones", True),
@@ -279,6 +280,26 @@ def test_sinchi_descartada_fuera_del_dominio(fuentes):
     assert f["cobertura_dominio_idf_pct"] == 0.0
     with pytest.raises(cc.FuentesCNError, match=r"bloqueo: fuera del dominio \(Amazonía, SINCHI\)"):
         cc.exigir_admisible(fuentes, "cobertura_sinchi_2023_amazonia")
+
+
+def test_siata_contraste_registrada_por_manifiesto(fuentes):
+    """R4-C3-3b: serie SIATA 2019-2026 (DOI 10.83041/DPUYLE v1.1) como cobertura de contraste.
+    La admisibilidad es la que calcula el validador; el uso queda limitado por el rol y las condiciones."""
+    f = cc.exigir_admisible(fuentes, "cobertura_siata_lclu_2019_2026")
+    assert cc.evaluar_fuente(f) == []
+    assert f["entidad"].startswith("SIATA") and "AMVA" in f["entidad"]
+    assert (f["dataset"]["doi"], f["dataset"]["version"], f["dataset"]["publicado"]) == ("10.83041/DPUYLE", "1.1", "2026-10-05")
+    assert f["documento_fuente"]["archivo"].endswith("Generalidades_Coberturas_ValleAburra.pdf")
+    assert f["documento_fuente"]["sha256"] == "3e0e89ff3367b4ba3df2b6d4cc1215fb4a75e7748f2cc598f26646be4fa55823"
+    assert cc.RX_SHA.match(f["manifiesto"]["sha256"]) and f["manifiesto"]["filas"] == 11 == len(f["archivos"])
+    anios = sorted(a["archivo"][-17:-13] for a in f["archivos"] if a["archivo"].endswith(".geojson"))
+    assert anios == [str(y) for y in range(2019, 2027)]
+    assert f["crs"].startswith("EPSG:4326") and f["escala_o_resolucion"].startswith("1:25.000")
+    assert any("Solo contraste" in c for c in f["condiciones"]) and any("Citar el dataset" in c for c in f["condiciones"])
+    assert any("1CJGDM" in o and "DRAFT" in o for o in f["observaciones"])
+    # el rol de contraste nunca da la cobertura del CN: sigue habiendo una sola principal (AMVA)
+    principales = [x["id"] for x in fuentes["fuentes"] if x["componente"] == "cobertura" and x["rol"] == "principal"]
+    assert principales == ["cobertura_amva_2022_2023"]
 
 
 def test_todos_los_sha_registrados_son_validos(fuentes):

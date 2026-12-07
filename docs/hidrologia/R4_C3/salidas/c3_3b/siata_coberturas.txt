@@ -1,0 +1,47 @@
+cobertura_siata_lclu_2019_2026 (doi 10.83041/DPUYLE v1.1): 8 GeoJSON con SHA-256 verificado; cuencas con SHA-256 de la línea base; AMVA .shp/.dbf verificados
+Leyenda: 0 Tejido urbano continuo (1.1.1); 1 Tejido urbano discontinuo (1.1.2); 2 Territorios agrícolas (2); 3 Bosques y áreas con vegetación herbácea y/o arbustiva (3.1 – 3.2); 4 Aguas continentales (5.1); 5 Tierras desnudas y degradadas (3.3.3)
+
+== IGUANA (5067.18 ha) · % de la cuenca por clase (Codigo 0-5) y urbano 0+1
+  2019  0:  7.24  1: 34.29  2: 24.44  3: 33.36  4:  0.07  5:  0.60  | urbano  2104.43 ha  41.53 % | cubierto 100.0 %
+  2020  0:  7.43  1: 33.96  2: 23.60  3: 34.03  4:  0.07  5:  0.90  | urbano  2097.53 ha  41.39 % | cubierto 100.0 %
+  2021  0:  7.83  1: 34.74  2: 22.40  3: 34.54  4:  0.07  5:  0.42  | urbano  2156.98 ha  42.57 % | cubierto 100.0 %
+  2022  0:  8.06  1: 34.61  2: 22.79  3: 34.07  4:  0.09  5:  0.37  | urbano  2162.23 ha  42.67 % | cubierto 100.0 %
+  2023  0:  8.18  1: 34.78  2: 22.88  3: 33.68  4:  0.04  5:  0.44  | urbano  2176.97 ha  42.96 % | cubierto 100.0 %
+  2024  0:  8.29  1: 35.06  2: 22.07  3: 33.85  4:  0.01  5:  0.73  | urbano  2196.53 ha  43.35 % | cubierto 100.0 %
+  2025  0:  8.60  1: 34.58  2: 19.90  3: 36.23  4:  0.01  5:  0.69  | urbano  2187.87 ha  43.18 % | cubierto 100.0 %
+  2026  0:  8.58  1: 34.60  2: 20.27  3: 35.72  4:  0.01  5:  0.81  | urbano  2188.12 ha  43.18 % | cubierto 100.0 %
+  2022→2026 urbano_0_1      2162.23 →  2188.12 ha  Δ   +25.89 ha (+1.20 % relativo; +0.51 pp de la cuenca)
+  2022→2026 continuo_0       408.25 →   434.78 ha  Δ   +26.53 ha (+6.50 % relativo; +0.52 pp de la cuenca)
+  2022→2026 discontinuo_1   1753.97 →  1753.33 ha  Δ    -0.64 ha (-0.04 % relativo; -0.01 pp de la cuenca)
+  2022 SIATA urbano 2162.23 ha (42.67 %) frente a AMVA 1.x 1662.62 ha (32.81 %) y AMVA 1.1.1+1.1.2 1589.76 ha (31.37 %) · solape 1488.99 ha · 1.1.1 408.25 / 1125.69 · 1.1.2 1753.97 / 464.07
+     AMVA 1.x por clase (ha): {'1.1.1': 1125.69, '1.1.2': 464.07, '1.2.1': 13.97, '1.2.2': 30.08, '1.3.1': 17.41, '1.4.1': 10.62, '1.4.2': 0.78}
+
+== V1 (502.02 ha) · % de la cuenca por clase (Codigo 0-5) y urbano 0+1
+  2019  0:  4.41  1: 31.34  2:  8.28  3: 55.32  4:  0.00  5:  0.64  | urbano   179.50 ha  35.76 % | cubierto 100.0 %
+  2020  0:  4.34  1: 30.62  2:  8.23  3: 56.36  4:  0.00  5:  0.45  | urbano   175.53 ha  34.96 % | cubierto 100.0 %
+  2021  0:  4.38  1: 30.42  2:  7.59  3: 56.18  4:  0.11  5:  1.31  | urbano   174.74 ha  34.81 % | cubierto 100.0 %
+  2022  0:  4.36  1: 32.89  2:  7.14  3: 54.78  4:  0.13  5:  0.70  | urbano   187.01 ha  37.25 % | cubierto 100.0 %
+  2023  0:  4.89  1: 32.20  2:  6.24  3: 55.73  4:  0.11  5:  0.83  | urbano   186.22 ha  37.09 % | cubierto 100.0 %
+  2024  0:  4.57  1: 28.32  2:  7.05  3: 59.33  4:  0.00  5:  0.72  | urbano   165.13 ha  32.89 % | cubierto 100.0 %
+  2025  0:  5.32  1: 23.82  2:  4.25  3: 66.19  4:  0.11  5:  0.30  | urbano   146.31 ha  29.14 % | cubierto 100.0 %
+  2026  0:  5.05  1: 23.87  2:  4.19  3: 66.29  4:  0.11  5:  0.50  | urbano   145.18 ha  28.92 % | cubierto 100.0 %
+  2022→2026 urbano_0_1       187.01 →   145.18 ha  Δ   -41.83 ha (-22.37 % relativo; -8.33 pp de la cuenca)
+  2022→2026 continuo_0        21.91 →    25.36 ha  Δ    +3.45 ha (+15.75 % relativo; +0.69 pp de la cuenca)
+  2022→2026 discontinuo_1    165.10 →   119.82 ha  Δ   -45.28 ha (-27.43 % relativo; -9.02 pp de la cuenca)
+  2022 SIATA urbano 187.01 ha (37.25 %) frente a AMVA 1.x 142.24 ha (28.33 %) y AMVA 1.1.1+1.1.2 123.49 ha (24.6 %) · solape 123.16 ha · 1.1.1 21.91 / 83.86 · 1.1.2 165.1 / 39.63
+     AMVA 1.x por clase (ha): {'1.1.1': 83.86, '1.1.2': 39.63, '1.4.1': 18.75}
+
+== V2 (3511.71 ha) · % de la cuenca por clase (Codigo 0-5) y urbano 0+1
+  2019  0:  7.26  1: 38.32  2: 19.34  3: 33.75  4:  0.00  5:  1.32  | urbano  1600.67 ha  45.58 % | cubierto 99.99 %
+  2020  0:  7.42  1: 37.45  2: 18.74  3: 34.39  4:  0.00  5:  1.98  | urbano  1575.81 ha  44.87 % | cubierto 99.99 %
+  2021  0:  7.35  1: 38.34  2: 18.84  3: 34.18  4:  0.00  5:  1.28  | urbano  1604.61 ha  45.69 % | cubierto 99.99 %
+  2022  0:  7.47  1: 39.77  2: 17.56  3: 33.97  4:  0.00  5:  1.24  | urbano  1658.71 ha  47.23 % | cubierto 99.99 %
+  2023  0:  7.47  1: 40.74  2: 17.12  3: 33.55  4:  0.00  5:  1.11  | urbano  1693.00 ha  48.21 % | cubierto 99.99 %
+  2024  0:  7.47  1: 39.49  2: 17.19  3: 33.45  4:  0.00  5:  2.39  | urbano  1649.11 ha  46.96 % | cubierto 99.99 %
+  2025  0:  7.74  1: 37.10  2: 15.05  3: 37.56  4:  0.00  5:  2.55  | urbano  1574.54 ha  44.84 % | cubierto 99.99 %
+  2026  0:  7.70  1: 37.77  2: 15.32  3: 37.69  4:  0.00  5:  1.52  | urbano  1596.66 ha  45.47 % | cubierto 99.99 %
+  2022→2026 urbano_0_1      1658.71 →  1596.66 ha  Δ   -62.05 ha (-3.74 % relativo; -1.77 pp de la cuenca)
+  2022→2026 continuo_0       262.22 →   270.32 ha  Δ    +8.10 ha (+3.09 % relativo; +0.23 pp de la cuenca)
+  2022→2026 discontinuo_1   1396.49 →  1326.34 ha  Δ   -70.15 ha (-5.02 % relativo; -2.00 pp de la cuenca)
+  2022 SIATA urbano 1658.71 ha (47.23 %) frente a AMVA 1.x 1042.88 ha (29.7 %) y AMVA 1.1.1+1.1.2 1013.82 ha (28.87 %) · solape 934.39 ha · 1.1.1 262.22 / 357.87 · 1.1.2 1396.49 / 655.95
+     AMVA 1.x por clase (ha): {'1.1.1': 357.87, '1.1.2': 655.95, '1.2.1': 1.97, '1.4.1': 27.09}

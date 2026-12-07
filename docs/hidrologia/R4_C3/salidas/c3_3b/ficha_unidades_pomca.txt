@@ -1,0 +1,130 @@
+Dominio IDF 996.4 km² · PuntoMuestreoSuelo: 46 filas, 39 perfiles distintos; repetidos (ID → fid): {'FG1': [41, 48], 'FG2': [42, 49], 'FG3': [43, 78], 'FG4': [44, 79], 'FG7': [45, 82], 'FG8': [46, 83], 'FG9': [47, 84]}
+Recuento de perfiles por unidad (filas → distintos), todas las unidades:
+   AKA   4 → 3: FG2: Excesivo (E), Mod. profunda, 75-100 cm; SA-04: Bien drenado (B), Mod. superficial, 50-75 cm; SA-05: Bien drenado (B), Muy superficial, <25cm
+   AKB   2 → 2: LV-11: Moderado (M), Mod. profunda, 75-100 cm; LV-12: Moderado (M), Profunda, 100-150 cm
+   AKC   4 → 2: FG1: moderado Excesivo (mE), Mod. profunda, 75-100 cm; FG9: moderado Excesivo (mE), Mod. profunda, 75-100 cm
+   AKD   2 → 2: SA-11: Pobre (P), Muy superficial, <25cm; SA-12: Bien drenado (B), Muy superficial, <25cm
+   MKA   4 → 4: LV-05: Bien drenado (B), Mod. profunda, 75-100 cm; LV-08: Bien drenado (B), Mod. profunda, 75-100 cm; LV-09: Bien drenado (B), Mod. profunda, 75-100 cm; LV-15: Bien drenado (B), Profunda, 100-150 cm
+   MKB   2 → 2: SA-14: Bien drenado (B), Mod. superficial, 50-75 cm; SA-15: Bien drenado (B), Superficial, 25-50 cm
+   MKC   4 → 2: FG3: moderado Excesivo (mE), Mod. profunda, 75-100 cm; FG4: Bien drenado (B), Mod. profunda, 75-100 cm
+   MKD   5 → 5: LV-01: Bien drenado (B), Muy superficial, <25cm; LV-02: Moderado (M), Superficial, 25-50 cm; LV-04: Bien drenado (B), Superficial, 25-50 cm; LV-13: Bien drenado (B), Profunda, 100-150 cm; LV-14: Bien drenado (B), Superficial, 25-50 cm
+   MLA   2 → 2: LV-03: Moderado (M), Superficial, 25-50 cm; LV-07: Bien drenado (B), Mod. profunda, 75-100 cm
+   MQA   7 → 6: FG8: Excesivo (E), Mod. profunda, 75-100 cm; SA-01: Bien drenado (B), Profunda, 100-150 cm; SA-02: Bien drenado (B), Superficial, 25-50 cm; SA-03: Bien drenado (B), Mod. superficial, 50-75 cm; SA-07: Bien drenado (B), Superficial, 25-50 cm; SA-08: Bien drenado (B), Muy superficial, <25cm
+   MQB   2 → 1: FG7: Excesivo (E), Profunda, 100-150 cm
+   MQC   3 → 3: FG5: Bien drenado (B), Mod. profunda, 75-100 cm; FG6: moderado Excesivo (mE), Mod. profunda, 75-100 cm; SA-09: Bien drenado (B), Mod. superficial, 50-75 cm
+   MQD   2 → 2: LV-06: Bien drenado (B), Superficial, 25-50 cm; LV-10: Bien drenado (B), Mod. profunda, 75-100 cm
+   MQE   2 → 2: SA-10: Bien drenado (B), Superficial, 25-50 cm; SA-13: Bien drenado (B), Profunda, 100-150 cm
+   MQF   1 → 1: SA-06: Bien drenado (B), Muy superficial, <25cm
+
+== AKA: 66 polígonos · 10067.8 ha en total · 2975.8 ha en el dominio IDF (2.987 % del dominio; 29.6 % de la unidad)
+   RES_TAX_UC  ['tipic hapludands, humic dystrudepts']
+   CARACT_SUE  ['moderadamente profundos, acidos desaturados alto aluminio, baja fertilidad']
+   CARACT_TR   ['Lomas y colinas']
+   CARACT_PGA  ['altiplanicie']
+   ID_UN_GEOM  ['Alc-1']
+   PISO_TERM   ['Frío (F)']
+   PROV_HUM    ['Húmedo (H)']
+   pendiente (fase, % área)  {'0-3 %': 8.5, '3-7 %': 5.4, '7-12 %': 42.2, '12-25 %': 16.1, '25-50 %': 26.7, '50-75 %': 0.9, '> 75 %': 0.2}
+   pendiente en dominio IDF  {'0-3 %': 8.1, '3-7 %': 17.1, '7-12 %': 26.7, '12-25 %': 32.5, '25-50 %': 15.6}
+   erosión (fase, % área)    {'sin fase de erosión': 21.7, 'ligera': 0.5, 'moderada': 77.8}
+   SIMB_U_CAR (% área)       {'Alc-1 c2': 34.4, 'Alc-1 e2': 26.7, 'Alc-1 d2': 15.6, 'Alc-1 a': 8.5, 'Alc-1 c': 7.8, 'Alc-1 b': 5.4, 'Alc-1 f2': 0.9, 'Alc-1 d1': 0.5, 'Alc-1 g2': 0.2}
+   perfiles: 3 · < 50 cm: 1 · ≥ 75 cm y drenaje moderado a excesivo: 1
+     FG2     Typic Hapludands familia medial isomésico        | Excesivo (E)           | Mod. profunda, 75-100 cm     | pend Moderadamente escarpada o moderadamente empinada, 50-75% (f) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Alc-1 / pol Alc-1 d2 | dominio IDF True
+     SA-04   Humic Dystrudepts familia medial isomésico       | Bien drenado (B)       | Mod. superficial, 50-75 cm   | pend Moderadamente escarpada o moderadamente empinada, 50-75% (f) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Alc-1 / pol Alc-1 e2 | dominio IDF False
+     SA-05   Typic Hapludands familia medial isomésico        | Bien drenado (B)       | Muy superficial, <25cm       | pend Moderadamente escarpada o moderadamente empinada, 50-75% (f) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Alc-1 / pol Alc-1 e2 | dominio IDF False
+
+== AKC: 10 polígonos · 1585.1 ha en total · 1421.2 ha en el dominio IDF (1.426 % del dominio; 89.7 % de la unidad)
+   RES_TAX_UC  ['hidric fulvudands tipiz fulvudands']
+   CARACT_SUE  ['moderadaente profundos acidos desaturados textiraas medias baja fertilidad']
+   CARACT_TR   ['terrazas y abanicos']
+   CARACT_PGA  ['altiplanicie']
+   ID_UN_GEOM  ['Aa-1']
+   PISO_TERM   ['Frío (F)']
+   PROV_HUM    ['Muy húmedo (MH)']
+   pendiente (fase, % área)  {'0-3 %': 100.0}
+   pendiente en dominio IDF  {'0-3 %': 100.0}
+   erosión (fase, % área)    {'sin fase de erosión': 100.0}
+   SIMB_U_CAR (% área)       {'Aa-1 a': 100.0}
+   perfiles: 2 · < 50 cm: 0 · ≥ 75 cm y drenaje moderado a excesivo: 2
+     FG1     Typic Fulvudans familia medial isomésico         | moderado Excesivo (mE) | Mod. profunda, 75-100 cm     | pend Ligeramente escarpada o ligeramente empinada, 25-50% (e) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Aa-1 / pol Aa-1 a | dominio IDF True
+     FG9     Hidric Fulvudans, familia medial isomésico       | moderado Excesivo (mE) | Mod. profunda, 75-100 cm     | pend Ligeramente escarpada o ligeramente empinada, 25-50% (e) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Aa-1 / pol Aa-1 a | dominio IDF True
+
+== AKD: 15 polígonos · 1162.4 ha en total · 319.7 ha en el dominio IDF (0.321 % del dominio; 27.5 % de la unidad)
+   RES_TAX_UC  ['aquentic dystrudepts']
+   CARACT_SUE  ['moderadamente profundos imperfectamente drenados acidos desaturados baja fertilidad']
+   CARACT_TR   ['vallecitos']
+   CARACT_PGA  ['altiplanicie']
+   ID_UN_GEOM  ['Alc-1', 'Alc-2', 'Av-1']
+   PISO_TERM   ['Frío (F)']
+   PROV_HUM    ['Húmedo (H)']
+   pendiente (fase, % área)  {'0-3 %': 85.6, '3-7 %': 3.1, '7-12 %': 11.3}
+   pendiente en dominio IDF  {'0-3 %': 59.1, '7-12 %': 40.9}
+   erosión (fase, % área)    {'sin fase de erosión': 100.0}
+   SIMB_U_CAR (% área)       {'Av-1 a': 85.6, 'Av-1 c': 11.3, 'Av-1 b': 3.1}
+   perfiles: 2 · < 50 cm: 2 · ≥ 75 cm y drenaje moderado a excesivo: 0
+     SA-11   Fluvaquentic Dystrudepts familia medial isomésic | Pobre (P)              | Muy superficial, <25cm       | pend Ligeramente inclinada, 3-7% (b) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Av-1 / pol Av-1 a | dominio IDF False
+     SA-12   Andic Dystrudepts familia medial       isotérmic | Bien drenado (B)       | Muy superficial, <25cm       | pend Ligeramente inclinada, 3-7% (b) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Av-1 / pol Av-1 a | dominio IDF False
+
+== MKC: 2 polígonos · 313.4 ha en total · 313.4 ha en el dominio IDF (0.315 % del dominio; 100.0 % de la unidad)
+   RES_TAX_UC  ['lithic hapludands tipic haplfibrist']
+   CARACT_SUE  ['superficales, organicos muy acidos desaturados']
+   CARACT_TR   ['glacis y coluvios']
+   CARACT_PGA  ['montaña']
+   ID_UN_GEOM  ['Aa-1']
+   PISO_TERM   ['Frío (F)']
+   PROV_HUM    ['Húmedo (H)']
+   pendiente (fase, % área)  {'12-25 %': 100.0}
+   pendiente en dominio IDF  {'12-25 %': 100.0}
+   erosión (fase, % área)    {'moderada': 100.0}
+   SIMB_U_CAR (% área)       {'MS-a1 d2': 100.0}
+   perfiles: 2 · < 50 cm: 0 · ≥ 75 cm y drenaje moderado a excesivo: 2
+     FG3     Humic Dystrudepts familia medial isomésico       | moderado Excesivo (mE) | Mod. profunda, 75-100 cm     | pend Ligeramente escarpada o ligeramente empinada, 25-50% (e) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto MS-a1 / pol MS-a1 d2 | dominio IDF True
+     FG4     Typic Hapludands familia medial isomésico        | Bien drenado (B)       | Mod. profunda, 75-100 cm     | pend Fuertemente inclinada, 12-25% (d) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto MS-a1 / pol MS-a1 d2 | dominio IDF True
+
+== MLA: 44 polígonos · 6237.5 ha en total · 5677.9 ha en el dominio IDF (5.699 % del dominio; 91.0 % de la unidad)
+   RES_TAX_UC  ['typic fulvudands humicdystrudepts']
+   CARACT_SUE  ['profundos pedregosos acidos desaturados baja fertilidad']
+   CARACT_TR   ['filas y vigas']
+   CARACT_PGA  ['montaña']
+   ID_UN_GEOM  ['Alc-1', 'MS-fv1', 'MS-v1']
+   PISO_TERM   ['Frío (F)']
+   PROV_HUM    ['Húmedo (H)']
+   pendiente (fase, % área)  {'3-7 %': 0.6, '12-25 %': 16.6, '50-75 %': 65.0, '> 75 %': 17.8}
+   pendiente en dominio IDF  {'3-7 %': 0.6, '12-25 %': 17.0, '50-75 %': 63.1, '> 75 %': 19.2}
+   erosión (fase, % área)    {'moderada': 99.4, 'severa': 0.6}
+   SIMB_U_CAR (% área)       {'MS-fv1 f2': 65.0, 'MS-fv1 g2': 17.2, 'MS-fv1 d2': 16.6, 'MS-fv1 g3': 0.6, 'MS-fv1 b2': 0.6}
+   perfiles: 2 · < 50 cm: 1 · ≥ 75 cm y drenaje moderado a excesivo: 1
+     LV-03   Humic Dystrudepts familia franca isomésico       | Moderado (M)           | Superficial, 25-50 cm        | pend Moderadamente escarpada o moderadamente empinada, 50-75% (f) | frag Pocos 3 - 15% · pedreg Abundante 15 - 50% · aflor No hay  < 0.1% · inund No hay (N) | pto MS-fv1 / pol MS-fv1 d2 | dominio IDF True
+     LV-07   Typic Fulvudans familia medial isomésico         | Bien drenado (B)       | Mod. profunda, 75-100 cm     | pend Ligeramente escarpada o ligeramente empinada, 25-50% (e) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto MS- fv1 / pol MS-fv1 f2 | dominio IDF True
+
+== MQC: 35 polígonos · 5488.3 ha en total · 4381.3 ha en el dominio IDF (4.397 % del dominio; 79.8 % de la unidad)
+   RES_TAX_UC  ['typic dystrudepts humic dystrudepts']
+   CARACT_SUE  ['moderadamente profundos acidos desaturados baja fertilidad']
+   CARACT_TR   ['filas y vigas']
+   CARACT_PGA  ['montaña']
+   ID_UN_GEOM  ['ME-fv3', 'MS-fv2']
+   PISO_TERM   ['Templado (T)']
+   PROV_HUM    ['Húmedo (H)']
+   pendiente (fase, % área)  {'7-12 %': 0.3, '12-25 %': 2.3, '50-75 %': 69.8, '> 75 %': 27.6}
+   pendiente en dominio IDF  {'7-12 %': 0.4, '12-25 %': 2.3, '50-75 %': 78.2, '> 75 %': 19.2}
+   erosión (fase, % área)    {'sin fase de erosión': 0.3, 'ligera': 0.3, 'moderada': 97.9, 'severa': 1.5}
+   SIMB_U_CAR (% área)       {'ME-fv3 f2': 69.8, 'ME-fv3 g2': 26.2, 'ME-fv3 d2': 1.9, 'ME-fv3 g3': 1.5, 'ME-fv3 d1': 0.3, 'ME-fv3 c': 0.3}
+   perfiles: 3 · < 50 cm: 0 · ≥ 75 cm y drenaje moderado a excesivo: 2
+     FG5     Typic Dystrudepts, familia medial       isotérmi | Bien drenado (B)       | Mod. profunda, 75-100 cm     | pend Ligeramente escarpada o ligeramente empinada, 25-50% (e) | frag Extrem. Abundantes 60 - 90% · pedreg Abundante 15 - 50% · aflor No hay  < 0.1% · inund No hay (N) | pto ME-fv3, ME-fv4 / pol ME-fv3 f2 | dominio IDF True
+     FG6     Humic Dystrudepts, familia medial       isotérmi | moderado Excesivo (mE) | Mod. profunda, 75-100 cm     | pend Moderadamente escarpada o moderadamente empinada, 50-75% (f) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto ME-fv3, ME-fv4 / pol ME-fv3 f2 | dominio IDF True
+     SA-09   Lithic Hapludands familia medial isomésico       | Bien drenado (B)       | Mod. superficial, 50-75 cm   | pend Fuertemente escarpada o fuertemente empinada, 75-100% (g) | frag Sin dato · pedreg No hay < 0.1% · aflor Poca  2 - 10% · inund No hay (N) | pto MS- fv3 / pol ME-fv3 f2 | dominio IDF True
+
+== MQF: 42 polígonos · 3265.5 ha en total · 1747.1 ha en el dominio IDF (1.753 % del dominio; 53.5 % de la unidad)
+   RES_TAX_UC  ['typic udfluvents typic endoaquepts']
+   CARACT_SUE  ['superficiales mal drenados nivel freatico inundables baja fertilidad']
+   CARACT_TR   ['valle aluvial']
+   CARACT_PGA  ['montaña']
+   ID_UN_GEOM  ['ME-a2', 'ZU']
+   PISO_TERM   ['Templado (T)']
+   PROV_HUM    ['Húmedo (H)']
+   pendiente (fase, % área)  {'0-3 %': 75.0, '3-7 %': 9.8, '7-12 %': 15.2}
+   pendiente en dominio IDF  {'0-3 %': 55.6, '3-7 %': 18.4, '7-12 %': 26.0}
+   erosión (fase, % área)    {'sin fase de erosión': 100.0}
+   SIMB_U_CAR (% área)       {'VA-a1 a': 75.0, 'VA-a1 c': 15.2, 'VA-a1 b': 9.8}
+   perfiles: 1 · < 50 cm: 1 · ≥ 75 cm y drenaje moderado a excesivo: 0
+     SA-06   Humic Dystrudepts, familia medial isotérmico     | Bien drenado (B)       | Muy superficial, <25cm       | pend Ligeramente inclinada, 3-7% (b) | frag Sin dato · pedreg No hay < 0.1% · aflor No hay  < 0.1% · inund No hay (N) | pto Alc-1 / pol VA-a1 a | dominio IDF False

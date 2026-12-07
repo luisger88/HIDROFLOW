@@ -332,7 +332,8 @@ def test_estado_provisional_mientras_la_cobertura_no_sea_admisible(fuentes):
     assert ph.estado_cn(adm) == ("admisible", [])
 
 
-@pytest.mark.parametrize("fid", ["cobertura_coberturas96", "cobertura_esri_io_lulc_2024", "suelo_pomca_aburra_2017"])
+@pytest.mark.parametrize("fid", ["cobertura_coberturas96", "cobertura_esri_io_lulc_2024",
+                                 "cobertura_siata_lclu_2019_2026", "suelo_pomca_aburra_2017"])
 def test_solo_cobertura_principal_o_respaldo(fuentes, fid):
     with pytest.raises(ph.ProducirHSGError, match="principal o la de respaldo"):
         ph.fuente_cobertura(fuentes, fid)

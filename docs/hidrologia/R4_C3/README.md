@@ -18,6 +18,10 @@ Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No ha
 | `perfiles_pomca.py <cuencas> [<igac.shp>]` | Perfiles `PuntoMuestreoSuelo`: UCS del POMCA que los contiene, drenaje natural y profundidad efectiva (dominios decodificados), si caen en una cuenca y, con la ruta del IGAC, en qué UCS del IGAC caen (evidencia de la regla 7b) |
 | `calcular_c3_0b.py <cuencas> <igac.shp>` | Aplica las decisiones 1-14 de §7.1 del diagnóstico. Grupo por defecto de cada UCS (regla NEH-630 de §4.2.2), distribución por componentes (`PORCENTAJE` en IGAC; componente dominante con advertencia en POMCA), catálogo TR-55 de C3-1 con las filas de la decisión 12, mapeo CORINE N3 (mosaicos ponderados), cruce cobertura AMVA × suelo y CN por cuenca. Sensibilidades: ZU = C, `MQB` = C, `AKB`/`MQA` = C, `YA`/`NQ` = D, dudosos todo B / C / D, mosaicos 70/30 y afloramientos = suelo desnudo. Escribe `resultados_c3_0b.json`. Una UCS o clase N3 sin asignar → error |
 | `salidas/c3_0b/` | `manifiestos.txt`, `dominios_pomca.txt`, `unidades_suelo.{txt,json}`, `perfiles_pomca.txt`, `calcular_c3_0b.txt` (consola, con las advertencias), `resultados_c3_0b.json` (fuente de las tablas de §4.2) |
+| **C3-3b** (§7.5 y §7.6 del diagnóstico) | |
+| `ficha_unidades_pomca.py <salida_dir> [<gdb>]` | Ficha de las unidades POMCA sin decisión (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`). Incluye: área total y en el dominio IDF; `RES_TAX_UC`, `CARACT_SUE`, relieve, clima y geomorfología; pendiente y erosión por la fase de `SIMB_U_CAR`; y perfiles distintos de `PuntoMuestreoSuelo` con sus dominios decodificados. También informa las filas repetidas de los perfiles y el recuento por unidad de todas las UCS. No asigna HSG ni toca `HF_HSG_UCS.json` |
+| `siata_coberturas.py <cuencas> <salida_dir> [<carpeta_siata>] [<amva.shp>]` | Serie SIATA 2019-2026 (`HF_FUENTES_CN` → `cobertura_siata_lclu_2019_2026`, solo contraste). Primero verifica los SHA-256 de las cuencas, del manifiesto, de los 8 GeoJSON y del `.shp`/`.dbf` de AMVA. Calcula el área por clase SIATA y año en cada cuenca (EPSG:32618), el crecimiento urbano (Codigo 0 + 1) de 2022 a 2026 y, para 2022, el contraste con CORINE 1.x de AMVA 2022-2023. No calcula CN |
+| `salidas/c3_3b/` | `ficha_unidades_pomca.{json,txt}`, `siata_coberturas.{json,txt}` y `manifiesto_siata.txt` (verificación de `COBERTURA_SIATA_LCLU`) |
 
 ## Fuentes que se leen (solo lectura)
 
@@ -31,6 +35,7 @@ Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No ha
 | Suelos POMCA Aburrá (C3-0b) | `D:\HidroFlow\01_DEM_HIDRO\SUELOS_POMCA_ABURRA\GDB_POMCA_2701_01.gdb` (capas `Suelo`, `PuntoMuestreoSuelo`, `GDB_Items`) y `Suelo.pdf`, `_13_SUELOS.pdf` | Según `MANIFIESTO_SHA256.csv` de la carpeta (verificado: 1.262 OK, 126 `.lock` vacíos) |
 | Suelos IGAC Antioquia (C3-0b) | `D:\HidroFlow\01_DEM_HIDRO\SUELOS_IGAC_ANTIOQUIA\ANTIOQUIA_SUELOS_VF\` | Según el manifiesto (6 OK). **No trae `.shx`**: los scripts leen una copia temporal |
 | Zonificación (C3-0b) | `D:\HidroFlow\01_DEM_HIDRO\SUELOS_ZONIFICACION_TIERRAS\Suelos_Zonificación_Tierras.gdb` | Según el manifiesto (54 OK). GDB vacía: no la usa ningún script |
+| SIATA Coberturas del Suelo 2019-2026 (C3-3b, contraste) | `D:\HidroFlow\01_DEM_HIDRO\COBERTURA_SIATA_LCLU\` (8 GeoJSON `LCLU_ValleAburra_<año>_amva.geojson`, `Generalidades_Coberturas_ValleAburra.pdf`, 2 JSON de metadatos del Dataverse). DOI `10.83041/DPUYLE`, v1.1 | `MANIFIESTO_SHA256.csv` `ec512f73…bdd6ae9f` (11 OK); SHA-256 de cada archivo en `HF_FUENTES_CN` |
 
 Las rutas están fijas al inicio de `calcular_c3.py` (`AMVA`, `RASTER`, `COB96`). La distribución HSG de `HF_HSG_001.json` (B 11,4 / C 88,6) está copiada en la constante `HSG001`.
 
@@ -94,6 +99,24 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\v
 | Advertencias de componente dominante (decisión 11) | `advertencias` |
 | Catálogo, mapeo N3, tablas UCS y escenarios | `catalogo`, `n3_a_filas`, `hsg_ucs_pomca`, `hsg_ucs_igac`, `escenarios_suelo` |
 | % del dominio IDF cubierto (POMCA 80,4 %, IGAC 100 %) | `unidades_suelo.json` → `<fuente>.dominio_idf_cubierto_pct` |
+
+### C3-3b (unidades POMCA sin decisión y SIATA)
+
+Con las cuencas del paso 1 en `$t\cuencas` (los SHA-256 de la tabla de arriba los comprueba el propio script):
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\verificar_manifiestos.py" D:\HidroFlow\01_DEM_HIDRO\COBERTURA_SIATA_LCLU; python -I "$t\ficha_unidades_pomca.py" "$t\c3_3b"; python -I "$t\siata_coberturas.py" "$t\cuencas" "$t\c3_3b"
+```
+
+Comparar con `salidas/c3_3b/`. SHA-256 de `ficha_unidades_pomca.json` `9c807b75…02c6ac77` y de `siata_coberturas.json` `c2203932…5952d12b`, iguales en dos corridas.
+
+| Cifra (C3-3b) | Clave |
+|---|---|
+| Área en el dominio IDF, atributos y perfiles de cada unidad (§7.5) | `ficha_unidades_pomca.json` → `unidades.<UCS>` |
+| Perfiles repetidos y recuento por unidad (observación de `MQB`) | `perfiles_repetidos`, `recuento_por_unidad_todas` |
+| Área por clase SIATA y año (ha, % de la cuenca) | `siata_coberturas.json` → `cuencas.<cuenca>.anios.<año>` |
+| Crecimiento urbano 2022 → 2026 (0 + 1, 0 y 1) | `cuencas.<cuenca>.crecimiento_2022_2026` |
+| Contraste 2022 con AMVA 1.x | `cuencas.<cuenca>.contraste_2022_amva` |
 
 ## Dónde está cada cifra del diagnóstico
 

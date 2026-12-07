@@ -18,6 +18,11 @@ Base: `R4_CRITERIOS_HIDROLOGICOS.md` (C3, y la admisibilidad de C2 aplicada por 
   - HYSOGs250m: pendiente.
   - **CN AMVA × POMCA: La Iguana 68,82 · V1 61,75 · V2 66,56** (decisiones BIAR 1-14 de §7.1). Con IGAC: 73,21 · 71,90 · 69,42.
   - **Es CN provisional:** hereda la condición de la cobertura (decisión 7). El motor no lo usa por defecto hasta que esté en disco el documento de fuente AMVA 2022-2023 o IDEAM Cobertura de la Tierra 2024.
+- **C3-3b (2026-12-07, solo diagnóstico):**
+  - §7.5: propuesta de HSG para las 7 unidades del POMCA sin decisión, **pendiente de decisión de Ingeniería BIAR**.
+  - Además, se observa que `PuntoMuestreoSuelo` repite 7 perfiles: `MQB` tiene 1 perfil distinto, no 2, lo que toca la decisión 4.
+  - §7.6: serie SIATA 2019-2026 registrada como cobertura de **contraste**. El área urbana SIATA de 2022 supera a la de AMVA 1.x entre un 30 y un 59 %.
+  - Ningún CN cambia.
 - **Doble conteo confirmado:** las filas urbanas de TR-55 ya incluyen el % impermeable. Aplicar además la mezcla de `calcCNdinamico` sube el CN entre 4,5 y 5,3 puntos en las tres cuencas (§6).
 
 ---
@@ -634,9 +639,148 @@ Todas iguales a §4.2.4 al centésimo. La sensibilidad industrial → comercial 
 **Lo que C3-3 no cubre todavía:**
 - **IGAC 1:100.000 fuera del POMCA:** no hay descarga oficial en disco; toda cuenca fuera del POMCA da error. La rama "fuente secundaria 1:100.000" y su prueba con fixture quedan para cuando exista esa descarga.
 - **V3:** no está delimitada (falta su punto de cierre).
-- **Unidades del POMCA sin decisión** (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`): no tocan las tres cuencas; si una cuenca las toca, error que nombra la unidad.
+- **Unidades del POMCA sin decisión** (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`): no tocan las tres cuencas; si una cuenca las toca, error que nombra la unidad. Ficha y propuesta de HSG en §7.5 (C3-3b), pendientes de decisión de Ingeniería BIAR.
 
 **Pruebas:** `hf_geo/tests/test_producir_hsg.py` con el fixture `tests/datos/pomca_amva_piezas_cuencas.json` (piezas del cruce de las tres cuencas sin geometría, 20 KB) y capas sintéticas en carpeta temporal. La GDB no se copia al repo.
+
+### 7.5 C3-3b (A): unidades del POMCA sin decisión — **PROPUESTA – pendiente de decisión de Ingeniería BIAR** (2026-12-07)
+
+**Nada de esta sección está en `HF_HSG_UCS.json`.** Las siete unidades siguen en `unidades_sin_asignar`. Una cuenca que las toque sigue dando error, y el CN que usa el motor no cambia.
+
+**Evidencia:**
+- Script: `R4_C3/ficha_unidades_pomca.py`.
+- Salidas: `salidas/c3_3b/ficha_unidades_pomca.{json,txt}`. Dos corridas dieron el mismo SHA-256: `9c807b75…02c6ac77`.
+- Fuente: capas `Suelo` y `PuntoMuestreoSuelo` de la GDB del POMCA, solo lectura. `CL_HIDROL` no se lee (decisión 6).
+- Áreas medidas en EPSG:32618.
+- Pendiente y erosión: salen de la fase de `SIMB_U_CAR`, con la convención de símbolos del IGAC. La letra a-g es la clase de pendiente: a 0-3 %, b 3-7 %, c 7-12 %, d 12-25 %, e 25-50 %, f 50-75 %, g > 75 %. El dígito 1-3 es el grado de erosión.
+- Perfiles: los dominios están decodificados, incluido `Dom_PenSuelo` para la pendiente del punto.
+
+**Observación sobre `PuntoMuestreoSuelo` (nueva):** la capa tiene **46 filas, pero solo 39 perfiles distintos**.
+- Siete perfiles están repetidos con la misma geometría y los mismos atributos: FG1, FG2, FG3, FG4, FG7, FG8 y FG9 (fid 41/48, 42/49, 43/78, 44/79, 45/82, 46/83 y 47/84).
+- Los recuentos de §4.2.3 se hicieron con las filas, no con los perfiles. Contados como perfiles distintos:
+
+| Unidad | Filas → perfiles | Efecto |
+|---|---|---|
+| `MQB` | 2 → **1** (FG7: excesivo, 100-150 cm) | **La regla 7b pide 2 o más perfiles.** Con un solo perfil distinto, la letra de la regla daría C (regla 7), no B. La decisión 4 se tomó con "2 de 2". Su sensibilidad ya está calculada (`MQB` = C): V1 **67,39** y V2 **68,11**, frente a 61,75 y 66,56. **No se cambia nada:** queda para Ingeniería BIAR |
+| `MQA` | 7 → 6 (3 de 6 con < 50 cm) | Ninguno: la regla 5b no depende del número de perfiles |
+| `AKA`, `AKC`, `MKC` | 4 → 3, 4 → 2, 4 → 2 | Se usan los perfiles distintos en la tabla siguiente |
+| `MKA`, `AKB`, `MKB`, `MKD`, `MQD`, `MQE` | Sin repetidos | Ninguno |
+
+**Ficha** (áreas en ha; "dominio" = dominio IDF de 996,4 km²):
+
+| Unidad | Área total / en el dominio (% del dominio) | `RES_TAX_UC` | `CARACT_SUE` | Paisaje · relieve · clima | Pendiente (fase, % del área en el dominio) | Perfiles distintos (drenaje, profundidad efectiva) |
+|---|---|---|---|---|---|---|
+| `AKA` | 10.067,8 / 2.975,8 (2,99 %) | tipic hapludands, humic dystrudepts | moderadamente profundos, ácidos desaturados, **alto aluminio**, baja fertilidad | altiplanicie · lomas y colinas · frío húmedo | 0-3: 8 · 3-7: 17 · 7-12: 27 · 12-25: 33 · 25-50: 16 (erosión moderada en el 78 % de la unidad) | 3: FG2 excesivo 75-100 (en el dominio) · SA-04 bien drenado 50-75 · SA-05 bien drenado < 25. Sin fragmentos, pedregosidad ni afloramientos registrados |
+| `AKC` | 1.585,1 / 1.421,2 (1,43 %) | hidric fulvudands, tipiz fulvudands | moderadamente profundos, ácidos desaturados, **texturas medias**, baja fertilidad | altiplanicie · terrazas y abanicos · frío muy húmedo | 0-3: 100 | 2: FG1 y FG9, moderadamente excesivos, 75-100 (Typic e Hydric Fulvudands medial) |
+| `AKD` | 1.162,4 / 319,7 (0,32 %) | aquentic dystrudepts | moderadamente profundos, **imperfectamente drenados**, ácidos desaturados | altiplanicie · vallecitos · frío húmedo | 0-3: 59 · 7-12: 41 | 2, fuera del dominio: SA-11 Fluvaquentic Dystrudepts, **pobre, < 25** · SA-12 Andic Dystrudepts, bien drenado, **< 25** |
+| `MKC` | 313,4 / 313,4 (0,31 %) | lithic hapludands, tipic haplfibrist | **superficiales, orgánicos**, muy ácidos | montaña · glacis y coluvios · frío húmedo | 12-25: 100 (erosión moderada) | 2: FG3 Humic Dystrudepts, moderadamente excesivo, **75-100** · FG4 Typic Hapludands, bien drenado, **75-100** |
+| `MLA` | 6.237,5 / 5.677,9 (5,70 %) | typic fulvudands, humicdystrudepts | **profundos, pedregosos**, ácidos desaturados | montaña · filas y vigas · frío húmedo | 3-7: 1 · 12-25: 17 · 50-75: 63 · > 75: 19 | 2: LV-07 Typic Fulvudands, bien drenado, 75-100 · LV-03 Humic Dystrudepts (franca), moderado, **25-50**, pedregosidad 15-50 %, fragmentos 3-15 % |
+| `MQC` | 5.488,3 / 4.381,3 (4,40 %) | typic dystrudepts, humic dystrudepts (**igual que `MQB`**) | moderadamente profundos, ácidos desaturados (**igual que `MQB`**) | montaña · filas y vigas · templado húmedo | 7-12: 0,4 · 12-25: 2 · 50-75: 78 · > 75: 19 | 3: FG5 bien drenado 75-100 (fragmentos 60-90 %) · FG6 moderadamente excesivo 75-100 · SA-09 **Lithic Hapludands**, bien drenado, **50-75**, afloramientos 2-10 % |
+| `MQF` | 3.265,5 / 1.747,1 (1,75 %) | typic udfluvents, typic endoaquepts | superficiales, **mal drenados, nivel freático, inundables** | montaña · valle aluvial · templado húmedo | 0-3: 56 · 3-7: 18 · 7-12: 26 | 1: SA-06 Humic Dystrudepts, bien drenado, < 25. **No es representativo:** el punto está rotulado `Alc-1`, otra unidad, aunque cae en un polígono `VA-a1` |
+
+En total ocupan **16.836 ha del dominio IDF (16,9 %)**. `MLA` y `MQC` suman 10.059 ha, son laderas de 50 a > 75 % y la textura no está declarada. Son las que más pesarían en una cuenca nueva.
+
+**Propuesta: regla de §4.2.2 aplicada al pie de la letra** (primera condición que se cumple; componente dominante con la decisión 11):
+
+| Unidad | Regla | Grupo propuesto | Dudoso | Sensibilidad | Razonamiento |
+|---|---|---|---|---|---|
+| `AKA` | 5b (D10, D13) | **B** | sí | C; B y D → **C, D** | El taxón dominante es ándico (Hapludands), moderadamente profundo y sin textura declarada. El drenaje no está declarado; los perfiles son bien drenados o excesivos. **El "alto aluminio" no es capa restrictiva (decisión 13).** Mismo caso que `MQA`. No cumple 7b: 1 de 3 perfiles tiene < 25 cm y la limitante no consta |
+| `AKC` | 5 (D3) | **B** | no | — | Andisol (Fulvudands) con **texturas medias**, moderadamente profundo, igual que `MKA`. "Hydric" es retención de agua a 1.500 kPa, no un régimen ácuico: el componente hereda B. Además se cumple 7b: 2 de 2 perfiles distintos, moderadamente excesivos y de 75-100 cm |
+| `AKD` | 4 | **C** | sí | B y D → **B, D** | La regla 4 da C como mínimo por el drenaje imperfecto. El componente `aquentic` también da C. **Los dos perfiles contradicen la descripción:** ambos tienen < 25 cm y uno es de drenaje pobre (`Fluvaquentic`). Con ellos sería D por las reglas 2 y 3. Están fuera del dominio IDF |
+| `MKC` | 2 | **D** | sí (propuesto) | B y D → **B, C** | Misma `RES_TAX_UC` y `CARACT_SUE` que `MKB` (Lithic y orgánico, "superficiales"), que está en D. La regla 2 decide primero. **Los 2 perfiles distintos contradicen la descripción:** son 75-100 cm, Humic Dystrudepts y Typic Hapludands, sin Lithic. Con ellos sería B (7b). Se marca dudoso por esa contradicción. `MKB` no es dudoso porque sus perfiles tienen 25-75 cm |
+| `MLA` | 5b (D10) | **B** | sí | C; B y D → **C, D** | El taxón dominante es ándico (Fulvudands), profundo y sin textura ni drenaje declarados; los perfiles son bien drenados o moderados. **Supuesto nuevo, a confirmar:** "pedregosos" no se toma como capa restrictiva. Los fragmentos gruesos no son una capa de Ksat muy baja según NEH-630 cap. 7; es análogo a la decisión 13. Uno de los 2 perfiles tiene 25-50 cm con pedregosidad abundante. No cumple 7b |
+| `MQC` | 7 (D10) | **C** | sí | B y D → **B, D** | Mismos taxones y descripción que `MQB`, sin Andisol dominante y sin textura declarada. **No cumple 7b:** SA-09 (Lithic Hapludands) tiene 50-75 cm, aunque FG5 y FG6 tienen 75-100. Si se confirma la observación de `MQB` (1 perfil distinto), `MQB` y `MQC` quedarían ambos en C, como el par `MQD`/`MQE` |
+| `MQF` | 3 (D1) | **D** | no | — | Mal drenados, con nivel freático alto e inundables. `Endoaquepts` es un gran grupo ácuico; dual → D (decisión 1). La regla 2 no aplica porque la poca profundidad viene del nivel freático, no de un contacto lítico, pero la regla 3 decide igual. El componente dominante (`Udfluvents`) hereda D. Su único perfil no es representativo (ver la ficha). **Nota:** algunos polígonos tienen `ID_UN_GEOM` = `ZU`, pero `SIMB_U_CAR` = `VA-a1` y atributos de suelo. Con `hsg_ucs` siguen siendo `MQF`, no zona urbana (ZU se decide solo por `SIMB_U_CAR`) |
+
+**Lo que Ingeniería BIAR tiene que decidir:**
+1. Las siete asignaciones.
+2. El supuesto "pedregosos ≠ capa restrictiva" (`MLA`).
+3. Qué pesa más cuando los perfiles contradicen la descripción de la UCS (`AKD` hacia D, `MKC` hacia B). Hoy la regla 7b solo sirve para subir a B.
+4. La observación de los perfiles repetidos, que afecta a la decisión 4 (`MQB`).
+
+### 7.6 C3-3b (B): fuente SIATA "Coberturas del Suelo" como contraste y crecimiento urbano (2026-12-07)
+
+**Registro:** `HF_FUENTES_CN` v1.2, `cobertura_siata_lclu_2019_2026`, componente cobertura, rol **contraste**.
+- **Admisibilidad: el validador la calcula como `admisible`.** Tiene entidad, documento fuente con SHA-256, escala, años, CRS y archivos por manifiesto, y ningún bloqueo. Por eso queda `admisible_con_condiciones`:
+  - Solo sirve de contraste: no entra en el CN, y `producir_hsg` la rechaza (prueba).
+  - Hay que citar el dataset.
+  - Las áreas se miden en EPSG:32618, no con el campo `Area_ha`.
+  - El análisis multitemporal se hace con la serie de una sola descarga.
+- **Manifiesto:** las 11 filas de `MANIFIESTO_SHA256.csv` coinciden en SHA-256 y tamaño (`salidas/c3_3b/manifiesto_siata.txt`). El MD5 de los 9 archivos de datos coincide con el de la API del Dataverse.
+- **No cambia la cobertura principal** (AMVA 2022-2023, pendiente) ni el respaldo (IDEAM 2024).
+
+| Atributo | Valor (documento `Generalidades_Coberturas_ValleAburra.pdf`, P-GAA-SIATA-107 v01, y metadatos del Dataverse) |
+|---|---|
+| Dataset | "Coberturas del Suelo", SIATA (afiliación AMVA), Repositorio de Datos SIATA, DOI `10.83041/DPUYLE`, versión 1.1 (RELEASED), publicado el 2026-10-05 |
+| Método | Mosaico anual por mediana de Sentinel-2 MSI (`COPERNICUS/S2_SR_HARMONIZED`) con máscara SCL. Predictores: B4, B8, B12, NDVI y BSI. Clasificador XGBoost (`multi:softprob`) por píxel de 10 m. Corrección temporal con un modelo oculto de Markov (Viterbi) sobre la serie completa. Vectorización tras el filtro de generalización y la unidad mínima cartografiable |
+| Leyenda (`Codigo`, `Corine`) | 0 Tejido urbano continuo (1.1.1) · 1 Tejido urbano discontinuo (1.1.2) · 2 Territorios agrícolas (2) · 3 Bosques y áreas con vegetación herbácea y/o arbustiva (3.1 – 3.2) · 4 Aguas continentales (5.1) · 5 Tierras desnudas y degradadas (3.3.3) |
+| Exactitud (2.720 puntos; validados 2019, 2021, 2023 y 2025) | Global 0,863 / 0,897 / 0,876 / 0,835 · Kappa 0,831 / 0,874 / 0,848 / 0,796 · F1 macro 0,872 / 0,889 / 0,868 / 0,808. Por clase solo da exactitud del productor y del usuario (tabla 5), **no F1 por clase**. Tejido urbano discontinuo: ~0,79 en ambas, y su error principal es confundirse con el continuo. Territorios agrícolas y bosques intercambian superficie. En 2025, aguas tiene productor 0,601 y tierras desnudas usuario 0,529 |
+| CRS y escala | EPSG:4326 (CRS84). Escala de representación 1:25.000 |
+| Campos de los GeoJSON | `Codigo`, `Cobertura`, `Corine`, `Fecha`, `Area_ha`, `Perim_km`, `Municipio`, `Metodo`, `Escala` y 5 campos de estilo (`fill`, `fill-opacity`, `stroke`, `stroke-width`, `stroke-opacity`). Entre 6.224 y 7.269 polígonos por año, 11 municipios. Se verificó que `Fecha` = año del archivo y que el CRS es EPSG:4326 |
+
+**Observaciones registradas** (en `observaciones` de la fuente):
+1. **Términos de uso:** `termsOfUse` del Dataverse remite a un documento alojado en **otro dataset en borrador** (`doi:10.83041/1CJGDM`, `version=DRAFT`), que no está publicado. No se pudo leer el texto completo. La única condición verificable es citar el dataset.
+2. El encabezado del documento dice "Fecha: 2024/11/25". Es anterior a la serie que describe (hasta 2026) y a su aprobación (2026/10/01).
+3. Solo se validaron cuatro años.
+4. **Para Ingeniería BIAR:** Esri/IO 2024 lleva su limitación de contraste como **bloqueo** ("solo contraste…"), y por eso el validador la da como no admisible. SIATA la lleva como **condición** y queda admisible. Los dos criterios deberían igualarse. Aquí no se cambió Esri.
+
+**Resultados:** `R4_C3/siata_coberturas.py` → `salidas/c3_3b/siata_coberturas.{json,txt}`. Dos corridas dieron el mismo SHA-256: `c2203932…5952d12b`.
+- Las cuencas se regeneraron con el comando del README y tienen los SHA-256 de la línea base.
+- Los 8 GeoJSON y las capas `.shp`/`.dbf` de AMVA se verificaron por SHA-256 antes de leerlos.
+- Áreas sobre la geometría en EPSG:32618. Las tres cuencas quedan cubiertas al 99,99-100 % todos los años.
+- **Clase urbana/artificial = Codigo 0 + 1** (1.1.1 + 1.1.2), agregadas como recomienda el documento para la expansión urbana. SIATA no tiene clases 1.2-1.4.
+
+Área urbana SIATA (0 + 1) por año, en ha y en % de la cuenca:
+
+| Año | La Iguana (5.067,18 ha) | V1 (502,02 ha) | V2 (3.511,71 ha) |
+|---|---|---|---|
+| 2019 | 2.104,43 (41,53 %) | 179,50 (35,76 %) | 1.600,67 (45,58 %) |
+| 2020 | 2.097,53 (41,39 %) | 175,53 (34,96 %) | 1.575,81 (44,87 %) |
+| 2021 | 2.156,98 (42,57 %) | 174,74 (34,81 %) | 1.604,61 (45,69 %) |
+| 2022 | 2.162,23 (42,67 %) | 187,01 (37,25 %) | 1.658,71 (47,23 %) |
+| 2023 | 2.176,97 (42,96 %) | 186,22 (37,09 %) | 1.693,00 (48,21 %) |
+| 2024 | 2.196,53 (43,35 %) | 165,13 (32,89 %) | 1.649,11 (46,96 %) |
+| 2025 | 2.187,87 (43,18 %) | 146,31 (29,14 %) | 1.574,54 (44,84 %) |
+| 2026 | 2.188,12 (43,18 %) | 145,18 (28,92 %) | 1.596,66 (45,47 %) |
+
+Área por clase SIATA en 2022 y en 2026 (ha; la serie completa 2019-2026 está en `siata_coberturas.json` → `<cuenca>.anios`):
+
+| Clase | La Iguana 2022 → 2026 | V1 2022 → 2026 | V2 2022 → 2026 |
+|---|---|---|---|
+| 0 Tejido urbano continuo | 408,25 → 434,78 | 21,91 → 25,36 | 262,22 → 270,32 |
+| 1 Tejido urbano discontinuo | 1.753,97 → 1.753,33 | 165,10 → 119,82 | 1.396,49 → 1.326,34 |
+| 2 Territorios agrícolas | 1.154,97 → 1.027,12 | 35,86 → 21,02 | 616,54 → 537,88 |
+| 3 Bosques y vegetación herbácea/arbustiva | 1.726,57 → 1.810,21 | 274,99 → 332,77 | 1.192,81 → 1.323,63 |
+| 4 Aguas continentales | 4,42 → 0,64 | 0,66 → 0,56 | — |
+| 5 Tierras desnudas y degradadas | 18,99 → 41,10 | 3,50 → 2,49 | 43,37 → 53,28 |
+
+**Crecimiento de la clase urbana 2022 → 2026:**
+
+| Cuenca | Urbano (0 + 1) 2022 → 2026 | Δ ha | Δ % (relativo) | Δ puntos de la cuenca | Continuo (0) Δ | Discontinuo (1) Δ |
+|---|---|---|---|---|---|---|
+| La Iguana | 2.162,23 → 2.188,12 | **+25,89** | **+1,20 %** | +0,51 | +26,53 ha (+6,5 %) | −0,64 ha (−0,04 %) |
+| V1 | 187,01 → 145,18 | **−41,83** | **−22,37 %** | −8,33 | +3,45 ha (+15,7 %) | −45,28 ha (−27,4 %) |
+| V2 | 1.658,71 → 1.596,66 | **−62,05** | **−3,74 %** | −1,77 | +8,10 ha (+3,1 %) | −70,15 ha (−5,0 %) |
+
+**Contraste 2022: urbano SIATA frente a CORINE 1.x de la capa AMVA 2022-2023** (ha y % de la cuenca):
+
+| | La Iguana | V1 | V2 |
+|---|---|---|---|
+| SIATA 2022, urbano (0 + 1) | 2.162,23 (42,67 %) | 187,01 (37,25 %) | 1.658,71 (47,23 %) |
+| AMVA, suma de clases 1.x | 1.662,62 (32,81 %) | 142,24 (28,33 %) | 1.042,88 (29,70 %) |
+| — de ellas 1.1.1 + 1.1.2 | 1.589,76 (31,37 %) | 123,49 (24,60 %) | 1.013,82 (28,87 %) |
+| — resto de 1.x | 1.2.1: 13,97 · 1.2.2: 30,08 · 1.3.1: 17,41 · 1.4.1: 10,62 · 1.4.2: 0,78 | 1.4.1: 18,75 | 1.2.1: 1,97 · 1.4.1: 27,09 |
+| SIATA − AMVA 1.x | +499,61 (+30 %) | +44,77 (+31 %) | +615,83 (+59 %) |
+| Solape (SIATA urbano ∩ AMVA 1.x) | 1.488,99 (90 % de AMVA 1.x) | 123,16 (87 %) | 934,39 (90 %) |
+| 1.1.1 SIATA / AMVA | 408,25 / 1.125,69 | 21,91 / 83,86 | 262,22 / 357,87 |
+| 1.1.2 SIATA / AMVA | 1.753,97 / 464,07 | 165,10 / 39,63 | 1.396,49 / 655,95 |
+
+La suma AMVA 1.x reproduce el "Urbano" de §5.1 (32,8 / 28,4 / 29,8 %). Esta lectura no propone umbral ni cambio de CN:
+- **SIATA 2022 da entre un 30 % y un 59 % más de área urbana que AMVA 1.x.** Contiene casi toda la mancha AMVA (87-90 % de solape) y le añade borde periurbano clasificado como discontinuo.
+- **La partición continuo / discontinuo está invertida entre las dos fuentes.** SIATA pone la mayor parte de la superficie urbana en 1.1.2; AMVA la pone en 1.1.1 en La Iguana y V1. En TR-55 esas clases van a filas distintas (comercial 85 % frente a residencial 65 %), así que la diferencia no es solo de área.
+- **El cambio 2022 → 2026 en V1 y V2 es negativo, y viene casi entero del tejido discontinuo**, que pasa a bosques o vegetación. El continuo crece en las tres cuencas.
+- El documento fuente advierte que los dos tejidos y los pares agrícola–bosque se confunden de forma sistemática. Los cambios del orden del error de clasificación (~0,79 de exactitud para el discontinuo) deben verificarse antes de leerlos como cambios reales.
+- En La Iguana el crecimiento neto es +1,2 % en cuatro años.
 
 ---
 
@@ -682,3 +826,8 @@ Regla común de R4: una unidad, un commit. Caso de control: La Iguana con `--cn 
   - El IGAC se copió a una carpeta temporal para regenerar ahí su `.shx`. La GDB de Zonificación se copió también, para descartar que el problema fuera la ruta con tilde.
   - Cuencas regeneradas con el mismo comando, con SHA-256 iguales a la línea base.
   - Evidencia en `docs/hidrologia/R4_C3/`: `verificar_manifiestos.py`, `dominios.py`, `unidades_suelo.py`, `perfiles_pomca.py`, `calcular_c3_0b.py` y `salidas/c3_0b/`. Ver el README.
+- **C3-3b (2026-12-07):**
+  - Se leyeron solo `SUELOS_POMCA_ABURRA` (capas `Suelo`, `PuntoMuestreoSuelo` y `GDB_Items`) y `COBERTURA_SIATA_LCLU` (con su manifiesto verificado), más la capa AMVA. No se escribió en `D:\HidroFlow`.
+  - Las cuencas se regeneraron en una carpeta temporal fuera del repo, con los SHA-256 de la línea base.
+  - Cambios en datos: `HF_FUENTES_CN` v1.2 (fuente SIATA de contraste y `sha256_contenido` regenerado) y sus pruebas. **`HF_HSG_UCS.json` y el CN del motor no cambian.**
+  - Evidencia: `ficha_unidades_pomca.py`, `siata_coberturas.py` y `salidas/c3_3b/`.

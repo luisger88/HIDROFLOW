@@ -1,0 +1,1 @@
+COBERTURA_SIATA_LCLU: 11 en manifiesto | OK 11 | distintos 0 | faltan 0 | .lock ignorados 0 | extra (no .lock) 0

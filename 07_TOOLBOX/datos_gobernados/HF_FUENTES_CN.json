@@ -1,10 +1,11 @@
 {
   "identificador": "HF_FUENTES_CN",
-  "version": "1.1",
-  "unidad": "R4-C3-1; revisión R4-C3-2 (decisión 19)",
-  "fecha": "2026-12-06",
-  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.0, §4.1, §4.2.1 y decisiones 5, 6, 7, 14 y 19 de §7.1",
+  "version": "1.2",
+  "unidad": "R4-C3-1; revisión R4-C3-2 (decisión 19); revisión R4-C3-3b (fuente SIATA de contraste)",
+  "fecha": "2026-12-07",
+  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.0, §4.1, §4.2.1, §7.6 y decisiones 5, 6, 7, 14 y 19 de §7.1",
   "cambios": [
+    {"version": "1.2", "unidad": "R4-C3-3b", "decision": null, "cambio": "Registrada la serie SIATA 'Coberturas del Suelo' 2019-2026 (DOI 10.83041/DPUYLE, v1.1) como cobertura de contraste (cobertura_siata_lclu_2019_2026). Seis clases adaptadas de CORINE: no sirve para las filas TR-55 y no entra en el CN. La admisibilidad la calcula el validador"},
     {"version": "1.1", "unidad": "R4-C3-2", "decision": "19", "cambio": "El respaldo de cobertura pasa de IDEAM CLC 2020 (cobertura_ideam_clc_2020, eliminada: no estaba en disco y no aporta frente a la versión 2024 con la misma leyenda) a IDEAM Cobertura de la Tierra 100K Periodo 2024 (cobertura_ideam_clc_2024). Motivo: para diseño se usa la cobertura oficial más reciente"},
     {"version": "1.1", "unidad": "R4-C3-2", "decision": null, "cambio": "Registrada como descartada la capa Coberturas_de_la_Tierra_2023_SI_Escala_1_25000 (cobertura_sinchi_2023_amazonia): fuera del dominio (Amazonía, SINCHI)"}
   ],
@@ -108,6 +109,73 @@
       "pendiente": "Registrar la descarga (Esri Living Atlas: URL, versión y fecha; licencia CC BY 4.0)",
       "condiciones": [],
       "notas": ""
+    },
+    {
+      "id": "cobertura_siata_lclu_2019_2026",
+      "componente": "cobertura",
+      "rol": "contraste",
+      "nombre": "SIATA, Coberturas del Suelo del Valle de Aburrá, serie anual 2019-2026 (Sentinel-2 + XGBoost, 6 clases adaptadas de CORINE Land Cover Colombia)",
+      "entidad": "SIATA (Sistema de Alerta Temprana de Medellín y el Valle de Aburrá), Área Metropolitana del Valle de Aburrá (AMVA)",
+      "documento_fuente": {"archivo": "COBERTURA_SIATA_LCLU/Generalidades_Coberturas_ValleAburra.pdf", "sha256": "3e0e89ff3367b4ba3df2b6d4cc1215fb4a75e7748f2cc598f26646be4fa55823", "tipo": "Generalidades, Repositorio de Datos, código P-GAA-SIATA-107, versión 01 (12 páginas): método, leyenda (tabla 2), campos (tabla 3) y desempeño temático (tablas 4 y 5)"},
+      "dataset": {
+        "repositorio": "Repositorio de Datos SIATA (Dataverse)",
+        "titulo": "Coberturas del Suelo",
+        "doi": "10.83041/DPUYLE",
+        "version": "1.1",
+        "estado": "RELEASED",
+        "publicado": "2026-10-05",
+        "depositado": "2026-09-25",
+        "autor": "SIATA (afiliación AMVA)",
+        "metadatos": ["COBERTURA_SIATA_LCLU/SIATA_Coberturas_DPUYLE_metadatos.json", "COBERTURA_SIATA_LCLU/SIATA_Coberturas_DPUYLE_metadatos_api.json"],
+        "condicion_de_uso": "Citar el dataset (SIATA, AMVA, Coberturas del Suelo, Repositorio de Datos SIATA, doi:10.83041/DPUYLE, v1.1)"
+      },
+      "escala_o_resolucion": "1:25.000 (escala de representación); origen ráster Sentinel-2 de 10 m",
+      "anio": "2019-2026 (un mapa por año)",
+      "crs": "EPSG:4326 (WGS 84 geográficas / CRS84)",
+      "leyenda": "6 clases (campo Codigo 0-5; Corine): 0 Tejido urbano continuo (1.1.1), 1 Tejido urbano discontinuo (1.1.2), 2 Territorios agrícolas (2), 3 Bosques y áreas con vegetación herbácea y/o arbustiva (3.1 – 3.2), 4 Aguas continentales (5.1), 5 Tierras desnudas y degradadas (3.3.3). No es CORINE nivel 3 completo: no distingue industrial, red vial, zonas verdes, pastos, cultivos ni condición hidrológica",
+      "metodo": "Mosaico anual por mediana de Sentinel-2 MSI (COPERNICUS/S2_SR_HARMONIZED) con máscara SCL; predictores B4, B8, B12, NDVI y BSI; XGBoost (multi:softprob) por píxel; corrección temporal con modelo oculto de Markov (Viterbi) sobre la serie completa; vectorización tras filtro de generalización y unidad mínima cartografiable",
+      "exactitud": {
+        "puntos_validacion": 2720,
+        "global": {"2019": 0.863, "2021": 0.897, "2023": 0.876, "2025": 0.835},
+        "kappa": {"2019": 0.831, "2021": 0.874, "2023": 0.848, "2025": 0.796},
+        "f1_macro": {"2019": 0.872, "2021": 0.889, "2023": 0.868, "2025": 0.808},
+        "por_clase": "Exactitud del productor y del usuario por clase y año validado (tabla 5 del documento); el documento no reporta F1 por clase",
+        "anios_validados": ["2019", "2021", "2023", "2025"]
+      },
+      "campos": ["Codigo", "Cobertura", "Corine", "Fecha", "Area_ha", "Perim_km", "Municipio", "Metodo", "Escala", "fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity"],
+      "cobertura_dominio_idf_pct": null,
+      "ubicacion": "HIDROFLOW_DATA_ROOT",
+      "archivos": [
+        {"archivo": "COBERTURA_SIATA_LCLU/Generalidades_Coberturas_ValleAburra.pdf", "bytes": 930798, "sha256": "3e0e89ff3367b4ba3df2b6d4cc1215fb4a75e7748f2cc598f26646be4fa55823"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2019_amva.geojson", "bytes": 40954186, "sha256": "7a06e0d8087b0309742399c73029ae9fd8ecf41901171d99adb2bdde3facdbaa"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2020_amva.geojson", "bytes": 42493385, "sha256": "6f37de949cd914bb732270839f343db03a96147cd78eec70dc6fbbfe27a0400e"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2021_amva.geojson", "bytes": 40300345, "sha256": "da7d91479c2f5a19d5b61e1fa85b74b51a1febdaf764eb39b3aaa99b9f324a1f"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2022_amva.geojson", "bytes": 40815514, "sha256": "de8716cfc48c958475bc2d9a168798bd75737a3614b99826f92cb3304b427b8f"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2023_amva.geojson", "bytes": 41457967, "sha256": "0747ab5b00920d160f86586f1f0270987f3ebf2721769cc2ba4d82f0a286409e"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2024_amva.geojson", "bytes": 41647113, "sha256": "0f450311996b664b0d559e78c57fbd0b05d56a81bd95e94dcf969db99f4896c7"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2025_amva.geojson", "bytes": 42886708, "sha256": "2455e5b1dbcd829b674c82400279249297645f14994e2789df342ddc8d2e4700"},
+        {"archivo": "COBERTURA_SIATA_LCLU/LCLU_ValleAburra_2026_amva.geojson", "bytes": 42852741, "sha256": "49a3cdc80880d55c5be67a31bcdfe7192ef58a6b44f050bb720510ddfd936967"},
+        {"archivo": "COBERTURA_SIATA_LCLU/SIATA_Coberturas_DPUYLE_metadatos.json", "bytes": 10172, "sha256": "39abf17aec7022ef52800f3c40ed27eaf90c892fd906c5a9e189b49a91b9a554"},
+        {"archivo": "COBERTURA_SIATA_LCLU/SIATA_Coberturas_DPUYLE_metadatos_api.json", "bytes": 17077, "sha256": "dfad4687095c9643fd6f65e70243a6b02c9993dc52ef75be2f65dd4ec49da425"}
+      ],
+      "manifiesto": {"archivo": "COBERTURA_SIATA_LCLU/MANIFIESTO_SHA256.csv", "sha256": "ec512f73c1a4512321c6d2cf003d93cf55c3e37e1bbe2f68a0cd57a2bdd6ae9f", "filas": 11, "verificacion": "R4-C3-3b (2026-12-07): 11 coinciden (SHA-256 y tamaño, verificar_manifiestos.py); el MD5 de los 9 archivos de datos coincide con el checksum de la API del Dataverse"},
+      "bloqueos": [],
+      "estado": "admisible_con_condiciones",
+      "admisible": true,
+      "motivos_no_admisible": [],
+      "pendiente": "Documento de términos y condiciones publicado (ver observaciones)",
+      "condiciones": [
+        "Solo contraste (rol): 6 clases adaptadas de CORINE, sin filas TR-55; no entra en el CN ni sustituye a la cobertura principal o de respaldo (producir_hsg solo acepta principal o respaldo)",
+        "Citar el dataset (condición de uso publicada en el Dataverse)",
+        "Áreas en un CRS proyectado (EPSG:32618), no el campo Area_ha; el documento advierte que los cambios del orden del error de clasificación deben leerse con cautela y recomienda agregar tejido urbano continuo y discontinuo para la expansión urbana",
+        "Análisis multitemporal con la serie completa de una misma descarga (la corrección temporal HMM puede ajustar años anteriores al publicarse uno nuevo)"
+      ],
+      "observaciones": [
+        "termsOfUse del Dataverse remite a un documento de términos alojado en otro dataset en borrador (doi:10.83041/1CJGDM, version=DRAFT) que no está publicado: no se pudo leer el texto completo de las condiciones. La única condición verificable es citar el dataset",
+        "El encabezado del documento fuente trae 'Fecha: 2024/11/25', anterior a la serie que describe (hasta 2026) y a su aprobación (2026/10/01)",
+        "Solo se validaron 2019, 2021, 2023 y 2025; los demás años se dan por representados"
+      ],
+      "notas": "Registro de R4-C3-3b (2026-12-07). Contraste de crecimiento urbano por cuenca: docs/hidrologia/R4_C3/siata_coberturas.py y diagnóstico §7.6"
     },
     {
       "id": "cobertura_sinchi_2023_amazonia",
@@ -295,5 +363,5 @@
       "notas": "GDB vacía: solo tablas de sistema, sin clases ni dominios (diagnóstico §4.2.1)"
     }
   ],
-  "sha256_contenido": "5d0f1cb4b7c047a88dd4ff348f3b4d16c0ac5bc750cadbd6b381135e4cad910f"
+  "sha256_contenido": "e38859b4902fc5629f18a09c38f571cc36bb330adcac18c264c806dc8fb0f4cc"
 }
