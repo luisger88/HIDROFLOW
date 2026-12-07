@@ -1,0 +1,502 @@
+{
+ "dominio_idf_km2": 996.4,
+ "POMCA": {
+  "n": 742,
+  "dominio_idf_cubierto_pct": 80.4,
+  "cuencas": {
+   "IGUANA": {
+    "area_km2": 50.6718,
+    "cubierto_pct": 99.86,
+    "unidades": [
+     {
+      "clave": "MKA",
+      "pct": 72.58,
+      "OBSERV": "MKA",
+      "ID_UN_GEOM": "MS-fv2",
+      "SIMB_U_CAR": "MSfv-2 f2",
+      "RES_TAX_UC": "tipic hapludands tipic fulvudands",
+      "CARACT_SUE": "modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "AKB",
+      "pct": 13.93,
+      "OBSERV": "AKB",
+      "ID_UN_GEOM": "Alc-2",
+      "SIMB_U_CAR": "Alc-2 g2",
+      "RES_TAX_UC": "andic dystrudepts  tipic hapludands",
+      "CARACT_SUE": "mod profundos acidos desaturados fertilidad baja",
+      "CARACT_TR": "lomas y colinas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "(vacío)",
+      "pct": 9.85,
+      "OBSERV": " ",
+      "ID_UN_GEOM": "ME-a2",
+      "SIMB_U_CAR": "ZU",
+      "RES_TAX_UC": " ",
+      "CARACT_SUE": " ",
+      "CARACT_TR": " ",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MQA",
+      "pct": 3.37,
+      "OBSERV": "MQA",
+      "ID_UN_GEOM": "Alc-1",
+      "SIMB_U_CAR": "ME-fv1 d2",
+      "RES_TAX_UC": "typic hapludands tipic dystrudepts",
+      "CARACT_SUE": "moderadamente  profundos, acidos baja fertilidad",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MKB",
+      "pct": 0.07,
+      "OBSERV": "MKB",
+      "ID_UN_GEOM": "MS-fv2",
+      "SIMB_U_CAR": "MSfv-3 d2",
+      "RES_TAX_UC": "lithic hapludands tipic haplfibrist",
+      "CARACT_SUE": "superficales, organicos muy acidos desaturados",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MQE",
+      "pct": 0.07,
+      "OBSERV": "MQE",
+      "ID_UN_GEOM": "ME-a2",
+      "SIMB_U_CAR": "ME-a2 d2",
+      "RES_TAX_UC": "humic  dystrudepts oxic dystrudepts",
+      "CARACT_SUE": "moderadamente profundos acidos desaturados baja fertilidad",
+      "CARACT_TR": "glacis y coluvios",
+      "CL_HIDROL": "10503.0"
+     }
+    ]
+   },
+   "V1": {
+    "area_km2": 5.0202,
+    "cubierto_pct": 99.76,
+    "unidades": [
+     {
+      "clave": "MKA",
+      "pct": 45.42,
+      "OBSERV": "MKA",
+      "ID_UN_GEOM": "MS-fv2",
+      "SIMB_U_CAR": "MSfv-2 c",
+      "RES_TAX_UC": "tipic hapludands tipic fulvudands",
+      "CARACT_SUE": "modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MQB",
+      "pct": 37.37,
+      "OBSERV": "MQB",
+      "ID_UN_GEOM": "ZU",
+      "SIMB_U_CAR": "ME-fv2 g2",
+      "RES_TAX_UC": "typic dystrudepts humic dystrudepts",
+      "CARACT_SUE": "moderadamente profundos acidos desaturados baja fertilidad",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "(vacío)",
+      "pct": 11.68,
+      "OBSERV": " ",
+      "ID_UN_GEOM": "ME-a2",
+      "SIMB_U_CAR": "ZU",
+      "RES_TAX_UC": " ",
+      "CARACT_SUE": " ",
+      "CARACT_TR": " ",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MQD",
+      "pct": 5.29,
+      "OBSERV": "MQD",
+      "ID_UN_GEOM": "MS-fv2",
+      "SIMB_U_CAR": "ME-a1 e2",
+      "RES_TAX_UC": "humic  dystrudepts oxic dystrudepts",
+      "CARACT_SUE": "moderadamente profundos acidos desaturados baja fertilidad",
+      "CARACT_TR": "glacis y coluvios",
+      "CL_HIDROL": "10503.0"
+     }
+    ]
+   },
+   "V2": {
+    "area_km2": 35.1171,
+    "cubierto_pct": 99.63,
+    "unidades": [
+     {
+      "clave": "MKA",
+      "pct": 75.28,
+      "OBSERV": "MKA",
+      "ID_UN_GEOM": "Alc-1",
+      "SIMB_U_CAR": "MSfv-2 a",
+      "RES_TAX_UC": "tipic hapludands tipic fulvudands",
+      "CARACT_SUE": "modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MQB",
+      "pct": 11.28,
+      "OBSERV": "MQB",
+      "ID_UN_GEOM": "ZU",
+      "SIMB_U_CAR": "ME-fv2 g2",
+      "RES_TAX_UC": "typic dystrudepts humic dystrudepts",
+      "CARACT_SUE": "moderadamente profundos acidos desaturados baja fertilidad",
+      "CARACT_TR": "filas y vigas",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "(vacío)",
+      "pct": 10.19,
+      "OBSERV": " ",
+      "ID_UN_GEOM": "ME-a2",
+      "SIMB_U_CAR": "ZU",
+      "RES_TAX_UC": " ",
+      "CARACT_SUE": " ",
+      "CARACT_TR": " ",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MQD",
+      "pct": 1.95,
+      "OBSERV": "MQD",
+      "ID_UN_GEOM": "MS-fv2",
+      "SIMB_U_CAR": "ME-a1 e2",
+      "RES_TAX_UC": "humic  dystrudepts oxic dystrudepts",
+      "CARACT_SUE": "moderadamente profundos acidos desaturados baja fertilidad",
+      "CARACT_TR": "glacis y coluvios",
+      "CL_HIDROL": "10503.0"
+     },
+     {
+      "clave": "MKD",
+      "pct": 0.92,
+      "OBSERV": "MKD",
+      "ID_UN_GEOM": "MS-v1",
+      "SIMB_U_CAR": "MS-v1 a",
+      "RES_TAX_UC": "typic endoaquepts typic dystrudepts",
+      "CARACT_SUE": "superficiales nivel freatico alto acidos mal drenados",
+      "CARACT_TR": "vegas y sobrevegas",
+      "CL_HIDROL": "10503.0"
+     }
+    ]
+   }
+  }
+ },
+ "IGAC": {
+  "n": 6250,
+  "dominio_idf_cubierto_pct": 100.0,
+  "cuencas": {
+   "IGUANA": {
+    "area_km2": 50.6718,
+    "cubierto_pct": 100.0,
+    "unidades": [
+     {
+      "clave": "TEe2",
+      "pct": 42.02,
+      "UCS": "TE",
+      "UCS_F": "TEe2",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "YAe1",
+      "pct": 15.15,
+      "UCS": "YA",
+      "UCS_F": "YAe1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Templado húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas ígneas (cuarzodioritas y granodioritas) y depósitos de cenizas volcánicas",
+      "CARACT": "Profundos, bien drenados, texturas medias y finas, erosión ligera y moderada, fertilidad baja, reacción muy fuerte a fuertemente ácida",
+      "COMPONENTE": "Asociación Yarumal: Typic Hapludands; Humic Dystrudepts; Typic Dystrudepts; Hydric Fulvudands; Oxic Dystrudepts; Typic Kandiudults",
+      "PORCENTAJE": "35, 25, 25, 5, 5, 5"
+     },
+     {
+      "clave": "ZLf1",
+      "pct": 12.05,
+      "UCS": "ZL",
+      "UCS_F": "ZLf1",
+      "PAISAJE": "Altiplanicie",
+      "CLIMA": "Frío húmedo y frío muy húmedo",
+      "TIPO_RELIE": "Lomas y colinas",
+      "LITO": "Rocas ígneas (granitos, cuarzo dioritas, granodioritas) con cobertura discontinua de cenizas volcánicas",
+      "CARACT": "Profundos, drenaje natural moderado a bueno, texturas variadas, fertilidad muy baja, fertilidad muy baja erosión ligera a severa",
+      "COMPONENTE": "Asociación Zulaibar: Andic Dystrudepts; Typic Dystrudepts; Humic Dystrudepts; Typic Hapludands; Typic Placudands; Oxic Dystrudepts",
+      "PORCENTAJE": "35, 30, 20, 5, 5, 5"
+     },
+     {
+      "clave": "ZU",
+      "pct": 11.8,
+      "UCS": "ZU",
+      "UCS_F": "ZU",
+      "PAISAJE": "Zona urbana",
+      "CLIMA": "Zona urbana",
+      "TIPO_RELIE": "Zona urbana",
+      "LITO": "Zona urbana",
+      "CARACT": "Zona urbana",
+      "COMPONENTE": "Zona urbana",
+      "PORCENTAJE": "Zona urbana"
+     },
+     {
+      "clave": "TEf1",
+      "pct": 9.88,
+      "UCS": "TE",
+      "UCS_F": "TEf1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "TEd1",
+      "pct": 6.72,
+      "UCS": "TE",
+      "UCS_F": "TEd1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "YAd1",
+      "pct": 1.88,
+      "UCS": "YA",
+      "UCS_F": "YAd1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Templado húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas ígneas (cuarzodioritas y granodioritas) y depósitos de cenizas volcánicas",
+      "CARACT": "Profundos, bien drenados, texturas medias y finas, erosión ligera y moderada, fertilidad baja, reacción muy fuerte a fuertemente ácida",
+      "COMPONENTE": "Asociación Yarumal: Typic Hapludands; Humic Dystrudepts; Typic Dystrudepts; Hydric Fulvudands; Oxic Dystrudepts; Typic Kandiudults",
+      "PORCENTAJE": "35, 25, 25, 5, 5, 5"
+     },
+     {
+      "clave": "LLd",
+      "pct": 0.36,
+      "UCS": "LL",
+      "UCS_F": "LLd",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Muy frío y muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas ígneas y metamórficas con cobertura de cenizas volcánicas y materia orgánica en las zonas depresionales",
+      "CARACT": "Superficiales y muy superficiales, bien y pobremente drenados, texturas medias y material orgánico, reacción muy fuerte a fuertemente ácida, alto contenido de aluminio, fertilidad baja",
+      "COMPONENTE": "Asociación Llano Largo: Lithic Hapludands; Typic Haplosaprists; Afloramientos rocosos",
+      "PORCENTAJE": "50, 35, 15"
+     },
+     {
+      "clave": "YAe2",
+      "pct": 0.14,
+      "UCS": "YA",
+      "UCS_F": "YAe2",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Templado húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas ígneas (cuarzodioritas y granodioritas) y depósitos de cenizas volcánicas",
+      "CARACT": "Profundos, bien drenados, texturas medias y finas, erosión ligera y moderada, fertilidad baja, reacción muy fuerte a fuertemente ácida",
+      "COMPONENTE": "Asociación Yarumal: Typic Hapludands; Humic Dystrudepts; Typic Dystrudepts; Hydric Fulvudands; Oxic Dystrudepts; Typic Kandiudults",
+      "PORCENTAJE": "35, 25, 25, 5, 5, 5"
+     }
+    ]
+   },
+   "V1": {
+    "area_km2": 5.0202,
+    "cubierto_pct": 100.0,
+    "unidades": [
+     {
+      "clave": "NQf3",
+      "pct": 70.59,
+      "UCS": "NQ",
+      "UCS_F": "NQf3",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Templado húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas ígneas (serpentinas) y depósitos de cenizas volcánicas",
+      "CARACT": "Profundos, bien drenados, texturas finas a medias, erosión ligera a severa, fertilidad muy baja a moderada",
+      "COMPONENTE": "Asociación Niquía: Typic Dystrudepts; Typic Udorthents; Typic Fulvudands",
+      "PORCENTAJE": "50, 30, 20"
+     },
+     {
+      "clave": "TEd1",
+      "pct": 15.21,
+      "UCS": "TE",
+      "UCS_F": "TEd1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "ZU",
+      "pct": 12.5,
+      "UCS": "ZU",
+      "UCS_F": "ZU",
+      "PAISAJE": "Zona urbana",
+      "CLIMA": "Zona urbana",
+      "TIPO_RELIE": "Zona urbana",
+      "LITO": "Zona urbana",
+      "CARACT": "Zona urbana",
+      "COMPONENTE": "Zona urbana",
+      "PORCENTAJE": "Zona urbana"
+     },
+     {
+      "clave": "TEb",
+      "pct": 1.69,
+      "UCS": "TE",
+      "UCS_F": "TEb",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     }
+    ]
+   },
+   "V2": {
+    "area_km2": 35.1171,
+    "cubierto_pct": 100.0,
+    "unidades": [
+     {
+      "clave": "TEf1",
+      "pct": 24.85,
+      "UCS": "TE",
+      "UCS_F": "TEf1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "TEd2",
+      "pct": 23.49,
+      "UCS": "TE",
+      "UCS_F": "TEd2",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "NQf3",
+      "pct": 18.38,
+      "UCS": "NQ",
+      "UCS_F": "NQf3",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Templado húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas ígneas (serpentinas) y depósitos de cenizas volcánicas",
+      "CARACT": "Profundos, bien drenados, texturas finas a medias, erosión ligera a severa, fertilidad muy baja a moderada",
+      "COMPONENTE": "Asociación Niquía: Typic Dystrudepts; Typic Udorthents; Typic Fulvudands",
+      "PORCENTAJE": "50, 30, 20"
+     },
+     {
+      "clave": "TEb",
+      "pct": 13.62,
+      "UCS": "TE",
+      "UCS_F": "TEb",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "ZU",
+      "pct": 11.26,
+      "UCS": "ZU",
+      "UCS_F": "ZU",
+      "PAISAJE": "Zona urbana",
+      "CLIMA": "Zona urbana",
+      "TIPO_RELIE": "Zona urbana",
+      "LITO": "Zona urbana",
+      "CARACT": "Zona urbana",
+      "COMPONENTE": "Zona urbana",
+      "PORCENTAJE": "Zona urbana"
+     },
+     {
+      "clave": "TEe2",
+      "pct": 2.79,
+      "UCS": "TE",
+      "UCS_F": "TEe2",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "TEd1",
+      "pct": 2.69,
+      "UCS": "TE",
+      "UCS_F": "TEd1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "TEc1",
+      "pct": 1.49,
+      "UCS": "TE",
+      "UCS_F": "TEc1",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     },
+     {
+      "clave": "TEf2",
+      "pct": 1.43,
+      "UCS": "TE",
+      "UCS_F": "TEf2",
+      "PAISAJE": "Montaña",
+      "CLIMA": "Frío húmedo a muy húmedo",
+      "TIPO_RELIE": "Filas y vigas",
+      "LITO": "Rocas metamórficas (esquistos, neisses) con cobertura de cenizas volcánicas",
+      "CARACT": "Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada",
+      "COMPONENTE": "Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands",
+      "PORCENTAJE": "35, 25, 20, 5, 5, 5, 5"
+     }
+    ]
+   }
+  }
+ }
+}

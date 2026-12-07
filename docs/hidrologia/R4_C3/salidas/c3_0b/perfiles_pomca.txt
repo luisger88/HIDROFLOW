@@ -1,0 +1,47 @@
+OBSERV  dren           prof   
+AKA     Bien drenado   50-75      1
+                       <25        1
+        Excesivo       75-100     2
+AKB     Moderado       100-150    1
+                       75-100     1
+AKC     Mod. excesivo  75-100     4
+AKD     Bien drenado   <25        1
+        Pobre          <25        1
+MKA     Bien drenado   100-150    1
+                       75-100     3
+MKB     Bien drenado   25-50      1
+                       50-75      1
+MKC     Bien drenado   75-100     2
+        Mod. excesivo  75-100     2
+MKD     Bien drenado   100-150    1
+                       25-50      2
+                       <25        1
+        Moderado       25-50      1
+MLA     Bien drenado   75-100     1
+        Moderado       25-50      1
+MQA     Bien drenado   100-150    1
+                       25-50      2
+                       50-75      1
+                       <25        1
+        Excesivo       75-100     2
+MQB     Excesivo       100-150    2
+MQC     Bien drenado   50-75      1
+                       75-100     1
+        Mod. excesivo  75-100     1
+MQD     Bien drenado   25-50      1
+                       75-100     1
+MQE     Bien drenado   100-150    1
+                       25-50      1
+MQF     Bien drenado   <25        1
+
+perfiles dentro de las cuencas:
+   cuenca ID_PER_SUE OBSERV                                   COMP_TAXO          dren    prof
+29     V2      LV-08    MKA  Typic  Hapludands familia medial isomésico  Bien drenado  75-100
+
+resumen prof. efectiva en unidades MKA/AKB/MQA (asignadas B):
+prof
+75-100     6
+100-150    3
+25-50      2
+50-75      1
+<25        1

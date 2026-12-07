@@ -1,0 +1,366 @@
+{
+ "catalogo": {
+  "urbano_comercial_85": {
+   "A": 89,
+   "B": 92,
+   "C": 94,
+   "D": 95
+  },
+  "urbano_residencial_65": {
+   "A": 77,
+   "B": 85,
+   "C": 90,
+   "D": 92
+  },
+  "bosque_buena": {
+   "A": 30,
+   "B": 55,
+   "C": 70,
+   "D": 77
+  },
+  "matorral_buena": {
+   "A": 30,
+   "B": 48,
+   "C": 65,
+   "D": 73
+  },
+  "pastos_buena": {
+   "A": 39,
+   "B": 61,
+   "C": 74,
+   "D": 80
+  },
+  "pastos_pobre": {
+   "A": 68,
+   "B": 79,
+   "C": 86,
+   "D": 89
+  },
+  "cultivos_SR_buena": {
+   "A": 67,
+   "B": 78,
+   "C": 85,
+   "D": 89
+  },
+  "suelo_desnudo": {
+   "A": 77,
+   "B": 86,
+   "C": 91,
+   "D": 94
+  },
+  "agua": {
+   "A": 98,
+   "B": 98,
+   "C": 98,
+   "D": 98
+  }
+ },
+ "n3_a_fila": {
+  "Tejido urbano continuo": "urbano_comercial_85",
+  "Tejido urbano discontinuo": "urbano_residencial_65",
+  "Zonas industriales o comerciales": "urbano_comercial_85",
+  "Red vial, ferroviaria y terrenos asociados": "urbano_comercial_85",
+  "Zonas verdes urbanas": "pastos_buena",
+  "Instalaciones recreativa": "pastos_buena",
+  "Zonas de extracción minera": "suelo_desnudo",
+  "Tierras desnudas y degradadas": "suelo_desnudo",
+  "Afloramientos rocosos": "suelo_desnudo",
+  "Pastos limpios": "pastos_buena",
+  "Pastos arbolados": "pastos_buena",
+  "Pastos enmalezados": "pastos_buena",
+  "Herbazal": "pastos_buena",
+  "Mosaico de pastos y cultivos": "pastos_buena",
+  "Mosaico de pastos con espacios naturales": "pastos_buena",
+  "Mosaico de cultivos, pastos y espacios naturales": "pastos_buena",
+  "Mosaico de cultivos y espacios naturales": "cultivos_SR_buena",
+  "Mosaico de cultivos": "cultivos_SR_buena",
+  "Cultivos permanentes herbáceos": "cultivos_SR_buena",
+  "Cultivos permanentes arbustivos": "cultivos_SR_buena",
+  "Bosque denso": "bosque_buena",
+  "Bosque abierto": "bosque_buena",
+  "Bosque fragmentado": "bosque_buena",
+  "Bosque de galería y ripario": "bosque_buena",
+  "Plantación forestal": "bosque_buena",
+  "Vegetación secundaria o en transición": "matorral_buena",
+  "Arbustal": "matorral_buena"
+ },
+ "hsg_pomca": {
+  "MKA": [
+   "B",
+   "Typic Hapludands + Typic Fulvudands; mod. profundos; texturas medias (cenizas)"
+  ],
+  "AKB": [
+   "B",
+   "Andic Dystrudepts + Typic Hapludands; mod. profundos; sin textura → ándico, Ksat alto (dudoso B/C)"
+  ],
+  "MQA": [
+   "B",
+   "Typic Hapludands + Typic Dystrudepts; mod. profundos; Andisol dominante (dudoso B/C)"
+  ],
+  "MQB": [
+   "B",
+   "Typic + Humic Dystrudepts; mod. profundos; perfiles POMCA 2/2 excesivamente drenados, 100-150 cm (decisión BIAR 4, 2026-12-06: manda la evidencia de los perfiles; C solo como sensibilidad)"
+  ],
+  "MQD": [
+   "C",
+   "Humic + Oxic Dystrudepts; mod. profundos; sin textura → conservador (dudoso B/C)"
+  ],
+  "MQE": [
+   "C",
+   "Humic + Oxic Dystrudepts; mod. profundos; sin textura → conservador (dudoso B/C)"
+  ],
+  "MKB": [
+   "D",
+   "Lithic Hapludands + Haplofibrists; superficiales, orgánicos → contacto lítico < 50 cm"
+  ],
+  "MKD": [
+   "D",
+   "Typic Endoaquepts + Typic Dystrudepts; superficiales, nivel freático alto, mal drenados (C/D → D)"
+  ]
+ },
+ "hsg_igac": {
+  "TE": [
+   "B",
+   "As. Tequendamita: Hapludands/Fulvudands dominantes; prof. a mod. prof.; bien drenados; texturas medias"
+  ],
+  "YA": [
+   "C",
+   "As. Yarumal: profundos; bien drenados; texturas medias y finas → capa menos permeable fina"
+  ],
+  "ZL": [
+   "C",
+   "As. Zulaibar: profundos; drenaje moderado a bueno; texturas variadas → conservador (dudoso B/C)"
+  ],
+  "NQ": [
+   "C",
+   "As. Niquía: profundos; bien drenados; texturas finas a medias"
+  ],
+  "LL": [
+   "D",
+   "As. Llano Largo: superficiales y muy superficiales; Lithic Hapludands, afloramientos"
+  ]
+ },
+ "zu": {
+  "base": "D",
+  "sensibilidad": "C"
+ },
+ "IGUANA": {
+  "area_km2": 50.6718,
+  "POMCA": {
+   "suelo_cubre_pct": 99.86,
+   "cruce_cubre_pct": 99.86,
+   "hsg_pct_de_cuenca": {
+    "B": 89.88,
+    "C": 0.07,
+    "D": 0.07,
+    "ZU": 9.85
+   },
+   "zu_urbano_amva_pct": 92.2,
+   "cn_base_ZU_D": 68.45,
+   "cn_sens_ZU_C": 68.3,
+   "cn_dudosos_menos_restrictivo": 68.45,
+   "cn_dudosos_mas_restrictivo": 70.53,
+   "cn_sens_MQB_C": 68.45,
+   "cn_campo_CL_HIDROL_todo_C": 78.45,
+   "area_pct_fila_hsg": {
+    "bosque_buena|B": 16.16,
+    "bosque_buena|C": 0.0,
+    "bosque_buena|D": 0.26,
+    "cultivos_SR_buena|B": 1.01,
+    "matorral_buena|B": 12.54,
+    "matorral_buena|D": 0.53,
+    "pastos_buena|B": 36.64,
+    "pastos_buena|C": 0.02,
+    "pastos_buena|D": 0.04,
+    "suelo_desnudo|B": 0.49,
+    "urbano_comercial_85|B": 13.98,
+    "urbano_comercial_85|C": 0.04,
+    "urbano_comercial_85|D": 9.09,
+    "urbano_residencial_65|B": 9.17,
+    "urbano_residencial_65|D": 0.0
+   }
+  },
+  "IGAC": {
+   "suelo_cubre_pct": 100.0,
+   "cruce_cubre_pct": 99.99,
+   "hsg_pct_de_cuenca": {
+    "B": 58.62,
+    "C": 29.22,
+    "D": 0.36,
+    "ZU": 11.8
+   },
+   "zu_urbano_amva_pct": 88.4,
+   "cn_base_ZU_D": 72.45,
+   "cn_sens_ZU_C": 72.24,
+   "cn_dudosos_menos_restrictivo": 68.66,
+   "cn_dudosos_mas_restrictivo": 72.45,
+   "area_pct_fila_hsg": {
+    "bosque_buena|B": 8.75,
+    "bosque_buena|C": 6.97,
+    "bosque_buena|D": 0.69,
+    "cultivos_SR_buena|B": 0.72,
+    "cultivos_SR_buena|C": 0.29,
+    "matorral_buena|B": 7.19,
+    "matorral_buena|C": 5.3,
+    "matorral_buena|D": 0.64,
+    "pastos_buena|B": 23.12,
+    "pastos_buena|C": 13.19,
+    "pastos_buena|D": 0.39,
+    "suelo_desnudo|B": 0.44,
+    "suelo_desnudo|C": 0.06,
+    "urbano_comercial_85|B": 10.39,
+    "urbano_comercial_85|C": 2.39,
+    "urbano_comercial_85|D": 10.31,
+    "urbano_residencial_65|B": 8.03,
+    "urbano_residencial_65|C": 1.02,
+    "urbano_residencial_65|D": 0.12
+   }
+  },
+  "envolvente_n3_uniforme": {
+   "A": 51.83,
+   "B": 67.96,
+   "C": 78.44,
+   "D": 83.31
+  }
+ },
+ "V1": {
+  "area_km2": 5.0202,
+  "POMCA": {
+   "suelo_cubre_pct": 99.76,
+   "cruce_cubre_pct": 99.57,
+   "hsg_pct_de_cuenca": {
+    "B": 82.79,
+    "C": 5.29,
+    "ZU": 11.68
+   },
+   "zu_urbano_amva_pct": 99.5,
+   "cn_base_ZU_D": 61.26,
+   "cn_sens_ZU_C": 61.14,
+   "cn_dudosos_menos_restrictivo": 60.8,
+   "cn_dudosos_mas_restrictivo": 67.08,
+   "cn_sens_MQB_C": 67.08,
+   "cn_campo_CL_HIDROL_todo_C": 73.33,
+   "area_pct_fila_hsg": {
+    "bosque_buena|B": 12.15,
+    "matorral_buena|B": 51.07,
+    "matorral_buena|C": 2.23,
+    "matorral_buena|D": 0.06,
+    "pastos_buena|B": 9.78,
+    "urbano_comercial_85|B": 2.7,
+    "urbano_comercial_85|C": 2.41,
+    "urbano_comercial_85|D": 11.67,
+    "urbano_residencial_65|B": 7.26,
+    "urbano_residencial_65|C": 0.67
+   }
+  },
+  "IGAC": {
+   "suelo_cubre_pct": 100.0,
+   "cruce_cubre_pct": 99.81,
+   "hsg_pct_de_cuenca": {
+    "B": 16.91,
+    "C": 70.59,
+    "ZU": 12.5
+   },
+   "zu_urbano_amva_pct": 94.1,
+   "cn_base_ZU_D": 71.43,
+   "cn_sens_ZU_C": 71.26,
+   "cn_dudosos_menos_restrictivo": 71.43,
+   "cn_dudosos_mas_restrictivo": 71.43,
+   "area_pct_fila_hsg": {
+    "bosque_buena|B": 2.66,
+    "bosque_buena|C": 9.63,
+    "matorral_buena|B": 7.79,
+    "matorral_buena|C": 44.71,
+    "matorral_buena|D": 0.74,
+    "pastos_buena|B": 0.42,
+    "pastos_buena|C": 9.41,
+    "urbano_comercial_85|C": 4.96,
+    "urbano_comercial_85|D": 11.78,
+    "urbano_residencial_65|B": 5.89,
+    "urbano_residencial_65|C": 2.02
+   }
+  },
+  "envolvente_n3_uniforme": {
+   "A": 44.48,
+   "B": 60.43,
+   "C": 73.33,
+   "D": 79.36
+  }
+ },
+ "V2": {
+  "area_km2": 35.1171,
+  "POMCA": {
+   "suelo_cubre_pct": 99.63,
+   "cruce_cubre_pct": 99.55,
+   "hsg_pct_de_cuenca": {
+    "B": 86.57,
+    "C": 1.95,
+    "D": 0.92,
+    "ZU": 10.19
+   },
+   "zu_urbano_amva_pct": 96.5,
+   "cn_base_ZU_D": 66.26,
+   "cn_sens_ZU_C": 66.13,
+   "cn_dudosos_menos_restrictivo": 65.99,
+   "cn_dudosos_mas_restrictivo": 67.81,
+   "cn_sens_MQB_C": 67.81,
+   "cn_campo_CL_HIDROL_todo_C": 76.86,
+   "area_pct_fila_hsg": {
+    "bosque_buena|B": 34.81,
+    "bosque_buena|C": 1.08,
+    "bosque_buena|D": 0.54,
+    "cultivos_SR_buena|B": 1.21,
+    "matorral_buena|B": 9.51,
+    "matorral_buena|C": 0.16,
+    "matorral_buena|D": 0.09,
+    "pastos_buena|B": 22.48,
+    "pastos_buena|C": 0.53,
+    "pastos_buena|D": 0.53,
+    "urbano_comercial_85|B": 0.27,
+    "urbano_comercial_85|C": 0.19,
+    "urbano_comercial_85|D": 9.83,
+    "urbano_residencial_65|B": 18.6,
+    "urbano_residencial_65|D": 0.16
+   }
+  },
+  "IGAC": {
+   "suelo_cubre_pct": 100.0,
+   "cruce_cubre_pct": 99.65,
+   "hsg_pct_de_cuenca": {
+    "B": 70.36,
+    "C": 18.38,
+    "ZU": 11.26
+   },
+   "zu_urbano_amva_pct": 88.4,
+   "cn_base_ZU_D": 68.55,
+   "cn_sens_ZU_C": 68.37,
+   "cn_dudosos_menos_restrictivo": 68.55,
+   "cn_dudosos_mas_restrictivo": 68.55,
+   "area_pct_fila_hsg": {
+    "bosque_buena|B": 24.43,
+    "bosque_buena|C": 11.6,
+    "bosque_buena|D": 0.37,
+    "cultivos_SR_buena|B": 1.17,
+    "cultivos_SR_buena|C": 0.04,
+    "matorral_buena|B": 8.74,
+    "matorral_buena|C": 0.95,
+    "matorral_buena|D": 0.08,
+    "pastos_buena|B": 18.26,
+    "pastos_buena|C": 4.48,
+    "pastos_buena|D": 0.86,
+    "urbano_comercial_85|B": 0.11,
+    "urbano_comercial_85|C": 0.26,
+    "urbano_comercial_85|D": 9.92,
+    "urbano_residencial_65|B": 17.55,
+    "urbano_residencial_65|C": 1.12,
+    "urbano_residencial_65|D": 0.07
+   }
+  },
+  "envolvente_n3_uniforme": {
+   "A": 47.45,
+   "B": 65.44,
+   "C": 76.85,
+   "D": 82.12
+  }
+ }
+}

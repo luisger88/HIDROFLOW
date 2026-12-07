@@ -1,0 +1,3 @@
+SUELOS_POMCA_ABURRA: 1388 en manifiesto | OK 1262 | distintos 0 | faltan 0 | .lock ignorados 126 | extra (no .lock) 0
+SUELOS_IGAC_ANTIOQUIA: 6 en manifiesto | OK 6 | distintos 0 | faltan 0 | .lock ignorados 0 | extra (no .lock) 0
+SUELOS_ZONIFICACION_TIERRAS: 54 en manifiesto | OK 54 | distintos 0 | faltan 0 | .lock ignorados 0 | extra (no .lock) 0

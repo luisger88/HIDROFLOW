@@ -1,0 +1,45 @@
+POMCA dominio IDF: 80.4 %
+  IGUANA cubierto 99.86 %
+     MKA         72.58  tipic hapludands tipic fulvudands || modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad
+     AKB         13.93  andic dystrudepts  tipic hapludands || mod profundos acidos desaturados fertilidad baja
+     (vacío)      9.85    ||  
+     MQA          3.37  typic hapludands tipic dystrudepts || moderadamente  profundos, acidos baja fertilidad
+     MKB          0.07  lithic hapludands tipic haplfibrist || superficales, organicos muy acidos desaturados
+     MQE          0.07  humic  dystrudepts oxic dystrudepts || moderadamente profundos acidos desaturados baja fertilidad
+  V1 cubierto 99.76 %
+     MKA         45.42  tipic hapludands tipic fulvudands || modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad
+     MQB         37.37  typic dystrudepts humic dystrudepts || moderadamente profundos acidos desaturados baja fertilidad
+     (vacío)     11.68    ||  
+     MQD          5.29  humic  dystrudepts oxic dystrudepts || moderadamente profundos acidos desaturados baja fertilidad
+  V2 cubierto 99.63 %
+     MKA         75.28  tipic hapludands tipic fulvudands || modetadamente profundos, acidos desaturados tecxtras medias baja fertilidad
+     MQB         11.28  typic dystrudepts humic dystrudepts || moderadamente profundos acidos desaturados baja fertilidad
+     (vacío)     10.19    ||  
+     MQD          1.95  humic  dystrudepts oxic dystrudepts || moderadamente profundos acidos desaturados baja fertilidad
+     MKD          0.92  typic endoaquepts typic dystrudepts || superficiales nivel freatico alto acidos mal drenados
+IGAC dominio IDF: 100.0 %
+  IGUANA cubierto 100.0 %
+     TEe2        42.02  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     YAe1        15.15  Asociación Yarumal: Typic Hapludands; Humic Dystrudepts; Typic Dystrudepts; Hydric Fulvudands; Oxic Dystrudepts; Typic Kandiudults || Profundos, bien drenados, texturas medias y finas, erosión ligera y moderada, fertilidad baja, reacción muy fuerte a fuertemente ácida
+     ZLf1        12.05  Asociación Zulaibar: Andic Dystrudepts; Typic Dystrudepts; Humic Dystrudepts; Typic Hapludands; Typic Placudands; Oxic Dystrudepts || Profundos, drenaje natural moderado a bueno, texturas variadas, fertilidad muy baja, fertilidad muy baja erosión ligera a severa
+     ZU          11.80  Zona urbana || Zona urbana
+     TEf1         9.88  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     TEd1         6.72  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     YAd1         1.88  Asociación Yarumal: Typic Hapludands; Humic Dystrudepts; Typic Dystrudepts; Hydric Fulvudands; Oxic Dystrudepts; Typic Kandiudults || Profundos, bien drenados, texturas medias y finas, erosión ligera y moderada, fertilidad baja, reacción muy fuerte a fuertemente ácida
+     LLd          0.36  Asociación Llano Largo: Lithic Hapludands; Typic Haplosaprists; Afloramientos rocosos || Superficiales y muy superficiales, bien y pobremente drenados, texturas medias y material orgánico, reacción muy fuerte a fuertemente ácida, alto contenido de aluminio, fertilidad baja
+     YAe2         0.14  Asociación Yarumal: Typic Hapludands; Humic Dystrudepts; Typic Dystrudepts; Hydric Fulvudands; Oxic Dystrudepts; Typic Kandiudults || Profundos, bien drenados, texturas medias y finas, erosión ligera y moderada, fertilidad baja, reacción muy fuerte a fuertemente ácida
+  V1 cubierto 100.0 %
+     NQf3        70.59  Asociación Niquía: Typic Dystrudepts; Typic Udorthents; Typic Fulvudands || Profundos, bien drenados, texturas finas a medias, erosión ligera a severa, fertilidad muy baja a moderada
+     TEd1        15.21  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     ZU          12.50  Zona urbana || Zona urbana
+     TEb          1.69  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+  V2 cubierto 100.0 %
+     TEf1        24.85  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     TEd2        23.49  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     NQf3        18.38  Asociación Niquía: Typic Dystrudepts; Typic Udorthents; Typic Fulvudands || Profundos, bien drenados, texturas finas a medias, erosión ligera a severa, fertilidad muy baja a moderada
+     TEb         13.62  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     ZU          11.26  Zona urbana || Zona urbana
+     TEe2         2.79  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     TEd1         2.69  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     TEc1         1.49  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada
+     TEf2         1.43  Asociación Tequendamita: Typic Hapludands; Typic Fulvudands; Hydric Fulvudands; Andic Dystrudepts; Typic Placudands; Typic Dystrudepts; Thaptic Hapludands || Profundos a moderadamente profundos, bien drenados, texturas medias, reacción muy fuerte a fuertemente ácida, fertilidad baja a moderada, erosión ligera a moderada

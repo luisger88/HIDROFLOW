@@ -1,0 +1,715 @@
+== Dom_SZH
+    1102 | Alto Atrato
+    4401 | Alto Caqueta
+    2801 | Alto Cesar
+    3204 | Alto Guaviare
+    2101 | Alto Magdalena
+    2702 | Alto Nechí
+    4303 | Alto Río Apaporis
+    3901 | Alto Río Apure
+    2601 | Alto Río Cauca
+    4101 | Alto Río Guainía
+    4701 | Alto Río Putumayo
+    3401 | Alto Río Tomo
+    3216 | Alto Río Uvá
+    2201 | Alto Saldaña
+    2501 | Alto San Jorge
+    1301 | Alto Sinú - Urrá
+    4203 | Alto Vaupés
+    3301 | Alto Vichada
+    4501 | Alto Yarí
+    1401 | Arroyos Directos al Caribe
+    1607 | Bajo Catatumbo
+    2805 | Bajo Cesar
+    3214 | Bajo Guaviare
+    2703 | Bajo Nechí
+    4305 | Bajo Río Apaporis
+    4105 | Bajo Rio Guainía
+    3403 | Bajo Río Tomo
+    3217 | Bajo Río Uvá
+    2208 | Bajo Saldaña
+    2502 | Bajo San Jorge - La Mojana
+    1303 | Bajo Sinú
+    4207 | Bajo Vaupés
+    3306 | Bajo Vichada
+    4506 | Bajo Yarí
+    2903 | Canal del Dique margen derecho
+    2905 | Canal del Dique margen izquierda
+    3605 | Caño Aguaclarita
+    3110 | Caño Bocón
+    3218 | Caño Chupabe
+    3514 | Caño Cumaral
+    3522 | Caño Guanápalo y otros directos al Meta
+    3405 | Caño Lioni o Terecay
+    3803 | Caño Matavén
+    3215 | Caño Minisiare
+    3107 | Caño Nabuquén
+    3604 | Caño Samuco
+    2906 | Cga Grande de Santa Marta
+    5311 | Dagua - Buenaventura - Bahia Málaga
+    2902 | Directos al Bajo Magdalena (md)
+    2901 | Directos al Bajo Magdalena (mi)
+    2904 | Directos al Bajo Magdalena (mi)
+    2704 | Directos al Bajo Nechí
+    2625 | Directos al Cauca (md)
+    2303 | Directos al Magdalena (md)
+    2311 | Directos al Magdalena Medio (md)
+    2320 | Directos al Megdalena (Brazo Morales)
+    3517 | Directos al Meta (md)
+    3520 | Directos al Meta (mi)
+    3526 | Directos al Río Meta (md)
+    3524 | Directos al Río Meta (mi)
+    3527 | Directos al Río Meta (mi)
+    1106 | Directos Atrato (md)
+    1105 | Directos Atrato (mi)
+    1114 | Directos Bajo Atrato
+    2626 | Directos Bajo Cauca - Cga La Raya
+    2907 | Directos Bajo Magdalena (md)
+    3525 | Directos Bajo Meta (md)
+    1507 | Directos Caribe - Ay.Sharimahana Alta Guajira
+    1309 | Directos Caribe Golfo de Morrosquillo
+    2115 | Directos Magdalena (md)
+    2304 | Directos Magdalena (mi)
+    2307 | Directos Magdalena Medio (mi)
+    3805 | Directos Orinoco (mi)
+    5601 | Directos Pacífico Frontera Panamá
+    4801 | Directos Río Amazonas (mi)
+    3706 | Directos Río Arauca (md)
+    3804 | Directos Río Atabapo (mi)
+    2620 | Directos Río Cauca (md)
+    2621 | Directos Río Cauca (mi)
+    3511 | Directos Rio Metica (md)
+    4107 | Directos Río Negro (md)
+    4309 | Directos Río Taraira
+    5409 | Directos San Juan y Pacífico
+    3305 | Directos Vichada Medio
+    2109 | Juncal y otros Ríos Directos al Magdalena
+    5702 | La Gorgona
+    5701 | Malpelo
+    1310 | Maria La Baja
+    2802 | Medio Cesar
+    3210 | Medio Guaviare
+    4102 | Medio Río Guainía
+    2203 | Medio Saldaña
+    1302 | Medio Sinú
+    4504 | Medio Yarí
+    1702 | Providencia
+    2321 | Quebrada El Carmen y otros Directos al Magdalena Medio
+    2113 | Río Aipe, Río Chenche y otros Directos al Magdalena
+    4302 | Río Ajaju
+    1605 | Río Algodonal (Alto Catatumbo)
+    2204 | Río Amoyá
+    5310 | Río Anchicayá
+    1503 | Río Ancho y Otros Directos al Caribe
+    1101 | Río Andágueda
+    4106 | Río Aquió o Caño Aque
+    3206 | Río Ariari
+    2804 | Río Ariguaní
+    3601 | Río Ariporo
+    2618 | Río Arma
+    2202 | Río Atá
+    2112 | Río Baché
+    3705 | Río Banadia y otros Directos al Río Arauca
+    5501 | Río Baudó
+    1104 | Río Bebaramá y otros Directos al Atrato
+    2120 | Río Bogotá
+    3704 | Río Bojabá
+    1108 | Río Bojayá
+    2635 | Río Bugalagrande
+    2114 | Río Cabrera
+    1113 | Río Cacarica
+    4601 | Río Caguan Alto
+    4604 | Río Caguan Bajo
+    4417 | Río Cahuinarí
+    5404 | Río Cajón
+    1505 | Río Camarones y otros Directos al Caribe
+    4502 | Río Camuya
+    1204 | Rio Canalete y otros Arroyos Directos al Caribe
+    4306 | Río Cananari
+    5405 | Río Capoma y otros Directos al San Juan
+    4415 | Río Caqueta Bajo
+    4402 | Río Caqueta Medio
+    4705 | Río Cará-Paraná
+    2312 | Río Carare (Minero)
+    1508 | Río Carraipia - Paraguachón, Directos al Golfo Maracaibo
+    3602 | Río Casanare
+    2403 | Río Chicamocha
+    2615 | Río Chinchiná
+    4901 | Río Chingual
+    3701 | Río Chítaga
+    2317 | Río Cimitarra y otros Directos al Magdalena
+    3809 | Río Cinaruco y Directos Río Orinoco
+    3703 | Río Cobugón - Río Cobaría
+    2121 | Río Coello
+    4710 | Río Cotuhe
+    3603 | Río Cravo Norte
+    3521 | Río Cravo Sur
+    2207 | Río Cucuana
+    4414 | Río Cuemaní
+    4108 | Río Cuiari
+    4509 | Río Cuñare
+    3519 | Río Cusiana
+    1608 | Río del Suroeste y directos Río de Oro
+    2622 | Río Desbaratado
+    5502 | Río Docampadó y Directos Pacífico
+    1502 | Río Don Diego
+    3402 | Río Elvita
+    2402 | Río Fonce
+    2111 | Río Fortalecillas y otros
+    2611 | Río Frío
+    2617 | Río Frío y otros Directos al Cauca
+    3507 | Río Garagoa
+    3504 | Río Guacavía
+    1501 | Rio Guachaca -Río  Piedras - Río Manzanares
+    2607 | Río Guachal (Bolo - Fraile y Párraga)
+    5202 | Río Guachicono
+    2633 | Río Guadalajara y San Pedro
+    5205 | Río Guáitara
+    2301 | Río Gualí
+    3202 | Río Guape
+    5304 | Río Guapi
+    2302 | Río Guarinó
+    3302 | Río Guarrojo
+    3503 | Río Guatiquía
+    3506 | Río Guavio
+    3201 | Río Guayabero
+    4602 | Río Guayas
+    3502 | Río Guayuriba
+    3207 | Río Guejar
+    3505 | Río Humea
+    4707 | Río Igará-Paraná
+    3108 | Río Inírida (mi), hasta bocas Caño Bocón y Río Las Viñas
+    3101 | Río Inírida Alto
+    3104 | Río Inírida Medio
+    4109 | Río Isana
+    5303 | Río Iscuandé
+    3213 | Río Iteviare
+    4201 | Río Itilla
+    5204 | Río Juananbú
+    2305 | Río La Miel (Samaná)
+    2612 | Río La Vieja
+    2125 | Río Lagunilla y otros Directos al Magdalena
+    2319 | Río Lebrija y otros Directos al Magdalena
+    3508 | Río Lengupá
+    1201 | Río León
+    3203 | Río Losada
+    4505 | Río Luisa
+    2118 | Río Luisa y otros Directos al Magdalena
+    3515 | Río Manacacias
+    3702 | Río Margua
+    5203 | Río Mayo
+    4408 | Río Mecaya
+    3513 | Río Melúa
+    4510 | Río Mesay
+    3501 | Río Metica (Guamal - Humadea)
+    5102 | Río Mira
+    4418 | Río Mirití-Paraná
+    2634 | Río Morales
+    3303 | Río Muco
+    1202 | Río Mulatos y otros Directos al Caribe
+    5406 | Río Munguidó
+    1110 | Río Murindó - Directos al Atrato
+    1107 | Río Murrí
+    1109 | Río Napipí - Río Opogadó
+    2308 | Río Nare
+    5308 | Río Naya - Yurumanguí
+    2306 | Río Negro
+    3510 | Río Negro
+    2110 | Río Neiva
+    1603 | Río Nuevo Presidente - Tres Bocas (Sardinata, Tibú)
+    2122 | Río Opía
+    2314 | Río Opón
+    4403 | Río Orteguaza
+    2613 | Río Otún y otros Directos al Cauca
+    2606 | Río Ovejas
+    2105 | Río Páez
+    2636 | Río Paila
+    2602 | Río Palacé
+    2604 | Río Palo
+    1601 | Río Pamplonita
+    3105 | Río Papunaya
+    4209 | Río Papurí
+    5201 | Río Patia Alto
+    5209 | Río Patia Bajo
+    5207 | Río Patia Medio
+    3523 | Río Pauto
+    4410 | Río Peneya
+    4404 | Río Pescado
+    2627 | Río Piendamo
+    4307 | Río Pira Paraná
+    2701 | Río Porce
+    2116 | Río Prado
+    4420 | Río Puré
+    4711 | Río Pureté (Purite)
+    4706 | Río Putumayo Bajo
+    4704 | Río Putumayo Directos (mi)
+    4703 | Río Putumayo Medio
+    4208 | Río Querary
+    2628 | Río Quinamayo y otros Directos al Cauca
+    1103 | Río Quito
+    1506 | Río Ranchería
+    2614 | Río Risaralda
+    5103 | Río Rosario
+    4407 | Río Rutuya
+    5306 | Río Saija
+    2603 | Rio Salado y otros Directos Cauca
+    1112 | Río Salaquí  y otros Directos Bajo Atrato
+    2310 | Río San Bartolo y otros Directos al Magdalena Medio
+    1203 | Río San Juan
+    2619 | Río San Juan
+    5101 | Río San Juan (Frontera Ecuador)
+    5401 | Río San Juan Alto
+    5307 | Río San Juan del Micay
+    5408 | Río San Juan Medio
+    4702 | Río San Miguel
+    2123 | Río Seco y otros Directos al Magdalena
+    4409 | Río Sencella
+    3212 | Río Siare
+    5403 | Río Sipí
+    1606 | Río Socuavo del Norte y Río Socuavo Sur
+    2405 | Río Sogamoso
+    2401 | Río Suárez
+    2103 | Río Suaza
+    1111 | Río Sucio
+    2119 | Río Sumapaz
+    4605 | Río Sunsiya
+    5402 | Río Tamaná y otros Directos San Juan
+    1115 | Río Tanela y otros Directos al Caribe
+    5302 | Río Tapaje
+    1504 | Río Tapias
+    2616 | Río Tapias y otros Directos al Cauca
+    2624 | Río Tarazá - Río Man
+    1604 | Río Tarra
+    5206 | Río Telembí
+    2206 | Río Tetuán, Río Ortega
+    2102 | Río Timaná y otros Directos al Magdalena
+    2605 | Río Timba
+    5305 | Río Timbiquí
+    4211 | Río Tiquié
+    5104 | Río Tola
+    1116 | Río Tolo y otros Directos al Caribe
+    4110 | Río Tomo
+    2124 | Río Totaré
+    3518 | Río Túa y otros Directos al Meta
+    2610 | Río Tulua y Morales
+    4301 | Río Tunia ó Macayá
+    3802 | Río Tuparro
+    4202 | Río Unilla
+    3509 | Río Upía
+    3801 | Río Vita
+    2108 | Río Yaguará y Río Iquira
+    3512 | Río Yucao
+    1602 | Río Zulia
+    2609 | Ríos Amaime y Cerrito
+    2631 | Ríos Arroyohondo-Yumbo-Mulalo-Vijes-Yotoco-Mediacanoa y Piedras
+    5309 | Ríos Cajambre - Mayorquín - Raposo
+    2630 | Ríos Cali, Lilí, Melendez y Canaveralejo
+    5407 | Ríos Calima y Bajo San Juan
+    2908 | Ríos Chimicuica y Corozal
+    2629 | Ríos Claro y Jamundí
+    2104 | Ríos Directos al Magdalena (mi)
+    2106 | Ríos directos Magdalena (md)
+    2632 | Ríos Guabas, Sabaletas y Sonso
+    2637 | Ríos Las Cañas - Los Micos y Obando
+    2608 | Ríos Pescador - RUT - Chanco - Catarina y Cañaveral
+    1703 | Roncador y Quitasueño
+    1701 | San Andrés
+== Dom_CAR
+    1001 | AMVA
+    1002 | CAM
+    1003 | CAR
+    1004 | CARDER
+    1005 | CARDIQUE
+    1006 | CARSUCRE
+    1007 | CAS
+    1008 | CDA
+    1009 | CDMB
+    1010 | CODECHOCO
+    1011 | CORALINA
+    1012 | CORANTIOQUIA
+    1013 | CORMACARENA
+    1014 | CORNARE
+    1015 | CORPAMAG
+    1016 | CORPOAMAZONIA
+    1017 | CORPOBOYACA
+    1018 | CORPOCALDAS
+    1019 | CORPOCESAR
+    1020 | CORPOCHIVOR
+    1021 | CORPOGUAJIRA
+    1022 | CORPOGUAVIO
+    1023 | CORPOMOJANA
+    1024 | CORPONARIÑO
+    1025 | CORPONOR
+    1026 | CORPORINOQUIA
+    1027 | CORPOURABA
+    1028 | CORTOLIMA
+    1029 | CRA
+    1030 | CRC
+    1031 | CRQ
+    1032 | CSB
+    1033 | CVC
+    1034 | CVS
+    1035 | DADMA
+    1036 | DAGMA
+    1037 | DAMAB
+    1038 | EPA
+    1039 | SDA
+== Dom_TipoCaudal
+    2110 | Continuo
+    2120 | Intermitente
+== Dom_TipoFueSuperf
+    2210 | Río
+    2211 | Quebrada
+    2212 | Arroyo
+    2213 | Caño
+    2214 | Canal
+    2215 | Lago
+    2216 | Laguna
+    2217 | Ciénaga
+    2218 | Pantano
+    2219 | Embalse
+    2220 | Estero
+    2221 | Jaguey
+    2222 | Estuario
+    2223 | Manantial
+    2224 | Área del fondo del pit (minería)
+    2225 | Planta de Tratamiento
+== Dom_ClaseHidrol
+    10501 | Suelos Tipo A.
+    10502 | Suelos Tipo B.
+    10503 | Suelos Tipo C.
+    10504 | Suelos Tipo D.
+== Dom_PisoTerm
+    10201 | Cálido (C)
+    10202 | Templado (T)
+    10203 | Frío (F)
+    10204 | Muy frío (mF)
+    10205 | Extremadamente frío (eF)
+    10206 | Subnival (S)
+    10207 | Nival (N)
+    10208 | Paramo (P)
+== Dom_ProvHum
+    10301 | Árido (A)
+    10302 | Semiárido (SA)
+    10303 | Muy seco (MS)
+    10304 | Seco (S)
+    10305 | Húmedo (H)
+    10306 | Muy húmedo (MH)
+    10307 | Pluvial (P)
+    10308 | Semihúmedo (SH)
+    10309 | Superhúmedo(SPH)
+== Dom_DreSuelo
+    21101 | Pantanoso (Pa)
+    21102 | muy pobre (mP)
+    21103 | Pobre (P)
+    21104 | Imperfecto (I)
+    21105 | Moderado (M)
+    21106 | Bien drenado (B)
+    21107 | moderado Excesivo (mE)
+    21108 | Excesivo (E)
+== Dom_InunFrec
+    21201 | No hay (N)
+    21202 | Rara (Z)
+    21203 | Ocasional (O)
+    21204 | Frecuente (X)
+    21205 | Muy frecuente (Y)
+== Dom_InunDur
+    21301 | No hay (N)
+    21302 | Extremadamente cortas (EC)
+    21303 | Muy cortas (MC)
+    21304 | Cortas (C)
+    21305 | Largas (L)
+    21306 | Muy largas (ML)
+    21307 | Extremadamente largas (EL)
+== Dom_ProfEfec
+    22101 | No determinada (N)
+    22102 | Muy superficial, &lt;25cm
+    22103 | Superficial, 25-50 cm
+    22104 | Mod. superficial, 50-75 cm
+    22105 | Mod. profunda, 75-100 cm
+    22106 | Profunda, 100-150 cm
+    22107 | Muy profunda, &gt;150 cm
+== Dom_Frag_Suelo
+    22301 | Sin dato
+    22302 | No hay &lt; 3%
+    22303 | Pocos 3 - 15%
+    22304 | Frecuentes 15 - 35%
+    22305 | Abundantes 35 - 60%
+    22306 | Extrem. Abundantes 60 - 90%
+    22307 | Fragmentoso &gt;= 90%
+== Dom_PedregSuelo
+    22401 | Sin dato
+    22402 | No hay &lt; 0.1%
+    22403 | Poca 0.1 - 3%
+    22404 | Mediana 3 - 15%
+    22405 | Abundante 15 - 50%
+    22406 | Muy abundante 50 - 90%
+    22407 | Misceláneo &gt; 90%
+== Dom_AfloRoc
+    22501 | No hay  &lt; 0.1%
+    22502 | Esporádica  0.1 - 2%
+    22503 | Poca  2 - 10%
+    22504 | Media  10 - 25%
+    22505 | Abundante  25 - 50%
+    22506 | Muy Abundante  50 - 90%
+    22507 | Miscelánea  &gt; 90%
+== Dom_MetVuln
+    10201 | AVI
+    10202 | BGR
+    10203 | Drastic
+    10204 | EKv
+    10205 | EPIK
+    10206 | GOD
+    10207 | GODS
+    10208 | Sintacs
+== Dom_VulnAcuif
+    10301 | Despreciable
+    10302 | Baja
+    10303 | Moderada
+    10304 | Alta
+    10305 | Extrema
+== Dom_Activ_Econo
+    218 | Actividades Artísticas, de Entretenimiento y Recreación
+    217 | Actividades de Atención de la Salud Humana y de Asistencia Social
+    220 | Actividades de los Hogares Individuales en Calidad de Empleadores; Actividades No Diferenciadas de los Hogares Individuales como Productores de Bienes y Servicios para uso Propio
+    221 | Actividades de Organizaciones y Entidades Extraterritoriales
+    214 | Actividades de Servicios Administrativos y de Apoyo
+    211 | Actividades Financieras y de Seguros
+    212 | Actividades Inmobiliarias
+    213 | Actividades Profesionales, Científicas y Técnicas
+    215 | Administración Pública y Defensa; Planes de Seguridad Social de Afiliación Obligatoria
+    201 | Agricultura, Ganadería, Caza, Silvicultura y Pesca
+    209 | Alojamiento y servicios de comida
+    207 | Comercio al por mayor y al por menor; Reparación de vehículos Automotores y Motocicletas
+    206 | Construcción
+    205 | Distribución de Agua; Evacuación y Tratamiento de Aguas Residuales, Gestión de Desechos y Actividades de Saneamiento Ambiental
+    216 | Educación
+    202 | Explotación de Minas y Canteras
+    203 | Industrias Manufactureras
+    210 | Información y comunicaciones
+    219 | Otras Actividades de Servicios
+    204 | Suministro de Electricidad, Gas, Vapor y Aire acondicionado
+    208 | Transporte y Almacenamiento
+== Dom_RespEstacion
+    10210 | IDEAM
+    10220 | Otro
+== Dom_Clas_Cober
+    124 | Aeropuertos
+    332 | Afloramientos rocosos
+    322 | Arbustal
+    312 | Bosque abierto
+    314 | Bosque de galería y/o ripario
+    311 | Bosque denso
+    313 | Bosque fragmentado
+    513 | Canales
+    212 | Cereales
+    514 | Cuerpos de agua artificiales
+    224 | Cultivos agroforestales
+    225 | Cultivos confinados
+    223 | Cultivos permanentes arbóreos
+    222 | Cultivos permanentes arbustivos
+    221 | Cultivos permanentes herbáceos
+    523 | Estanques para acuicultura marina
+    321 | Herbazal
+    214 | Hortalizas
+    142 | Instalaciones recreativas
+    521 | Lagunas costeras
+    512 | Lagunas, lagos y ciénagas naturales
+    522 | Mares y océanos
+    241 | Mosaico de cultivos
+    245 | Mosaico de cultivos y espacios naturales
+    243 | Mosaico de cultivos, pastos y espacios naturales
+    244 | Mosaico de pastos con espacios naturales
+    242 | Mosaico de pastos y cultivos
+    125 | Obras hidráulicas
+    213 | Oleaginosas y leguminosas
+    211 | Otros cultivos transitorios
+    421 | Pantanos costeros
+    232 | Pastos arbolados
+    233 | Pastos enmalezados
+    231 | Pastos limpios
+    315 | Plantación forestal
+    122 | Red vial, ferroviaria y terrenos asociados
+    511 | Ríos (50 m)
+    422 | Salitral
+    423 | Sedimentos expuestos en bajamar
+    111 | Tejido urbano continuo
+    112 | Tejido urbano discontinuo
+    333 | Tierras desnudas y degradadas
+    215 | Tubérculos
+    412 | Turberas
+    413 | Vegetación acuática sobre cuerpos de agua
+    323 | Vegetación secundaria o en transición
+    331 | Zonas arenosas naturales
+    132 | Zonas de disposición de residuos
+    131 | Zonas de extracción minera
+    335 | Zonas glaciares y nivales
+    121 | Zonas industriales o comerciales
+    411 | Zonas pantanosas
+    123 | Zonas portuarias
+    334 | Zonas quemadas
+    141 | Zonas verdes urbanas
+== Dom_Subclas_Cober
+    1241 | Aeropuerto con infraestructura asociada
+    1242 | Aeropuerto sin infraestructura asociada
+    2132 | Ajonjolí
+    2131 | Algodón
+    2216 | Amapola
+    3222 | Arbustal abierto
+    3221 | Arbustal denso
+    1421 | Áreas culturales
+    1422 | Áreas deportivas
+    1423 | Áreas turísticas
+    3312 | Arenales
+    2121 | Arroz
+    3121 | Bosque abierto alto
+    3122 | Bosque abierto bajo
+    3111 | Bosque denso alto
+    3112 | Bosque denso bajo
+    3131 | Bosque fragmentado con pastos y cultivos
+    3132 | Bosque fragmentado con vegetación secundaria
+    2223 | Cacao
+    2222 | Café
+    3313 | Campos de dunas
+    2212 | Caña
+    2124 | Cebada
+    2141 | Cebolla
+    2233 | Cítricos
+    2225 | Coca
+    2242 | Cultivos y árboles plantados
+    5141 | Embalses
+    1322 | Escombreras
+    5143 | Estanques para acuicultura continental
+    1313 | Explotación de carbón
+    1312 | Explotación de hidrocarburos
+    1315 | Explotación de materiales de construcción
+    1314 | Explotación de oro
+    1316 | Explotación de sal
+    5222 | Fondos coralinos someros
+    5224 | Fondos someros de arenas y cascajo
+    2133 | Fríjol
+    3212 | Herbazal abierto
+    3211 | Herbazal denso
+    1413 | Jardines botánicos
+    5142 | Lagunas de oxidación
+    2122 | Maíz
+    2234 | Mango
+    2135 | Maní
+    1311 | Otras explotaciones mineras
+    1411 | Otras zonas verdes urbanas
+    2231 | Otros cultivos permanentes arbóreos
+    2221 | Otros cultivos permanentes arbustivos
+    2211 | Otros cultivos permanentes herbáceos
+    5221 | Otros fondos
+    1321 | Otros sitios de disposición de residuos a cielo abierto
+    2232 | Palma de aceite
+    2151 | Papa
+    2215 | Papaya
+    1412 | Parques cementerios
+    1415 | Parques urbanos
+    2241 | Pastos y árboles plantados
+    3151 | Plantación de coníferas
+    3152 | Plantación de latifoliadas
+    2213 | Plátano y banano
+    3311 | Playas
+    5223 | Praderas de pastos marinos someras
+    1222 | Red ferroviaria y terrenos asociados
+    1221 | Red vial y territorios asociados
+    1324 | Relleno sanitario
+    2143 | Remolacha
+    1416 | Rondas de cuerpos de agua de zonas urbanas
+    2123 | Sorgo
+    2134 | Soya
+    2214 | Tabaco
+    2125 | Trigo
+    3231 | Vegetación secundaria alta
+    3232 | Vegetación secundaria baja
+    1323 | Vertederos
+    2224 | Viñedos
+    2152 | Yuca
+    2142 | Zanahoria
+    1212 | Zonas comerciales
+    3351 | Zonas glaciares
+    1211 | Zonas industriales
+    3352 | Zonas nivales
+    1231 | Zonas portuarias fluviales
+    1232 | Zonas portuarias marítimas
+    1414 | Zoológicos
+== Dom_GranBioma
+    10100 | Desierto tropical
+    10200 | Bosque seco tropical
+    10300 | Bosque húmedo tropical
+== Dom_Bioma
+    10202 | Halobioma del Caribe
+    10307 | Halobioma del Pacífico
+    10302 | Helobioma Amazonia - Orinoquia
+    10102 | Helobioma de La Guajira
+    10311 | Helobioma del río Zulia
+    10205 | Helobioma del Valle del Cauca
+    10309 | Helobioma Magdalena-Caribe
+    10306 | Helobioma Pacífico - Atrato
+    10319 | Helobiomas andinos
+    10304 | Litobioma de la Amazonia - Orinoquia
+    10325 | Orobioma alto de la Sierra Nevada de Santa Marta
+    10314 | Orobioma alto de los Andes
+    10315 | Orobioma azonal de Cúcuta
+    10316 | Orobioma azonal de Río Dagua
+    10317 | Orobioma azonal del Río Sogamoso
+    10318 | Orobioma azonal del Valle del Patía
+    10323 | Orobioma bajo de la Sierra Nevada de Santa Marta y La Macuira
+    10312 | Orobioma bajo de los Andes
+    10321 | Orobioma de La Macarena
+    10320 | Orobioma de San Lucas
+    10322 | Orobioma del Baudó-Darién
+    10324 | Orobioma medio de la Sierra Nevada de Santa Marta
+    10313 | Orobioma medio de los Andes
+    10303 | Peinobioma de la Amazonia -Orinoquia
+    10203 | Zonobioma alterno hígrico y / o subxerofítico tropical del Alto Magdalena
+    10204 | Zonobioma alterno hígrico y/o subxerofítico tropical del Valle del Cauca
+    10101 | Zonobioma del desierto tropical de La Guajira y Santa Marta
+    10301 | Zonobioma húmedo tropical de la Amazonia-Orinoquia
+    10310 | Zonobioma húmedo tropical del Catatumbo
+    10308 | Zonobioma húmedo tropical del Magdalena-Caribe
+    10305 | Zonobioma húmedo tropical del Pacífico - Atrato
+    10201 | Zonobioma seco tropical del Caribe
+== Dom_SatAlumi
+    10201 | &lt; 15%
+    10202 | 15 - 30%
+    10203 | 30 - 60%
+    10204 | 60 - 90%
+    10205 | ≥ 90%
+== Dom_RelacionCaMg
+    10301 | Invertida &lt; 1
+    10302 | Estrecha 1 - 2
+    10303 | Normal 2 - 10
+    10304 | Defici Mg &gt; 10
+    10305 | No determinada
+== Dom_UnidVolAprove
+    2111 | m3/ha
+    2112 | Ton/ha
+== Dom_Sector
+    101 | Hidrocarburos
+    102 | Infraestructura
+    103 | Minería
+    104 | Energía
+    105 | Agroquímicos
+    106 | Proyectos Especiales
+== Dom_PisoTerm_1
+    10201 | Cálido (C)
+    10202 | Templado (T)
+    10203 | Frío (F)
+    10204 | Muy frío (mF)
+    10205 | Extremadamente frío (eF)
+    10206 | Subnival (S)
+    10207 | Nival (N)
+    10208 | Paramo (P)
+== Dom_ProvHum_1
+    10301 | Árido (A)
+    10302 | Semiárido (SA)
+    10303 | Muy seco (MS)
+    10304 | Seco (S)
+    10305 | Húmedo (H)
+    10306 | Muy húmedo (MH)
+    10307 | Pluvial (P)
+    10308 | Semihúmedo (SH)
+    10309 | Superhúmedo(SPH)
