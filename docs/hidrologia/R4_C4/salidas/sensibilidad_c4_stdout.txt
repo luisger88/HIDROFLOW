@@ -1,0 +1,63 @@
+Tc = 96.298 min · 0,133·Tc = 12.81 min · área 50.6718 km²
+cn88_actual_D180_dt5               D= 180.00 dt= 5 CNef= 89.5 Q2.33=  136.74 Q100=  294.46
+cn88_D05Tc_dt5                     D=  50.00 dt= 5 CNef= 89.5 Q2.33=  150.40 Q100=  354.27
+cn88_D1Tc_dt5                      D= 100.00 dt= 5 CNef= 89.5 Q2.33=  158.93 Q100=  349.58
+cn88_D2Tc_dt5                      D= 195.00 dt= 5 CNef= 89.5 Q2.33=  132.84 Q100=  285.45
+cn88_actual_D180_dt1               D= 180.00 dt= 1 CNef= 89.5 Q2.33=  144.44 Q100=  311.42
+cn88_D1Tc_dt1                      D=  97.00 dt= 1 CNef= 89.5 Q2.33=  169.07 Q100=  372.90
+cn88_actual_D180_dt12              D= 180.00 dt=12 CNef= 89.5 Q2.33=  131.40 Q100=  281.77
+cn88_D1Tc_dt12                     D= 108.00 dt=12 CNef= 89.5 Q2.33=  149.65 Q100=  326.98
+cn88_ARCI_motor_D180_dt5           D= 180.00 dt= 5 CNef= 35.5 Q2.33=    0.00 Q100=    0.00
+cn88_ARCIII_motor_D180_dt5         D= 180.00 dt= 5 CNef= 94.9 Q2.33=  196.37 Q100=  374.61
+cn88_ARCI_chow_D180_dt5            D= 180.00 dt= 5 CNef= 78.9 Q2.33=   67.62 Q100=  182.52
+cn88_ARCI_neh_D180_dt5             D= 180.00 dt= 5 CNef= 79.5 Q2.33=   70.54 Q100=  187.75
+cn88_ARCIII_neh_D180_dt5           D= 180.00 dt= 5 CNef=   95 Q2.33=  197.73 Q100=  376.25
+cn88_ARCI_motor_D1Tc_dt5           D= 100.00 dt= 5 CNef= 35.5 Q2.33=    0.00 Q100=    0.00
+cn88_ARCIII_motor_D1Tc_dt5         D= 100.00 dt= 5 CNef= 94.9 Q2.33=  228.50 Q100=  442.81
+cn88_ARCI_chow_D1Tc_dt5            D= 100.00 dt= 5 CNef= 78.9 Q2.33=   75.66 Q100=  215.85
+cn88_ARCI_neh_D1Tc_dt5             D= 100.00 dt= 5 CNef= 79.5 Q2.33=   79.18 Q100=  222.10
+cn88_ARCIII_neh_D1Tc_dt5           D= 100.00 dt= 5 CNef=   95 Q2.33=  230.11 Q100=  444.81
+cn88_ARCII_D1Tc_dt5                D= 100.00 dt= 5 CNef= 89.5 Q2.33=  158.93 Q100=  349.58
+  réplica cn88 D180 Tr=2.33: motor 136.741718 · réplica 136.741718 · HU 16-1 141.5927
+  réplica cn88 D180 Tr=5: motor 171.069953 · réplica 171.069953 · HU 16-1 177.4396
+  réplica cn88 D180 Tr=10: motor 200.037519 · réplica 200.037519 · HU 16-1 207.5855
+  réplica cn88 D180 Tr=25: motor 237.385355 · réplica 237.385355 · HU 16-1 246.6998
+  réplica cn88 D180 Tr=50: motor 265.890722 · réplica 265.890722 · HU 16-1 276.4044
+  réplica cn88 D180 Tr=100: motor 294.464719 · réplica 294.464719 · HU 16-1 306.1733
+  réplica cn88 D1Tc Tr=2.33: motor 158.926513 · réplica 158.926513 · HU 16-1 165.3067
+  réplica cn88 D1Tc Tr=5: motor 200.544033 · réplica 200.544033 · HU 16-1 208.3758
+  réplica cn88 D1Tc Tr=10: motor 235.533522 · réplica 235.533522 · HU 16-1 245.0292
+  réplica cn88 D1Tc Tr=25: motor 280.576379 · réplica 280.576379 · HU 16-1 292.2486
+  réplica cn88 D1Tc Tr=50: motor 315.023904 · réplica 315.023904 · HU 16-1 327.7939
+  réplica cn88 D1Tc Tr=100: motor 349.58402 · réplica 349.58402 · HU 16-1 363.4243
+c3_actual_D180_dt5                 D= 180.00 dt= 5 CNef= 69.1 Q2.33=   32.54 Q100=  111.48
+c3_D05Tc_dt5                       D=  50.00 dt= 5 CNef= 69.1 Q2.33=   16.90 Q100=  104.53
+c3_D1Tc_dt5                        D= 100.00 dt= 5 CNef= 69.1 Q2.33=   31.56 Q100=  128.55
+c3_D2Tc_dt5                        D= 195.00 dt= 5 CNef= 69.1 Q2.33=   31.82 Q100=  108.19
+c3_actual_D180_dt1                 D= 180.00 dt= 1 CNef= 69.1 Q2.33=   34.13 Q100=  117.54
+c3_D1Tc_dt1                        D=  97.00 dt= 1 CNef= 69.1 Q2.33=   33.08 Q100=  136.18
+c3_actual_D180_dt12                D= 180.00 dt=12 CNef= 69.1 Q2.33=   31.54 Q100=  107.47
+c3_D1Tc_dt12                       D= 108.00 dt=12 CNef= 69.1 Q2.33=   31.01 Q100=  122.81
+c3_ARCI_motor_D180_dt5             D= 180.00 dt= 5 CNef=   30 Q2.33=    0.00 Q100=    0.00
+c3_ARCIII_motor_D180_dt5           D= 180.00 dt= 5 CNef= 83.8 Q2.33=   94.31 Q100=  228.35
+c3_ARCI_chow_D180_dt5              D= 180.00 dt= 5 CNef= 48.5 Q2.33=    0.00 Q100=   23.70
+c3_ARCI_neh_D180_dt5               D= 180.00 dt= 5 CNef= 49.6 Q2.33=    0.00 Q100=   27.12
+c3_ARCIII_neh_D180_dt5             D= 180.00 dt= 5 CNef=   84 Q2.33=   95.55 Q100=  230.43
+c3_ARCI_motor_D1Tc_dt5             D= 100.00 dt= 5 CNef=   30 Q2.33=    0.00 Q100=    0.00
+c3_ARCIII_motor_D1Tc_dt5           D= 100.00 dt= 5 CNef= 83.8 Q2.33=  107.95 Q100=  271.21
+c3_ARCI_chow_D1Tc_dt5              D= 100.00 dt= 5 CNef= 48.5 Q2.33=    0.00 Q100=   17.29
+c3_ARCI_neh_D1Tc_dt5               D= 100.00 dt= 5 CNef= 49.6 Q2.33=    0.00 Q100=   21.02
+c3_ARCIII_neh_D1Tc_dt5             D= 100.00 dt= 5 CNef=   84 Q2.33=  109.44 Q100=  273.64
+c3_ARCII_D1Tc_dt5                  D= 100.00 dt= 5 CNef= 69.1 Q2.33=   31.56 Q100=  128.55
+  réplica c3 D180 Tr=2.33: motor 32.539108 · réplica 32.539108 · HU 16-1 33.0133
+  réplica c3 D180 Tr=5: motor 46.868698 · réplica 46.868698 · HU 16-1 47.6856
+  réplica c3 D180 Tr=10: motor 60.294836 · réplica 60.294836 · HU 16-1 61.507
+  réplica c3 D180 Tr=25: motor 79.655528 · réplica 79.655528 · HU 16-1 81.3224
+  réplica c3 D180 Tr=50: motor 95.202318 · réplica 95.202318 · HU 16-1 97.244
+  réplica c3 D180 Tr=100: motor 111.481712 · réplica 111.481712 · HU 16-1 114.0206
+  réplica c3 D1Tc Tr=2.33: motor 31.559002 · réplica 31.559002 · HU 16-1 32.2953
+  réplica c3 D1Tc Tr=5: motor 49.566548 · réplica 49.566548 · HU 16-1 51.0922
+  réplica c3 D1Tc Tr=10: motor 66.225228 · réplica 66.225228 · HU 16-1 68.5109
+  réplica c3 D1Tc Tr=25: motor 89.755805 · réplica 89.755805 · HU 16-1 92.8844
+  réplica c3 D1Tc Tr=50: motor 108.567796 · réplica 108.567796 · HU 16-1 112.4337
+  réplica c3 D1Tc Tr=100: motor 128.546478 · réplica 128.546478 · HU 16-1 133.1495

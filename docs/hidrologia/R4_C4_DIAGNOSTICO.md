@@ -1,0 +1,285 @@
+# R4-C4-0 · Diagnóstico del criterio C4 (tormenta de diseño: D, Δt, ARC y sensibilidad)
+
+2026-12-07 · Rama `ot-hf-r4-valores-fijos` · HEAD `76eb3fc` (`feat(r4-c3-6)`, verificado) · **Solo diagnóstico: ningún archivo de código ni de datos modificado.**
+Base: `R4_CRITERIOS_HIDROLOGICOS.md` (C4; decisión 31), `R4_DIAGNOSTICO_VALORES_FIJOS.md` (P6-P9, H1-H3, C5, §4.5), `R4_C3_DIAGNOSTICO_CN.md` (§7.7, decisión 31 (b)), `VARIABLES_ENTORNO_HIDROFLOW.md` §5. Scripts y salidas: `docs/hidrologia/R4_C4/` (ver su `README.md`).
+
+## Respuesta corta
+
+1. **D y Δt siguen fijos y no se pueden cambiar desde el CLI.** `hf_hydro_cli.cjs:219-220` toma `--dt 5` y `--duracion 3` por defecto, y `hidroflow_cli.py:519-526` no pasa ninguno de los dos. Toda corrida `run` usa D = 3 h y Δt = 5 min, sea cual sea el Tc.
+2. **Δt = 5 min cumple Δt ≤ 0,133·Tc en La Iguana (12,8 min), pero por coincidencia.** El motor no lo comprueba. Además, el criterio solo da una cota: **dentro del rango admitido (1 a 12 min), Qp100 con D = Tc va de −6,5 % a +6,7 %** respecto de Δt = 5. C4 tiene que fijar Δt, no solo acotarlo.
+3. **D = Tc (redondeada a 100 min) sube Qp100 un +18,7 % con CN 88 y un +15,3 % con el CN de C3** respecto de D = 3 h. La regla de diagnóstico de C4 (máximo de 0,5/1/2·Tc frente a Tc > 5 %) **no se activa** en La Iguana: el mayor exceso es +1,34 % (CN 88, Tr 100, D = 0,5·Tc).
+4. **La conversión ARC II → ARC I del motor está mal.** `hidroEngine.js:43` usa `4,2·CN/(10 + 0,058·CN)`; la ecuación de Chow et al. (1988) lleva **menos** en el denominador. Con CN 88 da 24,5 (debería ser ≈ 76). Con el CN de C3 da 20,7, que se recorta a 30 en silencio. **Qp = 0 para todos los Tr con ARC I**, en los dos casos. ARC III es correcta: difiere de NEH-630 en menos de 0,3 unidades de CN.
+5. **La sensibilidad ARC I/II/III de la condición (b) de la decisión 31 no existe en la salida.** Medida aquí con la conversión de NEH-630 cap. 10: con el CN de C3 y D = Tc, **Qp100 pasa de 21,0 (I) a 128,5 (II) y a 273,6 m³/s (III)**. Con CN 88: 222,1 / 349,6 / 444,8.
+6. **La forma del HU no es la tabla adimensional de NEH-630 cap. 16.** Es una aproximación analítica, recortada a un número de ordenadas que depende de Δt y reescalada a 1 mm de volumen. Su pico unitario es un 25 % mayor que el de la tabla, pero el Qp final es **un 2 % a 4 % menor**. El recorte hace que la forma del HU cambie con Δt.
+
+Tabla resumen. caso_real_001 (La Iguana, PC80), IDF por Thiessen (SAN CRISTOBAL 0,628 · CUCARACHO 0,261 · ASTILLERO 0,098 · MEDELLIN 0,013), Tc = 96,298 min, Qp en m³/s:
+
+| Escenario | D (min) | Δt (min) | ARC | CN 88 / 15 %: Q2,33 | CN 88: Q100 | CN de C3 (69,1476): Q2,33 | C3: Q100 |
+|---|---|---|---|---|---|---|---|
+| **Actual del motor** | 180 | 5 | II | **136,74** | **294,46** | **32,54** | **111,48** |
+| D = 0,5·Tc | 50 | 5 | II | 150,40 | 354,27 | 16,90 | 104,53 |
+| **D = Tc (C4)** | 100 | 5 | II | **158,93** | **349,58** | **31,56** | **128,55** |
+| D = 2·Tc | 195 | 5 | II | 132,84 | 285,45 | 31,82 | 108,19 |
+| D actual, Δt = 1 | 180 | 1 | II | 144,44 | 311,42 | 34,13 | 117,54 |
+| D actual, Δt = 12 (≤ 0,133·Tc) | 180 | 12 | II | 131,40 | 281,77 | 31,54 | 107,47 |
+| D = Tc, Δt = 1 | 97 | 1 | II | 169,07 | 372,90 | 33,08 | 136,18 |
+| D = Tc, Δt = 12 | 108 | 12 | II | 149,65 | 326,98 | 31,01 | 122,81 |
+| ARC I, motor (D actual) | 180 | 5 | I | **0,00** | **0,00** | **0,00** | **0,00** |
+| ARC I, NEH-630 (D actual) | 180 | 5 | I | 70,54 | 187,75 | 0,00 | 27,12 |
+| ARC III, NEH-630 (D actual) | 180 | 5 | III | 197,73 | 376,25 | 95,55 | 230,43 |
+| ARC I, NEH-630 (D = Tc) | 100 | 5 | I | 79,18 | 222,10 | 0,00 | 21,02 |
+| ARC III, NEH-630 (D = Tc) | 100 | 5 | III | 230,11 | 444,81 | 109,44 | 273,64 |
+
+El CN de C3 es **provisional** (decisión 31). Las cifras de C3 son diagnóstico, no caudales de diseño.
+
+---
+
+## 1. Estado actual: cómo fija hoy el motor cada elemento de C4
+
+Camino: `hidroflow_cli.py run` → (`hf_geo` delimitación, `pesos_thiessen`) → `node hf_hydro_cli.cjs` → `hidroEngine.js`. El servidor (`express-server.js`) no calcula hietogramas: ni `duracion` ni `calcHietograma` aparecen en `proxy/*.js`.
+
+### 1.1 Duración D
+
+| Qué | Archivo:línea | Detalle |
+|---|---|---|
+| Valor | `01_APP/HIDROFLOW/proxy/hf_hydro_cli.cjs:220` | `durH = parseFloat(getArg('duracion', '3'))`: **3 h por defecto** |
+| Entrada desde el CLI | `07_TOOLBOX/hidroflow_cli.py:519-526` | `cmd_hydro` pasa `--entrada --salida --cn/--cn-json --amc --estacion/--pesos-idf`. **No pasa `--duracion`**, así que D = 3 h siempre. `run` no tiene argumento para D (`:600-616`) |
+| Relación con Tc | — | **Ninguna.** Tc se calcula (`:277-281`) después de fijar D y no se usa para D |
+| Rango IDF | `hf_hydro_cli.cjs:182-185`; `idf_estaciones.cjs:87` | Si D queda fuera de 15-360 min (`HF_IDF_RED_EPM_2024.json → ecuacion.rango_duraciones_publicado_min`) se emite una advertencia de extrapolación. No hay error |
+| Registro | `hf_hydro_cli.cjs:371` | `hidrogramas.duracion_h` en `ContratoCuenca.json`. No se registra el origen ("por defecto") |
+
+### 1.2 Paso de tiempo Δt
+
+| Qué | Archivo:línea | Detalle |
+|---|---|---|
+| Valor | `hf_hydro_cli.cjs:219` | `dtMin = parseInt(getArg('dt', '5'))`: **5 min por defecto**, **solo enteros** (`parseInt` trunca 2,5 a 2) |
+| Entrada desde el CLI | `hidroflow_cli.py:519-526` | No se pasa `--dt`: Δt = 5 min siempre |
+| Uso | `:81` (n.º de bloques), `:90` (intensidad de bloque), `:111` (tp = 0,5·Δt + 0,6·Tc), `:112` (n.º de ordenadas del HU), `:101` y `:141` (volúmenes) | Un mismo Δt para el hietograma, el HU y la convolución |
+| Comprobación frente a Tc | — | **Ninguna.** Nadie verifica Δt ≤ 0,133·Tc |
+| D múltiplo de Δt | `:81` | `steps = Math.round(D·60/Δt)`. Si D no es múltiplo de Δt, el hietograma se estira o se encoge en el tiempo (`t = i·Δt` en `:86`), pero P total se conserva. Con los valores fijos (180/5) no ocurre |
+
+### 1.3 Distribución temporal del hietograma
+
+| Qué | Archivo:línea | Detalle |
+|---|---|---|
+| Patrón | `hf_hydro_cli.cjs:289` | `calcHietograma(…, "EPM_Q1")`: **fijo**, no hay argumento para cambiarlo |
+| Curva usada | `:63-65` | Polinomio de 5.º grado `distPolyQ1(T)` (% de P acumulada frente a % de D). Según el árbol de decisión (`:623`), viene de "Curva oficial EPM GT-AS-004 Tabla 4 + polinomio" |
+| Tabla | `:56-61` | `DIST_TEMPORAL_Q1` (21 puntos). **No se usa** con `EPM_Q1` (`:85`) |
+| Ajuste polinomio–tabla | (cálculo de este diagnóstico) | Diferencia máxima **2,28 puntos**, en T = 5 % (tabla 17,45 %, polinomio 15,17 %). En T = 100 %, 99,51 %: **la tormenta pierde el 0,49 % de P** (H-R4-03) |
+| Forma | — | Cuartil 1 (adelantada): el 17 % de P cae en el primer 5 % de D. Es **adimensional** y se aplica igual a cualquier D |
+| Alternativas registradas | `:624` | Huff Q1-Q4 de la app, `considerado_no_ejecutado` |
+
+### 1.4 Intensidad para D desde la IDF ponderada por Thiessen
+
+| Paso | Archivo:línea | Detalle |
+|---|---|---|
+| Pesos | `hidroflow_cli.py:304-321`, `:513` → `hf_geo/thiessen_idf.py` → `hf_geo/pesos_idf.json` | wₖ = área de la cuenca en el polígono k / área de la cuenca (C2). La Iguana: SAN CRISTOBAL 0,6281, CUCARACHO 0,2607, ASTILLERO 0,0981, MEDELLIN 0,0131 |
+| Curva por estación | `hf_hydro_cli.cjs:28-43` | iₖ = k/(c + d)ⁿ, con d en horas y k-n-c por Tr de `HF_IDF_RED_EPM_2024.json` |
+| Ponderación | `:49-51` | i(D,T) = Σ wₖ·iₖ(D,T). Nunca se promedian los k-n-c (C2) |
+| P total | `:80` | **P = i(D,T)·D**, con D la duración de la tormenta (hoy 3 h). La intensidad se evalúa **una sola vez**, para D, y la distribución EPM_Q1 la reparte. No se construye un hietograma por bloques alternos a partir de la IDF |
+| Interpolación de Tr | `:35-42` | Log-log, inactiva: los 6 Tr están tabulados |
+
+Consecuencia: como P = i(D)·D crece con D, pero la intensidad media baja, Qp depende de D a través de la IDF (P100 = 63,1 / 77,0 / 86,2 / 87,2 mm para D = 50 / 100 / 180 / 195 min) y a través de la distribución, que concentra la lluvia al principio.
+
+### 1.5 AMC/ARC y conversión del CN
+
+| Qué | Archivo:línea | Detalle |
+|---|---|---|
+| ARC por defecto | `proxy/cn_origen.cjs:56-60` | II si no se pasa `--amc`, registrada como `amc_origen: "por_defecto"`; I y III solo si son explícitas (`amc_diseno: 'II'`, `:224`) |
+| Orden | `src/services/hidroEngine.js:104-121` | CN II → limitar a 30-98 → convertir a ARC → (solo con `--cn`) mezclar con CN 98 según `--impermeable` → **limitar a 30-98 otra vez** y redondear a 0,1 |
+| ARC I | `hidroEngine.js:42-44` | `4,2·CN/(10 + 0,058·CN)`. **Error de signo:** Chow, Maidment y Mays (1988), ec. 5.5.4, es `4,2·CN/(10 − 0,058·CN)`. El comentario (`:38-40`) dice que se conserva "para no cambiar resultados" |
+| ARC III | `hidroEngine.js:49-51` | `23·CN/(10 + 0,13·CN)` = Chow et al. (1988), ec. 5.5.5. Correcta |
+| Con `--cn` y `--impermeable` | `:116-120` | La conversión se aplica solo a la parte permeable; el 15 % impermeable se queda en 98 |
+| Con CN de C3 | `:114-115` | Conversión sin mezcla |
+| Otra implementación (fuera del CLI) | `src/dominio/scsCn.ts:26-34` (la usan `hooks/useHidrograma.ts` y `useHietograma.ts` de la app) | `CN/(2,281 − 0,01281·CN)` y `CN/(0,427 + 0,00573·CN)`: las aproximaciones de la tabla 10-1 de NEH-630 cap. 10 (Hawkins et al., 1985). **La app y el CLI no convierten igual.** El comentario dice "TR-55" |
+| ARC desde SIATA | `hidroEngine.js:132-151` | `derivarAMCDesdeSIATA`, con humedad por defecto 0,35 → II. No está en el camino del CLI |
+| Sensibilidad ARC en la salida | — | **No existe.** `decision_tree.json` solo dice "AMC I/II/III según humedad (dinámica SIATA pendiente)" (`hf_hydro_cli.cjs:562`, `:581`) |
+
+Conversiones medidas (`salidas/sensibilidad_c4.json → conversion_arc`):
+
+| CN II | ARC I motor | ARC I Chow (signo −) | ARC I NEH-630 | ARC III motor (Chow) | ARC III NEH-630 |
+|---|---|---|---|---|---|
+| 88 (manual) | **24,47** | 75,49 | 76,28 | 94,40 | 94,50 |
+| 69,1476 (C3) | **20,73** → 30 (límite) | 48,49 | 49,56 | 83,75 | 84,00 |
+
+### 1.6 Hidrograma unitario SCS
+
+| Qué | Archivo:línea | Detalle |
+|---|---|---|
+| Tc del HU | `hf_hydro_cli.cjs:277-281`, `:291` | Promedio de los 7 métodos (`resumirTc`). La Iguana: 96,298 min (de 38,9 a 226,1) |
+| Tp | `:111` | `tp = 0,5·Δt + 0,6·Tc` (NEH-630 cap. 16: Tp = ΔD/2 + L, L = 0,6·Tc). La Iguana, Δt = 5: **60,28 min** |
+| qp | `:111` | `2,08·A/tp`, en m³/s por cm (equivale al factor 484). **No se usa como pico:** `normalizarHUaMm` reescala el HU (`:99-108`, `:117`) |
+| Forma | `:115` | Analítica: `(t/tp)^2,208` en la subida y `exp(−1,3·(t/tp − 1))` en la recesión. **No es la tabla 16-1** (§4.5) |
+| Duración (tb) | `:112` | `n = ceil(2,67·tp/Δt) + 12` ordenadas, así que tb efectivo = (n − 1)·Δt. **Depende de Δt:** 2,87·tp (Δt = 1), 3,65·tp (Δt = 5), 4,89·tp (Δt = 12). En la tabla 16-1, tb = 5·tp |
+| Normalización | `:99-108` | Reescala el HU recortado para que su volumen sea 1 mm sobre A. Con Δt = 5, el pico pasa a 13,09 m³/s/mm, frente a 10,49 con 2,08·A/tp |
+| Convolución | `:124-131`, `:136-143` | Discreta, con un solo Δt. Qp es el máximo de la serie |
+
+---
+
+## 2. Valores fijos y por defecto ocultos (alcance C4)
+
+| ID | Archivo:línea | Valor | Clase | Visible en la salida |
+|---|---|---|---|---|
+| C4-F1 | `hf_hydro_cli.cjs:220`; `hidroflow_cli.py:519-526` | D = 3 h | Por defecto **no configurable desde `run`** | `duracion_h: 3`, sin origen |
+| C4-F2 | `hf_hydro_cli.cjs:219`; `hidroflow_cli.py:519-526` | Δt = 5 min, solo enteros | Ídem | `dt_min: 5`, sin origen |
+| C4-F3 | `hf_hydro_cli.cjs:289` | Distribución `EPM_Q1` | Fija, sin argumento | `distribucion_temporal` |
+| C4-F4 | `hf_hydro_cli.cjs:63-65` | Polinomio que suma 99,51 % y se aparta hasta 2,28 puntos de su tabla | Constante de método con error de ajuste | No |
+| C4-F5 | `hidroEngine.js:43` | Conversión ARC I con signo erróneo | **Error** | No (solo CN efectivo) |
+| C4-F6 | `hidroEngine.js:122` | Límite inferior CN 30 aplicado después de convertir | Recorte silencioso (C3 con ARC I) | No |
+| C4-F7 | `hf_hydro_cli.cjs:112` | `+12` ordenadas y `2,67·tp` en el HU | Constante de método que hace depender tb de Δt | No |
+| C4-F8 | `hf_hydro_cli.cjs:115` | Exponentes 2,208 y −1,3 | Forma aproximada, sin fuente citada | No |
+| C4-F9 | `hf_hydro_cli.cjs:284` | Tr = 2,33…100 | Normativa | Sí |
+| C4-F10 | `cn_origen.cjs:57` | ARC II por defecto | Correcto y declarado (`amc_origen: por_defecto`) | Sí |
+| C4-F11 | `hf_hydro_cli.cjs:182-185` | D fuera de 15-360 min → solo advertencia | Extrapolación permitida | Sí (`advertencias_idf`) |
+
+Fuera de C4, pero en el mismo archivo: los respaldos geométricos de La Iguana siguen en `hf_hydro_cli.cjs:239-244` (`50.67`, `15.67`, `3142`, `1479`, `3135`) y la pendiente 34 % en `:246` (R4-M1 y M8 pendientes).
+
+---
+
+## 3. Brechas frente a C4 y a la condición (b) de la decisión 31
+
+| # | Criterio | Estado actual | Brecha |
+|---|---|---|---|
+| B1 | D = Tc | D = 3 h fija | Total. Además, D no entra por `run` |
+| B2 | D redondeada al múltiplo superior de Δt | No aplica (D fija) | Falta la regla; hoy un D no múltiplo deforma el hietograma (`:81`, `:86`) |
+| B3 | Δt ≤ 0,133·Tc (NEH-630 cap. 16) | 5 min fijo, sin verificar | Falta la verificación. Falta también **la regla que fije Δt** dentro de la cota: el rango admitido mueve Qp ±7 % (§4.2). Solo enteros |
+| B4 | Δt ≤ el dt de entrada | No hay "dt de entrada" en `run` | Falta definir qué es (argumento del usuario o paso de la serie) |
+| B5 | Distribución: curva EPM vigente sin cambio | `EPM_Q1` (polinomio) | Cumple. Defectos del polinomio (C4-F4) pendientes de decisión |
+| B6 | Diagnóstico Qp para 0,5/1/2·Tc y advertencia > 5 % | No existe | Total. En La Iguana la advertencia no se activaría (§4.3) |
+| B7 | (b) D31: sensibilidad ARC I/II/III con ARC II de diseño | No existe; ARC I da Qp = 0 por error | Total. Hay que corregir antes la conversión |
+| B8 | (b) D31: conversiones según NEH-630 cap. 10, citando tabla o ecuación | Chow (1988) con error en ARC I; NEH solo en la app | Falta adoptar la fuente y registrarla. **El repo no tiene copia de NEH-630** (ni cap. 10 ni cap. 16): las ecuaciones y la tabla de este diagnóstico están transcritas y deben cotejarse con el documento, registrado con SHA-256 como las demás fuentes |
+| B9 | Trazabilidad de D, Δt y su origen | Solo valores | Falta `duracion_origen`, `dt_origen`, Tc usado y verificación de Δt |
+| B10 | HU coherente con NEH-630 cap. 16 | Forma aproximada, tb dependiente de Δt | Fuera del texto de C4, pero condiciona B3: parte de la sensibilidad a Δt es un artefacto del recorte del HU (§4.2) |
+
+---
+
+## 4. Cifras (caso_real_001, La Iguana)
+
+**Corridas.** `hidroflow_cli.py run --dem <DATA_ROOT>/00_BASE/DEM_Copernicus_GLO30_Aburra.tif --lon -75.5852 --lat 6.2624 --out <tmp>/run_cn88 --cn 88 --impermeable 15 --amc II` y lo mismo con `--out <tmp>/run_c3 --cn-c3 --aceptar-cn-provisional`, en una carpeta temporal fuera del repo. Sin `--estacion`, así que la IDF es por Thiessen (C2). `parametros.json` normalizado: `09a1b921…5707ab` en las dos corridas (= huella de §5). La corrida base da Q100 = 294,46 con Thiessen, frente a 288,17 con `--estacion "SAN CRISTOBAL"` (huella de control): **esa diferencia es de C2, no de C4.**
+
+**Sensibilidades.** `docs/hidrologia/R4_C4/sensibilidad_c4.py` llama a `hf_hydro_cli.cjs` **sin modificarlo**, con los `parametros.json`, `lcp_div.json` y `pesos_idf.json` de esas corridas y variando `--duracion`, `--dt`, `--amc` y `--cn`. Para ARC con la conversión de NEH-630 o la de Chow corregida, se pasa el CN convertido como `--cn` con ARC II: `--impermeable 15` en el caso manual, para reproducir la mezcla del motor, y `--impermeable 0` en el de C3, para reproducir "sin mezcla". La réplica en Python del mismo cálculo **reproduce el Qp del motor en los 24 casos de control (2 CN × 2 D × 6 Tr), con 6 decimales iguales**. Con esa réplica validada se midieron la forma del HU y la descomposición de Δt. Dos ejecuciones dieron la misma salida (`salidas/sensibilidad_c4_stdout.txt`).
+
+### 4.1 Duración (Δt = 5 min, ARC II)
+
+D = factor·Tc redondeada al múltiplo superior de Δt: 0,5·Tc = 48,15 → 50; Tc = 96,30 → 100; 2·Tc = 192,60 → 195 min.
+
+| D | P2,33 / P100 (mm) | CN 88: Q2,33 | Δ vs actual | CN 88: Q100 | Δ | C3: Q2,33 | Δ | C3: Q100 | Δ |
+|---|---|---|---|---|---|---|---|---|---|
+| 180 min (actual) | 51,86 / 86,17 | 136,74 | — | 294,46 | — | 32,54 | — | 111,48 | — |
+| 50 (0,5·Tc) | 36,94 / 63,10 | 150,40 | +10,0 % | 354,27 | +20,3 % | 16,90 | −48,1 % | 104,53 | −6,2 % |
+| **100 (Tc)** | 45,75 / 77,04 | **158,93** | **+16,2 %** | **349,58** | **+18,7 %** | **31,56** | **−3,0 %** | **128,55** | **+15,3 %** |
+| 195 (2·Tc) | 52,60 / 87,23 | 132,84 | −2,9 % | 285,45 | −3,1 % | 31,82 | −2,2 % | 108,19 | −3,0 % |
+
+Con CN alto (89,5) manda la intensidad: las D cortas dan más Qp. Con CN bajo (69,1, Ia = 22,7 mm) manda el volumen: una D corta no supera bien la abstracción inicial (Q2,33 con 0,5·Tc: −48 %). Pasar de 3 h a Tc **no** produce el mismo cambio en todos los Tr y CN: va de −3 % a +19 %.
+
+### 4.2 Paso de tiempo (cota C4: Δt ≤ 0,133·Tc = 12,81 min; enteros por `parseInt`)
+
+| D | Δt | CN 88: Q2,33 | Δ vs Δt 5 | CN 88: Q100 | Δ | C3: Q2,33 | Δ | C3: Q100 | Δ |
+|---|---|---|---|---|---|---|---|---|---|
+| 180 | 1 | 144,44 | +5,6 % | 311,42 | +5,8 % | 34,13 | +4,9 % | 117,54 | +5,4 % |
+| 180 | **5 (actual)** | 136,74 | — | 294,46 | — | 32,54 | — | 111,48 | — |
+| 180 | 12 | 131,40 | −3,9 % | 281,77 | −4,3 % | 31,54 | −3,1 % | 107,47 | −3,6 % |
+| Tc → 97 | 1 | 169,07 | +6,4 % | 372,90 | +6,7 % | 33,08 | +4,8 % | 136,18 | +5,9 % |
+| Tc → 100 | 5 | 158,93 | — | 349,58 | — | 31,56 | — | 128,55 | — |
+| Tc → 108 | 12 | 149,65 | −5,8 % | 326,98 | −6,5 % | 31,01 | −1,7 % | 122,81 | −4,5 % |
+
+**Descomposición** (réplica; CN 88, D = Tc, Tr 100). Se fija tp en el valor de Δt = 5 (60,28 min) y se cambia solo la discretización:
+
+| Δt | Qp motor | Qp con tp fijo | Parte de hietograma + recorte del HU | Parte de tp = Δt/2 + 0,6·Tc |
+|---|---|---|---|---|
+| 1 | 372,90 (+6,7 %) | 367,40 (+5,1 %) | +5,1 pts | +1,6 pts |
+| 12 | 326,98 (−6,5 %) | 337,28 (−3,5 %) | −3,5 pts | −2,9 pts |
+
+La mayor parte viene del hietograma y del HU discretizados: la curva EPM_Q1 es muy adelantada, así que el primer bloque es más intenso cuanto menor es Δt, y el HU se recorta antes. La sensibilidad a Δt no desaparece aunque se cumpla la cota de NEH-630.
+
+### 4.3 Regla de diagnóstico de C4 (máximo de Qp(0,5·Tc), Qp(Tc), Qp(2·Tc) frente a Qp(Tc), por Tr)
+
+| Tr | CN 88: 0,5·Tc / Tc / 2·Tc | Máx. sobre Tc | C3: 0,5·Tc / Tc / 2·Tc | Máx. sobre Tc |
+|---|---|---|---|---|
+| 2,33 | 150,40 / 158,93 / 132,84 | 0,00 % | 16,90 / 31,56 / 31,82 | +0,81 % |
+| 5 | 194,66 / 200,54 / 166,07 | 0,00 % | 31,66 / 49,57 / 45,32 | 0,00 % |
+| 10 | 232,04 / 235,53 / 193,96 | 0,00 % | 46,27 / 66,23 / 58,73 | 0,00 % |
+| 25 | 280,55 / 280,58 / 230,34 | 0,00 % | 67,81 / 89,76 / 77,48 | 0,00 % |
+| 50 | 317,29 / 315,02 / 257,73 | +0,72 % | 85,58 / 108,57 / 92,48 | 0,00 % |
+| 100 | 354,27 / 349,58 / 285,45 | +1,34 % | 104,53 / 128,55 / 108,19 | 0,00 % |
+
+**Ninguna advertencia** (umbral 5 %). D = Tc es el máximo, o queda a menos de un 1,4 % de él, en los 12 casos. Por debajo, la dispersión es grande: 2·Tc da de −16 % a −18 % con CN 88; 0,5·Tc da −46 % (Tr 2,33) con C3.
+
+### 4.4 ARC I / II / III (condición (b) de la decisión 31; ARC II de diseño)
+
+Qp en m³/s; entre paréntesis, Δ frente a ARC II con la misma D. "Motor" = `--amc I|III` tal como está; "NEH-630" = CN convertido con las aproximaciones de la tabla 10-1 (§1.5) y pasado como `--cn` con ARC II.
+
+| CN | D | ARC I motor | ARC I NEH-630 | **ARC II** | ARC III motor | ARC III NEH-630 |
+|---|---|---|---|---|---|---|
+| 88 / 15 %: Q2,33 | 180 | 0,00 | 70,54 (−48 %) | **136,74** | 196,37 (+44 %) | 197,73 (+45 %) |
+| 88 / 15 %: Q100 | 180 | 0,00 | 187,75 (−36 %) | **294,46** | 374,61 (+27 %) | 376,25 (+28 %) |
+| 88 / 15 %: Q2,33 | Tc (100) | 0,00 | 79,18 (−50 %) | **158,93** | 228,50 (+44 %) | 230,11 (+45 %) |
+| 88 / 15 %: Q100 | Tc (100) | 0,00 | 222,10 (−36 %) | **349,58** | 442,81 (+27 %) | 444,81 (+27 %) |
+| C3 69,15: Q2,33 | 180 | 0,00 | 0,00 (−100 %) | **32,54** | 94,31 (+190 %) | 95,55 (+194 %) |
+| C3 69,15: Q100 | 180 | 0,00 | 27,12 (−76 %) | **111,48** | 228,35 (+105 %) | 230,43 (+107 %) |
+| C3 69,15: Q2,33 | Tc (100) | 0,00 | 0,00 (−100 %) | **31,56** | 107,95 (+242 %) | 109,44 (+247 %) |
+| C3 69,15: Q100 | Tc (100) | 0,00 | 21,02 (−84 %) | **128,55** | 271,21 (+111 %) | 273,64 (+113 %) |
+
+CN efectivo: CN 88 → I 35,5 (motor) / 79,5 (NEH) · II 89,5 · III 94,9 / 95,0. C3 → I 30 (motor, recortado) / 49,6 (NEH) · II 69,1 · III 83,8 / 84,0. Chow con el signo corregido da en ARC I 78,9 (CN 88) y 48,5 (C3), con Qp100 a 3 h de 182,52 y 23,70 (−3 % y −13 % frente a NEH). Ver `sensibilidad_c4.json`.
+
+Lectura para la decisión 31 (b): con el CN de C3, **Qp de diseño depende más de ARC que de cualquier otra elección de C4**: Q100 con D = Tc va ×0,16 a ×2,13. Con el CN 88 manual el rango es ×0,64 a ×1,27, porque la mezcla con el 15 % de CN 98 no se convierte.
+
+### 4.5 Forma del HU (réplica; Δt = 5, ARC II)
+
+| t/tp | 0,3 | 0,5 | 0,7 | 0,9 | 1,0 | 1,2 | 1,5 | 2,0 | 3,0 | 4,0 | 5,0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Tabla 16-1 (q/qp) | 0,190 | 0,470 | 0,820 | 0,990 | 1 | 0,930 | 0,680 | 0,280 | 0,055 | 0,011 | 0 |
+| Motor | 0,070 | 0,216 | 0,455 | 0,792 | 1 | 0,771 | 0,522 | 0,273 | 0,074 | 0,020 | (recortado) |
+
+| Δt | tb del motor / tp | qp del motor (m³/s/mm) | qp tabla 16-1 (m³/s/mm) |
+|---|---|---|---|
+| 1 | 2,87 | 14,15 | 10,84 |
+| 5 | 3,65 | 13,09 | 10,48 |
+| 12 | 4,89 | 10,78 | 9,86 |
+
+Qp con el HU de la tabla 16-1 (mismo tp, normalizado a 1 mm) frente al motor: CN 88, D = 3 h: Q2,33 141,59 frente a 136,74 (motor −3,4 %), Q100 306,17 frente a 294,46 (−3,8 %). D = Tc: Q100 363,42 frente a 349,58 (−3,8 %). C3, D = 3 h: Q100 114,02 frente a 111,48 (−2,2 %). D = Tc: 133,15 frente a 128,55 (−3,5 %). El HU del motor es más estrecho y alto, pero, convolucionado con una tormenta más larga que tp, da un Qp algo menor.
+
+---
+
+## 5. Propuesta de unidades C4
+
+Regla común de R4: una unidad, un commit. **Caso de control:** `caso_real_001` con `--cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL"`. Su `ContratoCuenca.json` normalizado es `587e2824…432f38` y Q2,33…Q100 = 136,91…288,17 (`VARIABLES_ENTORNO_HIDROFLOW.md` §5). Toda unidad que no declare un cambio debe reproducirlos. Las cifras con CN de C3 son de diagnóstico mientras siga provisional.
+
+| Unidad | Alcance | Criterio de aceptación |
+|---|---|---|
+| **C4-1** D y Δt explícitos y trazables (sin cambio de Q) | `hidroflow_cli.py run`: argumentos `--duracion` (min) y `--dt` (min), pasados a `hf_hydro_cli.cjs`. Validar Δt > 0, D > 0, D múltiplo de Δt (si no lo es → error, no estirar el hietograma: `:81`, `:86`). Registrar `hidrogramas.duracion_origen` y `dt_origen` (`por_defecto` \| `usuario`), `tc_min_usado` y la verificación `dt_le_0133tc` | Control: Q iguales. El hash cambia solo por los campos nuevos (declarados) y se registra la nueva huella. `--duracion 97 --dt 5` → error que nombra la regla. Pruebas en `proxy/tests` y `hf_geo/tests` |
+| **C4-2** Conversión ARC corregida y con fuente | `hidroEngine.js:42-51`: conversión de la fuente que decida Ingeniería BIAR (decisión 34). Fuente registrada con SHA-256 en un `datos_gobernados/HF_ARC_CONVERSION.json` (documento, tabla o ecuación, cita). Unificar con `src/dominio/scsCn.ts`. Error, no recorte silencioso, si el CN convertido sale de 30-98 | Control (ARC II): Q y hash iguales. ARC I con CN 88 → CN convertido 76,3 ± 0,1 (NEH, ecuación) o el valor de la tabla 10-1, según la decisión; Qp ≠ 0. Pruebas: CN 88 y 69,1476 en I/III contra la tabla citada. CLI y app dan el mismo CN |
+| **C4-3** Sensibilidad ARC I/II/III en la salida (condición (b) de D31) | `ContratoCuenca.json → hidrogramas.sensibilidad_arc`: Qp, P, Pe y CN efectivo por Tr para I, II y III, con la D y el Δt de diseño. Diseño = ARC II. El diagnóstico no cambia el resultado principal. Con el CN de C3, el mismo bloque va a `cn_origen.json` | Control: Qp de diseño iguales. Bloque con 3 × 6 Qp, que reproduce §4.4 (columna NEH o la fuente decidida) con 2 decimales. Tras la aceptación de Ingeniería BIAR, (b) pasa a `cumplida` en `HF_CN_CONDICIONES_D31.json` (con evidencia: commit y ruta de la tabla) y se regeneran `sha256_contenido` y `cn.json` (el estado sigue `provisional` mientras falten a, c, d) |
+| **C4-4** D = Tc y Δt por regla (**cambio intencional de huella**) | Por defecto D = ceil(Tc/Δt)·Δt, y Δt según la decisión 32. Δt ≤ 0,133·Tc verificado (error, o advertencia, según la decisión 39). La entrada explícita de C4-1 sigue disponible y queda registrada | La Iguana: D = 100 min (si Δt = 5), Q100 = 349,58 con Thiessen y CN 88 (§4.1), y el equivalente con `--estacion "SAN CRISTOBAL"`, que se mide al implementar. **Nueva huella de control declarada** en `VARIABLES_ENTORNO_HIDROFLOW.md` §5. Delta atribuido a C4 por Tr. Prueba: cuenca con Tc < 37,6 min y Δt = 5 → regla aplicada |
+| **C4-5** Diagnóstico 0,5/1/2·Tc | `hidrogramas.sensibilidad_duracion`: Qp por Tr para 0,5·Tc, Tc y 2·Tc (redondeadas como en C4-4) y la advertencia si el máximo supera en más de un 5 % el Qp de D = Tc. Tratamiento de D fuera de 15-360 min según la decisión 38 | La Iguana reproduce §4.3 (sin advertencia). Prueba con una entrada sintética que la active. La regla de diseño no cambia |
+| **C4-6** HU y distribución (solo si Ingeniería BIAR lo decide) | Según las decisiones 36-37: HU de la tabla 16-1 (con el documento registrado) o el actual con tb fijo (sin depender de Δt); polinomio EPM_Q1 normalizado al 100 % o sustituido por la tabla | Si cambia: huella nueva declarada y delta de §4.5 reproducido (−2 % a −4 %). Si no cambia: decisión registrada y C4-F4, F7 y F8 documentados en el árbol de decisión |
+| **C4-7** Validación multicuenca y tabla antes/después | La Iguana y V1-V3 con C4-1…C4-5 (y C4-6 si aplica), con CN 88 manual y con CN de C3 aceptado | Tabla Q por cuenca y Tr, con el delta **de C4 separado del de C2 y C3**. V1 (Tc 40,6) comprueba la regla de Δt (0,133·Tc = 5,4 min) y la de D < 15 min con 0,5·Tc = 20 min. V3 (Tc 139,5) comprueba 2·Tc = 279 min. Versionada en `docs/hidrologia/` |
+
+**Orden:** C4-1 → C4-2 → C4-3 (cierra la condición (b), con Q de diseño iguales) → decisiones → C4-4 → C4-5 → C4-6 → C4-7. C4-2 y C4-3 no dependen de D = Tc y pueden ir antes. Conviene decidir C4-6 antes de C4-4, para fijar una sola vez la nueva huella.
+
+---
+
+## 6. Decisiones que debe tomar Ingeniería BIAR
+
+Propuesta de numeración continua con R4-C3 (decisiones 1-31).
+
+| # | Decisión | Opciones | Datos de este diagnóstico |
+|---|---|---|---|
+| 32 | **Regla para fijar Δt** (C4 solo da la cota) | (a) 5 min fijo, con error si Δt > 0,133·Tc; (b) Δt = ⌊0,133·Tc⌋ en minutos; (c) Δt fijo de 1 min; (d) otra | La Iguana, D = Tc, Q100: 372,90 (1) / 349,58 (5) / 326,98 (12). (b) da Δt = 12 (−6,5 %). Parte de la dispersión es un artefacto del HU (C4-6) |
+| 33 | Δt fraccionario | Permitir decimales (quitar `parseInt`) o exigir enteros | Con Tc < 7,5 min, la cota da Δt < 1 min |
+| 34 | **Conversión ARC (condición (b))** | (a) Tabla 10-1 de NEH-630 cap. 10, por interpolación; (b) sus ecuaciones de aproximación (Hawkins et al., 1985; las de `scsCn.ts`); (c) Chow et al. (1988) con el signo corregido | (a) y (b) difieren en menos de 1 unidad de CN; (c) da 0,8-1,1 menos en ARC I (Qp100 −3 % a −13 %). **Requiere el documento NEH-630 cap. 10 en disco, con SHA-256** (no está en el repo) |
+| 35 | ARC con `--cn` manual y `--impermeable` | Convertir solo la parte permeable (actual) o convertir el CN compuesto | Con CN 88 / 15 %: I → 79,5 (actual) frente a ≈ 78,9 convirtiendo 89,5 (estimado con la ecuación NEH; no corrido) |
+| 36 | Forma del HU | Tabla 16-1 de NEH-630 cap. 16 o forma actual con tb independiente de Δt | Qp del motor entre un 2,2 % y un 3,8 % menor que con la tabla 16-1 |
+| 37 | Polinomio EPM_Q1 | Mantener; normalizar a 100 % en T = 100; usar la tabla de GT-AS-004 | Pierde el 0,49 % de P; se aparta hasta 2,28 puntos (T = 5 %). Cotejar la tabla con el documento GT-AS-004 (no verificado aquí) |
+| 38 | D fuera del rango IDF (15-360 min) en el diagnóstico 0,5/1/2·Tc | Advertir y extrapolar (actual), recortar al rango u omitir el escenario | Afecta a Tc < 30 min (0,5·Tc < 15) y a Tc > 180 min (2·Tc > 360) |
+| 39 | Δt > 0,133·Tc con Δt impuesto por el usuario | Error o advertencia registrada | — |
+| 40 | Alcance de la sensibilidad ARC que da por cumplida (b) | D de diseño (Tc) y todos los Tr, en cada corrida (C4-3), o un informe por cuenca | Con el CN de C3, Q100 va ×0,16 a ×2,13 de ARC I a III |
+| 41 | Tc que define D | Promedio de los 7 métodos (actual) u otra regla de adopción | La Iguana: Tc 96,3 min, con métodos de 38,9 a 226,1 min. D = Tc hereda esa dispersión (fuera de C4, pero la condiciona) |
+
+---
+
+## 7. Estado del repositorio y evidencia
+
+- No se modificó ningún archivo de código ni de datos. Archivos nuevos: este documento y `docs/hidrologia/R4_C4/` (`README.md`, `sensibilidad_c4.py`, `salidas/sensibilidad_c4.json`, `salidas/sensibilidad_c4_stdout.txt`).
+- No se escribió en `D:\HidroFlow` ni en `01_DEM_HIDRO`. Solo se leyó `D:\HidroFlow\01_DEM_HIDRO\00_BASE\DEM_Copernicus_GLO30_Aburra.tif` y, para `--cn-c3`, las capas de cobertura y suelo que resuelve `hf_geo` (`HIDROFLOW_DATA_ROOT`). Las 2 corridas completas y las 38 salidas del motor de las sensibilidades (19 escenarios por CN) quedaron en una carpeta temporal fuera del repo (`HIDROFLOW_EVIDENCE_ROOT` apuntó también allí).
+- Sin commit.
