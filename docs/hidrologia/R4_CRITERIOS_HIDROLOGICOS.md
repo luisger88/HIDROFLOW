@@ -18,6 +18,7 @@ Ningún parámetro hidrológico de una cuenca puede provenir de otra cuenca ni d
 - La estación más cercana es el caso particular de un solo polígono (w = 1).
 - Si la cuenca queda fuera del dominio de la red de estaciones → error.
 - La salida informa las estaciones usadas y sus pesos. El usuario puede imponer una estación; la imposición queda registrada.
+- Admisibilidad (Ingeniería BIAR, 2026-12-06): solo se admiten curvas IDF con registro comprobable: entidad responsable de la curva (emisora del documento oficial), estación con código, período de registro, método de ajuste y documento fuente identificado por SHA-256. Una estación sin esos datos no es admisible: no participa en Thiessen ni puede imponerse con --estacion; el motor responde con error indicando qué falta. Los valores ESTIMADA no son admisibles.
 
 ## C3 · Escorrentía (SCS-CN)
 

@@ -1,0 +1,2876 @@
+{
+  "admisibilidad": {
+    "admisibles": [
+      "2701034",
+      "2701036",
+      "2701037",
+      "2701038",
+      "2701045",
+      "2701046",
+      "2701056",
+      "2701076",
+      "2701093",
+      "2701114",
+      "2701115",
+      "2701122",
+      "2701481",
+      "2701517"
+    ],
+    "criterio": "Ingeniería BIAR, 2026-12-06 (R4_CRITERIOS_HIDROLOGICOS.md §C2): entidad operadora, estación con código, período de registro, método de ajuste y documento fuente identificado por SHA-256, tomados del documento fuente. Los años efectivos no son requisito (aclaración 2026-12-06); se registran si la fuente los declara.",
+    "no_admisibles": [],
+    "nota_entidad": "La entidad se toma del encabezado del PDF (EMPRESAS PÚBLICAS DE MEDELLÍN, elaborador de la curva). El catálogo Coor_Estac_EPM.xlsx asigna otra entidad operadora a algunas estaciones (ver coordenadas.cotejo.catalogo)."
+  },
+  "crs": {
+    "origen": "EPSG:4686",
+    "origen_nota": "Ninguna fuente declara el datum. Grados decimales; se adopta MAGNA-SIRGAS (EPSG:4686), marco oficial de Colombia; diferencia con WGS84 < 1 m.",
+    "proj": "9.5.1",
+    "pyproj": "3.7.2",
+    "salidas": [
+      "EPSG:4326",
+      "EPSG:32618"
+    ]
+  },
+  "ecuacion": {
+    "duraciones_tabuladas_min": [
+      15,
+      30,
+      60,
+      120,
+      240,
+      360
+    ],
+    "forma": "i = k / (c + d)^n",
+    "forma_en_fuente": "Parámetros del ajuste de la curva: i = k/(c + d)^n",
+    "metodo": "Distribución de probabilidad Gumbel (según el documento fuente); el método de regresión de k-n-c no se declara",
+    "nota": "Misma forma que usa el motor (I = k/(c+d)^n, d en horas): no se reajusta nada.",
+    "rango_duraciones_publicado_min": [
+      15,
+      360
+    ],
+    "tr_anios": [
+      2.33,
+      5.0,
+      10.0,
+      25.0,
+      50.0,
+      100.0
+    ],
+    "unidades": {
+      "Tr": "años",
+      "d": "h",
+      "i": "mm/h"
+    },
+    "variables": {
+      "Tr": "período de retorno (años)",
+      "d": "duración (horas)",
+      "i": "intensidad de precipitación (mm/h)",
+      "k, n, c": "parámetros de ajuste por Tr (c en horas)"
+    }
+  },
+  "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+  "envolvente_estaciones_epsg_4326": {
+    "lat_max": 6.37361111,
+    "lat_min": 6.053,
+    "lon_max": -75.44808333,
+    "lon_min": -75.68061111
+  },
+  "estaciones": [
+    {
+      "admisible": true,
+      "codigo": "2701034",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010340",
+            "distancia_m": 1972.7,
+            "elevacion_msnm": 2455,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1948-03-15",
+            "fecha_suspension": null,
+            "lat": 6.26666667,
+            "lon": -75.51666666999999,
+            "nombre_catalogo": "MAZO"
+          },
+          "distancia_21_Estaciones_m": 4.8,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010340",
+            "dif_elevacion_m": -25,
+            "distancia_m": 1972.7,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 2480,
+        "epsg_32618": {
+          "x": 444506.7,
+          "y": 691643.59
+        },
+        "epsg_4326": {
+          "lat": 6.25702778,
+          "lon": -75.50166667
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.25702778,
+          "lon": -75.50166667
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701034_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "7E4C83B8344B7CFA05EE25181BCB1E31417874EA22F262131374D946E7614B08"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701034_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "7ECABAD035D9A42F928C7C5C391184BA533FB7555E71DB13490E2B730E8E9B55"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 29.5,
+          "100": 39.7,
+          "2.33": 22.2,
+          "25": 33.6,
+          "5": 26.2,
+          "50": 36.6
+        },
+        "15": {
+          "10": 97.2,
+          "100": 128.0,
+          "2.33": 75.3,
+          "25": 109.7,
+          "5": 87.4,
+          "50": 118.9
+        },
+        "240": {
+          "10": 16.9,
+          "100": 23.0,
+          "2.33": 12.6,
+          "25": 19.4,
+          "5": 15.0,
+          "50": 21.2
+        },
+        "30": {
+          "10": 72.2,
+          "100": 95.6,
+          "2.33": 55.6,
+          "25": 81.7,
+          "5": 64.8,
+          "50": 88.7
+        },
+        "360": {
+          "10": 12.0,
+          "100": 16.4,
+          "2.33": 8.9,
+          "25": 13.8,
+          "5": 10.6,
+          "50": 15.1
+        },
+        "60": {
+          "10": 48.2,
+          "100": 64.3,
+          "2.33": 36.8,
+          "25": 54.7,
+          "5": 43.1,
+          "50": 59.5
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "MAZO",
+      "nombre_curva": "MAZO",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 65.60189,
+          "n": 0.91373
+        },
+        "100": {
+          "c": 0.4,
+          "k": 86.97977,
+          "n": 0.89719
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 50.36676,
+          "n": 0.93477
+        },
+        "25": {
+          "c": 0.4,
+          "k": 74.23144,
+          "n": 0.90585
+        },
+        "5": {
+          "c": 0.4,
+          "k": 58.76715,
+          "n": 0.92173
+        },
+        "50": {
+          "c": 0.4,
+          "k": 80.63035,
+          "n": 0.90115
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "65.60189",
+          "n": "0.91373"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "86.97977",
+          "n": "0.89719"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "50.36676",
+          "n": "0.93477"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "74.23144",
+          "n": "0.90585"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "58.76715",
+          "n": "0.92173"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "80.63035",
+          "n": "0.90115"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701034",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701034_CurvaIDF_2024_11_5.pdf",
+          "sha256": "7E4C83B8344B7CFA05EE25181BCB1E31417874EA22F262131374D946E7614B08"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0483,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701036",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010360",
+            "distancia_m": 1632.9,
+            "elevacion_msnm": 1875,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1949-08-15",
+            "fecha_suspension": null,
+            "lat": 6.06666667,
+            "lon": -75.63333333,
+            "nombre_catalogo": "CALDAS"
+          },
+          "distancia_21_Estaciones_m": 5.5,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010360",
+            "dif_elevacion_m": -55,
+            "distancia_m": 1632.9,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1930,
+        "epsg_32618": {
+          "x": 430532.63,
+          "y": 669103.44
+        },
+        "epsg_4326": {
+          "lat": 6.053,
+          "lon": -75.62775
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.053,
+          "lon": -75.62775
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701036_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "74C5BA4674F087EB6BAB8508D1B29A6CE2E6B0154EBB54BFB1182A48F598FB1F"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701036_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "73115181182AD1AF4DCAF7412B20B3CBE65D5ADE3B4772C579F7EBC3E6D4460B"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 31.4,
+          "100": 41.7,
+          "2.33": 24.1,
+          "25": 35.6,
+          "5": 28.2,
+          "50": 38.6
+        },
+        "15": {
+          "10": 104.6,
+          "100": 135.1,
+          "2.33": 82.9,
+          "25": 117.0,
+          "5": 94.9,
+          "50": 126.1
+        },
+        "240": {
+          "10": 18.0,
+          "100": 24.1,
+          "2.33": 13.6,
+          "25": 20.5,
+          "5": 16.0,
+          "50": 22.3
+        },
+        "30": {
+          "10": 77.6,
+          "100": 100.8,
+          "2.33": 61.0,
+          "25": 86.9,
+          "5": 70.1,
+          "50": 93.9
+        },
+        "360": {
+          "10": 12.7,
+          "100": 17.2,
+          "2.33": 9.5,
+          "25": 14.6,
+          "5": 11.3,
+          "50": 15.9
+        },
+        "60": {
+          "10": 51.6,
+          "100": 67.7,
+          "2.33": 40.2,
+          "25": 58.1,
+          "5": 46.5,
+          "50": 62.9
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "CALDAS",
+      "nombre_curva": "CALDAS",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 70.3848,
+          "n": 0.92074
+        },
+        "100": {
+          "c": 0.4,
+          "k": 91.66953,
+          "n": 0.90074
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 55.19079,
+          "n": 0.94543
+        },
+        "25": {
+          "c": 0.4,
+          "k": 78.98027,
+          "n": 0.91128
+        },
+        "5": {
+          "c": 0.4,
+          "k": 63.57239,
+          "n": 0.93022
+        },
+        "50": {
+          "c": 0.4,
+          "k": 85.35022,
+          "n": 0.90557
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "70.3848",
+          "n": "0.92074"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "91.66953",
+          "n": "0.90074"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "55.19079",
+          "n": "0.94543"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "78.98027",
+          "n": "0.91128"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "63.57239",
+          "n": "0.93022"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "85.35022",
+          "n": "0.90557"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701036",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701036_CurvaIDF_2024_11_5.pdf",
+          "sha256": "74C5BA4674F087EB6BAB8508D1B29A6CE2E6B0154EBB54BFB1182A48F598FB1F"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.05,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701037",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010370",
+            "distancia_m": 528.8,
+            "elevacion_msnm": 2422,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1949-09-15",
+            "fecha_suspension": null,
+            "lat": 6.36666667,
+            "lon": -75.6,
+            "nombre_catalogo": "FABRICATO"
+          },
+          "distancia_21_Estaciones_m": 1.7,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010370",
+            "dif_elevacion_m": 0,
+            "distancia_m": 528.8,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 2422,
+        "epsg_32618": {
+          "x": 433621.37,
+          "y": 703247.34
+        },
+        "epsg_4326": {
+          "lat": 6.36188883,
+          "lon": -75.60018886
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.36188883,
+          "lon": -75.60018886
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701037_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "72087A34916D8CA6FED83ECC5ABB07EE5C230443066D0961DE061EB6B51A7BE3"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701037_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "66A1A9A81C238B5A9166FB88F0B4911000A985CBE2521CFDCC5691CADCB6C99C"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 33.9,
+          "100": 47.8,
+          "2.33": 24.0,
+          "25": 39.5,
+          "5": 29.5,
+          "50": 43.7
+        },
+        "15": {
+          "10": 111.3,
+          "100": 155.9,
+          "2.33": 79.5,
+          "25": 129.3,
+          "5": 97.1,
+          "50": 142.7
+        },
+        "240": {
+          "10": 19.5,
+          "100": 27.6,
+          "2.33": 13.8,
+          "25": 22.8,
+          "5": 17.0,
+          "50": 25.2
+        },
+        "30": {
+          "10": 82.8,
+          "100": 116.1,
+          "2.33": 59.0,
+          "25": 96.3,
+          "5": 72.1,
+          "50": 106.2
+        },
+        "360": {
+          "10": 13.9,
+          "100": 19.7,
+          "2.33": 9.8,
+          "25": 16.2,
+          "5": 12.0,
+          "50": 18.0
+        },
+        "60": {
+          "10": 55.4,
+          "100": 77.9,
+          "2.33": 39.4,
+          "25": 64.5,
+          "5": 48.2,
+          "50": 71.2
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "FABRICATO",
+      "nombre_curva": "FABRICATO",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 75.23445,
+          "n": 0.90999
+        },
+        "100": {
+          "c": 0.4,
+          "k": 105.57404,
+          "n": 0.90476
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 53.58366,
+          "n": 0.91686
+        },
+        "25": {
+          "c": 0.4,
+          "k": 87.48501,
+          "n": 0.90748
+        },
+        "5": {
+          "c": 0.4,
+          "k": 65.52647,
+          "n": 0.91257
+        },
+        "50": {
+          "c": 0.4,
+          "k": 96.56543,
+          "n": 0.90599
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "75.23445",
+          "n": "0.90999"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "105.57404",
+          "n": "0.90476"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "53.58366",
+          "n": "0.91686"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "87.48501",
+          "n": "0.90748"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "65.52647",
+          "n": "0.91257"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "96.56543",
+          "n": "0.90599"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701037",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701037_CurvaIDF_2024_11_5.pdf",
+          "sha256": "72087A34916D8CA6FED83ECC5ABB07EE5C230443066D0961DE061EB6B51A7BE3"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.048,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701038",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010380",
+            "distancia_m": 765.8,
+            "elevacion_msnm": 2000,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1949-08-15",
+            "fecha_suspension": null,
+            "lat": 6.18333333,
+            "lon": -75.66666667,
+            "nombre_catalogo": "SAN ANTONIO DE PRA"
+          },
+          "distancia_21_Estaciones_m": 3.6,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010380",
+            "dif_elevacion_m": 0,
+            "distancia_m": 765.8,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 2000,
+        "epsg_32618": {
+          "x": 426984.67,
+          "y": 683709.46
+        },
+        "epsg_4326": {
+          "lat": 6.18508333,
+          "lon": -75.65997222
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.18508333,
+          "lon": -75.65997222
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701038_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "64173C4DB2673A49DD8B3893E175A9113AC24BBE1C5F68712164EBEA66F96A6A"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701038_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "5D9155322876DD32BE809E80DE38857E65A77F81D3F9919F477FF4B3F19A95BD"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 32.5,
+          "100": 43.6,
+          "2.33": 24.6,
+          "25": 37.0,
+          "5": 28.9,
+          "50": 40.3
+        },
+        "15": {
+          "10": 104.0,
+          "100": 137.9,
+          "2.33": 79.7,
+          "25": 117.7,
+          "5": 93.1,
+          "50": 127.8
+        },
+        "240": {
+          "10": 18.9,
+          "100": 25.5,
+          "2.33": 14.2,
+          "25": 21.6,
+          "5": 16.8,
+          "50": 23.6
+        },
+        "30": {
+          "10": 77.8,
+          "100": 103.5,
+          "2.33": 59.5,
+          "25": 88.2,
+          "5": 69.6,
+          "50": 95.9
+        },
+        "360": {
+          "10": 13.6,
+          "100": 18.4,
+          "2.33": 10.2,
+          "25": 15.5,
+          "5": 12.0,
+          "50": 16.9
+        },
+        "60": {
+          "10": 52.5,
+          "100": 70.1,
+          "2.33": 39.9,
+          "25": 59.6,
+          "5": 46.9,
+          "50": 64.9
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "SAN ANTONIO DE PRADO",
+      "nombre_curva": "SAN ANTONIO PRADO",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 70.83426,
+          "n": 0.89048
+        },
+        "100": {
+          "c": 0.4,
+          "k": 94.32111,
+          "n": 0.8819
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 54.08975,
+          "n": 0.90115
+        },
+        "25": {
+          "c": 0.4,
+          "k": 80.31612,
+          "n": 0.88641
+        },
+        "5": {
+          "c": 0.4,
+          "k": 63.3234,
+          "n": 0.89457
+        },
+        "50": {
+          "c": 0.4,
+          "k": 87.34588,
+          "n": 0.88397
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "70.83426",
+          "n": "0.89048"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "94.32111",
+          "n": "0.8819"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "54.08975",
+          "n": "0.90115"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "80.31612",
+          "n": "0.88641"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "63.3234",
+          "n": "0.89457"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "87.34588",
+          "n": "0.88397"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701038",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701038_CurvaIDF_2024_11_5.pdf",
+          "sha256": "64173C4DB2673A49DD8B3893E175A9113AC24BBE1C5F68712164EBEA66F96A6A"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0499,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701045",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010450",
+            "distancia_m": 1106.4,
+            "elevacion_msnm": 1690,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1948-07-15",
+            "fecha_suspension": null,
+            "lat": 6.26666667,
+            "lon": -75.55,
+            "nombre_catalogo": "VILLAHERMOSA PLANT"
+          },
+          "distancia_21_Estaciones_m": 4.3,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010450",
+            "dif_elevacion_m": 0,
+            "distancia_m": 1106.4,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1690,
+        "epsg_32618": {
+          "x": 439433.48,
+          "y": 691642.51
+        },
+        "epsg_4326": {
+          "lat": 6.25697222,
+          "lon": -75.54752778
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.25697222,
+          "lon": -75.54752778
+        }
+      },
+      "discrepancias_xlsx_pdf": [
+        {
+          "adoptado": "pdf",
+          "motivo": "el valor del PDF reproduce la tabla de intensidades publicada (máx. 0.032 mm/h); el del xlsx no (85513.4 mm/h)",
+          "parametros": [
+            "k"
+          ],
+          "pdf": {
+            "k": "56.829"
+          },
+          "tr": "10",
+          "xlsx": {
+            "k": "56829"
+          }
+        }
+      ],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701045_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "BD27E5B896B84BF3F296755440E33769D6C3D8785C46AA01FFE0804D3C345F83"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701045_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "1409BEBF5BBA2E08FC02F300B5C9DDC333ECC8F3013AC222E0E2CC75D6C355AC"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 24.7,
+          "100": 32.0,
+          "2.33": 19.6,
+          "25": 27.6,
+          "5": 22.4,
+          "50": 29.8
+        },
+        "15": {
+          "10": 85.6,
+          "100": 111.4,
+          "2.33": 67.2,
+          "25": 96.0,
+          "5": 77.3,
+          "50": 103.8
+        },
+        "240": {
+          "10": 13.9,
+          "100": 17.9,
+          "2.33": 11.0,
+          "25": 15.5,
+          "5": 12.6,
+          "50": 16.7
+        },
+        "30": {
+          "10": 62.8,
+          "100": 81.6,
+          "2.33": 49.4,
+          "25": 70.4,
+          "5": 56.8,
+          "50": 76.0
+        },
+        "360": {
+          "10": 9.7,
+          "100": 12.5,
+          "2.33": 7.7,
+          "25": 10.9,
+          "5": 8.8,
+          "50": 11.7
+        },
+        "60": {
+          "10": 41.3,
+          "100": 53.5,
+          "2.33": 32.5,
+          "25": 46.2,
+          "5": 37.4,
+          "50": 49.9
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "VILLA HERMOSA PLANTA",
+      "nombre_curva": "VILLA HERMOSA",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 56.829,
+          "n": 0.95089
+        },
+        "100": {
+          "c": 0.4,
+          "k": 73.80407,
+          "n": 0.95598
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 44.70819,
+          "n": 0.94466
+        },
+        "25": {
+          "c": 0.4,
+          "k": 63.6847,
+          "n": 0.9533
+        },
+        "5": {
+          "c": 0.4,
+          "k": 51.39484,
+          "n": 0.94849
+        },
+        "50": {
+          "c": 0.4,
+          "k": 68.76504,
+          "n": 0.95475
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "56.829",
+          "n": "0.95089"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "73.80407",
+          "n": "0.95598"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "44.70819",
+          "n": "0.94466"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "63.6847",
+          "n": "0.9533"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "51.39484",
+          "n": "0.94849"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "68.76504",
+          "n": "0.95475"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701045",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701045_CurvaIDF_2024_11_5.pdf",
+          "sha256": "BD27E5B896B84BF3F296755440E33769D6C3D8785C46AA01FFE0804D3C345F83"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0499,
+        "xlsx_vs_pdf": "idénticos salvo los k-n-c de discrepancias_xlsx_pdf (resueltos con la tabla publicada)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701046",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010460",
+            "distancia_m": 390.4,
+            "elevacion_msnm": 1890,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1949-08-15",
+            "fecha_suspension": null,
+            "lat": 6.28333333,
+            "lon": -75.63333333,
+            "nombre_catalogo": "SAN CRISTOBAL"
+          },
+          "distancia_21_Estaciones_m": 2.7,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010460",
+            "dif_elevacion_m": 0,
+            "distancia_m": 390.4,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1890,
+        "epsg_32618": {
+          "x": 429619.03,
+          "y": 694352.83
+        },
+        "epsg_4326": {
+          "lat": 6.28138889,
+          "lon": -75.63627778
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.28138889,
+          "lon": -75.63627778
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701046_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "9858E3D92457829336EC0F5CC3077BDFD15AD419512B882CC5A9A8DB33A29386"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701046_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "9C591244911F7D07D301B2500538E73026C4D302CD85E0D946BDFADFA5E72ADD"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 30.4,
+          "100": 39.6,
+          "2.33": 23.9,
+          "25": 34.1,
+          "5": 27.5,
+          "50": 36.9
+        },
+        "15": {
+          "10": 104.9,
+          "100": 139.6,
+          "2.33": 80.2,
+          "25": 118.9,
+          "5": 93.9,
+          "50": 129.3
+        },
+        "240": {
+          "10": 17.1,
+          "100": 22.1,
+          "2.33": 13.6,
+          "25": 19.1,
+          "5": 15.6,
+          "50": 20.6
+        },
+        "30": {
+          "10": 77.1,
+          "100": 102.0,
+          "2.33": 59.3,
+          "25": 87.1,
+          "5": 69.1,
+          "50": 94.6
+        },
+        "360": {
+          "10": 12.0,
+          "100": 15.4,
+          "2.33": 9.6,
+          "25": 13.4,
+          "5": 10.9,
+          "50": 14.4
+        },
+        "60": {
+          "10": 50.7,
+          "100": 66.6,
+          "2.33": 39.4,
+          "25": 57.1,
+          "5": 45.6,
+          "50": 61.9
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "SAN CRISTOBAL",
+      "nombre_curva": "SAN CRISTOBAL",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 69.76795,
+          "n": 0.94755
+        },
+        "100": {
+          "c": 0.4,
+          "k": 92.12676,
+          "n": 0.96482
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 53.81094,
+          "n": 0.92722
+        },
+        "25": {
+          "c": 0.4,
+          "k": 78.79682,
+          "n": 0.95563
+        },
+        "5": {
+          "c": 0.4,
+          "k": 62.61246,
+          "n": 0.93962
+        },
+        "50": {
+          "c": 0.4,
+          "k": 85.48852,
+          "n": 0.96058
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "69.76795",
+          "n": "0.94755"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "92.12676",
+          "n": "0.96482"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "53.81094",
+          "n": "0.92722"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "78.79682",
+          "n": "0.95563"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "62.61246",
+          "n": "0.93962"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "85.48852",
+          "n": "0.96058"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701046",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701046_CurvaIDF_2024_11_5.pdf",
+          "sha256": "9858E3D92457829336EC0F5CC3077BDFD15AD419512B882CC5A9A8DB33A29386"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0464,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701056",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010560",
+            "distancia_m": 1095.9,
+            "elevacion_msnm": 1350,
+            "entidad_operadora_catalogo": "ESTADISTICA DEPARTAMENTAL DE ANTIOQUIA",
+            "fecha_instalacion": "1959-01-15",
+            "fecha_suspension": null,
+            "lat": 6.38333333,
+            "lon": -75.45,
+            "nombre_catalogo": "GIRARDOTA"
+          },
+          "distancia_21_Estaciones_m": 2.2,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010560",
+            "dif_elevacion_m": 0,
+            "distancia_m": 1095.9,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1350,
+        "epsg_32618": {
+          "x": 450445.18,
+          "y": 704526.15
+        },
+        "epsg_4326": {
+          "lat": 6.37361111,
+          "lon": -75.44808333
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.37361111,
+          "lon": -75.44808333
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701056_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "9709ACF867E68372F8CB9EC9AA6A3F62C9E4EC266C437CA2EDB84B80450584EC"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701056_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "37E1DC834F071937D5DC4569738FBE9FF751C0C9A71CCEEF86B5A147DB775CEA"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 26.9,
+          "100": 35.5,
+          "2.33": 20.8,
+          "25": 30.4,
+          "5": 24.2,
+          "50": 32.9
+        },
+        "15": {
+          "10": 91.6,
+          "100": 122.0,
+          "2.33": 69.9,
+          "25": 103.9,
+          "5": 81.9,
+          "50": 113.0
+        },
+        "240": {
+          "10": 15.3,
+          "100": 20.0,
+          "2.33": 11.9,
+          "25": 17.2,
+          "5": 13.7,
+          "50": 18.6
+        },
+        "30": {
+          "10": 67.5,
+          "100": 89.7,
+          "2.33": 51.7,
+          "25": 76.5,
+          "5": 60.4,
+          "50": 83.1
+        },
+        "360": {
+          "10": 10.7,
+          "100": 14.0,
+          "2.33": 8.4,
+          "25": 12.1,
+          "5": 9.7,
+          "50": 13.0
+        },
+        "60": {
+          "10": 44.6,
+          "100": 59.1,
+          "2.33": 34.3,
+          "25": 50.4,
+          "5": 40.0,
+          "50": 54.8
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "GIRARDOTA",
+      "nombre_curva": "GIRARDOTA",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 61.16535,
+          "n": 0.93746
+        },
+        "100": {
+          "c": 0.4,
+          "k": 81.18231,
+          "n": 0.9459
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 46.85762,
+          "n": 0.92689
+        },
+        "25": {
+          "c": 0.4,
+          "k": 69.25129,
+          "n": 0.94147
+        },
+        "5": {
+          "c": 0.4,
+          "k": 54.75306,
+          "n": 0.93342
+        },
+        "50": {
+          "c": 0.4,
+          "k": 75.24169,
+          "n": 0.94388
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "61.16535",
+          "n": "0.93746"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "81.18231",
+          "n": "0.9459"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "46.85762",
+          "n": "0.92689"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "69.25129",
+          "n": "0.94147"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "54.75306",
+          "n": "0.93342"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "75.24169",
+          "n": "0.94388"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701056",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701056_CurvaIDF_2024_11_5.pdf",
+          "sha256": "9709ACF867E68372F8CB9EC9AA6A3F62C9E4EC266C437CA2EDB84B80450584EC"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0491,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701076",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010760",
+            "distancia_m": 2646.7,
+            "elevacion_msnm": 2150,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1984-08-15",
+            "fecha_suspension": null,
+            "lat": 6.36666667,
+            "lon": -75.53333332999999,
+            "nombre_catalogo": "NIQUIA"
+          },
+          "distancia_21_Estaciones_m": 10.9,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010760",
+            "dif_elevacion_m": 711,
+            "distancia_m": 2646.7,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1439,
+        "epsg_32618": {
+          "x": 439628.18,
+          "y": 701514.9
+        },
+        "epsg_4326": {
+          "lat": 6.34627778,
+          "lon": -75.54586111
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.34627778,
+          "lon": -75.54586111
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701076_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "D7BFB1B029FB63747541FCEB162953E7FFD179ED60D22C7F850D7E688107D9CF"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701076_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "D2E0D221F4533A7C155E7B0BC3D99C8CB81095A2C4503B87DDE5842831222AC7"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 29.4,
+          "100": 38.4,
+          "2.33": 22.9,
+          "25": 33.0,
+          "5": 26.5,
+          "50": 35.7
+        },
+        "15": {
+          "10": 102.2,
+          "100": 136.3,
+          "2.33": 78.0,
+          "25": 115.9,
+          "5": 91.3,
+          "50": 126.2
+        },
+        "240": {
+          "10": 16.5,
+          "100": 21.4,
+          "2.33": 13.0,
+          "25": 18.4,
+          "5": 14.9,
+          "50": 19.9
+        },
+        "30": {
+          "10": 74.9,
+          "100": 99.4,
+          "2.33": 57.5,
+          "25": 84.8,
+          "5": 67.1,
+          "50": 92.1
+        },
+        "360": {
+          "10": 11.5,
+          "100": 14.8,
+          "2.33": 9.1,
+          "25": 12.9,
+          "5": 10.4,
+          "50": 13.9
+        },
+        "60": {
+          "10": 49.1,
+          "100": 64.8,
+          "2.33": 38.0,
+          "25": 55.4,
+          "5": 44.1,
+          "50": 60.1
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "NIQUIA",
+      "nombre_curva": "NIQUIA",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 67.73607,
+          "n": 0.95466
+        },
+        "100": {
+          "c": 0.4,
+          "k": 89.76856,
+          "n": 0.96929
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 52.07704,
+          "n": 0.93766
+        },
+        "25": {
+          "c": 0.4,
+          "k": 76.62403,
+          "n": 0.96148
+        },
+        "5": {
+          "c": 0.4,
+          "k": 60.70481,
+          "n": 0.948
+        },
+        "50": {
+          "c": 0.4,
+          "k": 83.21992,
+          "n": 0.96568
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "67.73607",
+          "n": "0.95466"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "89.76856",
+          "n": "0.96929"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "52.07704",
+          "n": "0.93766"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "76.62403",
+          "n": "0.96148"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "60.70481",
+          "n": "0.948"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "83.21992",
+          "n": "0.96568"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701076",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701076_CurvaIDF_2024_11_5.pdf",
+          "sha256": "D7BFB1B029FB63747541FCEB162953E7FFD179ED60D22C7F850D7E688107D9CF"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0492,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701093",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27010930",
+            "distancia_m": 7462.4,
+            "elevacion_msnm": 1770,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1972-02-15",
+            "fecha_suspension": null,
+            "lat": 6.16666667,
+            "lon": -75.63333333,
+            "nombre_catalogo": "AYURA"
+          },
+          "distancia_21_Estaciones_m": 10.6,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27010930",
+            "dif_elevacion_m": 20,
+            "distancia_m": 7462.4,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1750,
+        "epsg_32618": {
+          "x": 437388.49,
+          "y": 681554.06
+        },
+        "epsg_4326": {
+          "lat": 6.16569444,
+          "lon": -75.56591667
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.16569444,
+          "lon": -75.56591667
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701093_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "608FFDB3983AC90C1FD5C06096B7A49F9368457D4E2EFB40237F61EA3EC161FD"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701093_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "FA8227BFEA3602C28FBC6E116CF7282BF30DECD02D2FF82E44AA900CB51F2087"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 26.6,
+          "100": 36.0,
+          "2.33": 19.9,
+          "25": 30.4,
+          "5": 23.6,
+          "50": 33.2
+        },
+        "15": {
+          "10": 95.4,
+          "100": 134.4,
+          "2.33": 67.8,
+          "25": 111.1,
+          "5": 83.0,
+          "50": 122.8
+        },
+        "240": {
+          "10": 14.7,
+          "100": 19.5,
+          "2.33": 11.3,
+          "25": 16.7,
+          "5": 13.2,
+          "50": 18.1
+        },
+        "30": {
+          "10": 69.4,
+          "100": 96.8,
+          "2.33": 50.0,
+          "25": 80.4,
+          "5": 60.7,
+          "50": 88.6
+        },
+        "360": {
+          "10": 10.2,
+          "100": 13.4,
+          "2.33": 8.0,
+          "25": 11.5,
+          "5": 9.2,
+          "50": 12.5
+        },
+        "60": {
+          "10": 45.1,
+          "100": 62.0,
+          "2.33": 33.0,
+          "25": 51.9,
+          "5": 39.7,
+          "50": 57.0
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "AYURA",
+      "nombre_curva": "AYURA",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 62.62765,
+          "n": 0.97633
+        },
+        "100": {
+          "c": 0.4,
+          "k": 87.0304,
+          "n": 1.00815
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 45.29467,
+          "n": 0.93696
+        },
+        "25": {
+          "c": 0.4,
+          "k": 72.47013,
+          "n": 0.99139
+        },
+        "5": {
+          "c": 0.4,
+          "k": 54.84331,
+          "n": 0.96123
+        },
+        "50": {
+          "c": 0.4,
+          "k": 79.77577,
+          "n": 1.00046
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "62.62765",
+          "n": "0.97633"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "87.0304",
+          "n": "1.00815"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "45.29467",
+          "n": "0.93696"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "72.47013",
+          "n": "0.99139"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "54.84331",
+          "n": "0.96123"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "79.77577",
+          "n": "1.00046"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701093",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701093_CurvaIDF_2024_11_5.pdf",
+          "sha256": "608FFDB3983AC90C1FD5C06096B7A49F9368457D4E2EFB40237F61EA3EC161FD"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0494,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701114",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27011140",
+            "distancia_m": 2720.8,
+            "elevacion_msnm": 1830,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1990-10-15",
+            "fecha_suspension": null,
+            "lat": 6.28333333,
+            "lon": -75.58333332999999,
+            "nombre_catalogo": "CUCARACHO"
+          },
+          "distancia_21_Estaciones_m": 1.9,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27011140",
+            "dif_elevacion_m": 0,
+            "distancia_m": 2720.8,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1830,
+        "epsg_32618": {
+          "x": 432756.58,
+          "y": 694616.26
+        },
+        "epsg_4326": {
+          "lat": 6.28380556,
+          "lon": -75.60791667
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.28380556,
+          "lon": -75.60791667
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701114_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "4BD99EC35B6646F154C9A77F654BBDCD11ADC43005946EE9E20F84231B1CA08E"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701114_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "701AC6A07821838FCDBFEBD312EAA52964CA3674028146F068804CD36F22A9FD"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 30.5,
+          "100": 40.4,
+          "2.33": 23.4,
+          "25": 34.5,
+          "5": 27.3,
+          "50": 37.4
+        },
+        "15": {
+          "10": 105.8,
+          "100": 142.5,
+          "2.33": 79.6,
+          "25": 120.7,
+          "5": 94.1,
+          "50": 131.6
+        },
+        "240": {
+          "10": 17.1,
+          "100": 22.5,
+          "2.33": 13.2,
+          "25": 19.3,
+          "5": 15.4,
+          "50": 20.9
+        },
+        "30": {
+          "10": 77.6,
+          "100": 104.1,
+          "2.33": 58.7,
+          "25": 88.3,
+          "5": 69.1,
+          "50": 96.2
+        },
+        "360": {
+          "10": 12.0,
+          "100": 15.7,
+          "2.33": 9.3,
+          "25": 13.5,
+          "5": 10.8,
+          "50": 14.6
+        },
+        "60": {
+          "10": 50.9,
+          "100": 67.9,
+          "2.33": 38.8,
+          "25": 57.8,
+          "5": 45.5,
+          "50": 62.9
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "CUCARACHO",
+      "nombre_curva": "CUCARACHO",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 70.19623,
+          "n": 0.95331
+        },
+        "100": {
+          "c": 0.4,
+          "k": 94.0143,
+          "n": 0.96543
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 53.17105,
+          "n": 0.93794
+        },
+        "25": {
+          "c": 0.4,
+          "k": 79.81751,
+          "n": 0.95908
+        },
+        "5": {
+          "c": 0.4,
+          "k": 62.56642,
+          "n": 0.94747
+        },
+        "50": {
+          "c": 0.4,
+          "k": 86.94537,
+          "n": 0.96253
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "70.19623",
+          "n": "0.95331"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "94.0143",
+          "n": "0.96543"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "53.17105",
+          "n": "0.93794"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "79.81751",
+          "n": "0.95908"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "62.56642",
+          "n": "0.94747"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "86.94537",
+          "n": "0.96253"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701114",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701114_CurvaIDF_2024_11_5.pdf",
+          "sha256": "4BD99EC35B6646F154C9A77F654BBDCD11ADC43005946EE9E20F84231B1CA08E"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0495,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701115",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27011150",
+            "distancia_m": 3389.0,
+            "elevacion_msnm": 2420,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1990-10-15",
+            "fecha_suspension": null,
+            "lat": 6.25,
+            "lon": -75.65,
+            "nombre_catalogo": "ASTILLERO"
+          },
+          "distancia_21_Estaciones_m": 9.3,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27011150",
+            "dif_elevacion_m": 0,
+            "distancia_m": 3389.0,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 2420,
+        "epsg_32618": {
+          "x": 424710.31,
+          "y": 690787.58
+        },
+        "epsg_4326": {
+          "lat": 6.24908333,
+          "lon": -75.68061111
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.24908333,
+          "lon": -75.68061111
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701115_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "B6C192DFEBD4365431B3E8F2DED51FEE7D3032F9B49E264FB38CAFBC3A1D272E"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701115_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "A0A6ADD12716268A734EB16A0373D3CA25F49DBDA7699C0C062D6A190E338B11"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 32.9,
+          "100": 43.0,
+          "2.33": 25.7,
+          "25": 37.0,
+          "5": 29.7,
+          "50": 40.0
+        },
+        "15": {
+          "10": 105.3,
+          "100": 134.4,
+          "2.33": 84.4,
+          "25": 117.0,
+          "5": 95.9,
+          "50": 125.8
+        },
+        "240": {
+          "10": 19.2,
+          "100": 25.3,
+          "2.33": 14.8,
+          "25": 21.7,
+          "5": 17.2,
+          "50": 23.5
+        },
+        "30": {
+          "10": 78.8,
+          "100": 101.2,
+          "2.33": 62.8,
+          "25": 87.8,
+          "5": 71.6,
+          "50": 94.5
+        },
+        "360": {
+          "10": 13.7,
+          "100": 18.3,
+          "2.33": 10.5,
+          "25": 15.6,
+          "5": 12.3,
+          "50": 16.9
+        },
+        "60": {
+          "10": 53.2,
+          "100": 68.8,
+          "2.33": 42.0,
+          "25": 59.5,
+          "5": 48.2,
+          "50": 64.2
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "ASTILLERO",
+      "nombre_curva": "ASTILLERO",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 71.72958,
+          "n": 0.89018
+        },
+        "100": {
+          "c": 0.4,
+          "k": 92.27495,
+          "n": 0.87291
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 57.0172,
+          "n": 0.91038
+        },
+        "25": {
+          "c": 0.4,
+          "k": 80.03328,
+          "n": 0.88211
+        },
+        "5": {
+          "c": 0.4,
+          "k": 65.13951,
+          "n": 0.89807
+        },
+        "50": {
+          "c": 0.4,
+          "k": 86.18088,
+          "n": 0.87716
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "71.72958",
+          "n": "0.89018"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "92.27495",
+          "n": "0.87291"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "57.0172",
+          "n": "0.91038"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "80.03328",
+          "n": "0.88211"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "65.13951",
+          "n": "0.89807"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "86.18088",
+          "n": "0.87716"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701115",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701115_CurvaIDF_2024_11_5.pdf",
+          "sha256": "B6C192DFEBD4365431B3E8F2DED51FEE7D3032F9B49E264FB38CAFBC3A1D272E"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0483,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701122",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27011220",
+            "distancia_m": 1255.2,
+            "elevacion_msnm": 1580,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1994-05-15",
+            "fecha_suspension": null,
+            "lat": 6.33333333,
+            "lon": -75.5,
+            "nombre_catalogo": "CONVENTO EL"
+          },
+          "distancia_21_Estaciones_m": 6.9,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27011220",
+            "dif_elevacion_m": 0,
+            "distancia_m": 1255.2,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1580,
+        "epsg_32618": {
+          "x": 443498.2,
+          "y": 700442.33
+        },
+        "epsg_4326": {
+          "lat": 6.33661111,
+          "lon": -75.51086111
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.33661111,
+          "lon": -75.51086111
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701122_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "3590439E296D74491B2ACFC02D710A87BC46D3F6C15C63BDCEF12F4426DA6CC3"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701122_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "4C996A57B86D4F863EA0652FFB4CEF08BF5E1054C0F6F78B1295C628DC44752D"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 26.2,
+          "100": 34.4,
+          "2.33": 20.5,
+          "25": 29.5,
+          "5": 23.7,
+          "50": 32.0
+        },
+        "15": {
+          "10": 86.6,
+          "100": 112.6,
+          "2.33": 68.2,
+          "25": 97.1,
+          "5": 78.3,
+          "50": 104.9
+        },
+        "240": {
+          "10": 15.1,
+          "100": 19.8,
+          "2.33": 11.7,
+          "25": 17.0,
+          "5": 13.6,
+          "50": 18.4
+        },
+        "30": {
+          "10": 64.3,
+          "100": 83.8,
+          "2.33": 50.5,
+          "25": 72.2,
+          "5": 58.1,
+          "50": 78.0
+        },
+        "360": {
+          "10": 10.7,
+          "100": 14.1,
+          "2.33": 8.3,
+          "25": 12.1,
+          "5": 9.6,
+          "50": 13.1
+        },
+        "60": {
+          "10": 43.0,
+          "100": 56.1,
+          "2.33": 33.6,
+          "25": 48.3,
+          "5": 38.8,
+          "50": 52.2
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "EL CONVENTO",
+      "nombre_curva": "COPACABANA",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 58.42884,
+          "n": 0.91399
+        },
+        "100": {
+          "c": 0.4,
+          "k": 76.1319,
+          "n": 0.90793
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 45.83192,
+          "n": 0.92127
+        },
+        "25": {
+          "c": 0.4,
+          "k": 65.5726,
+          "n": 0.91114
+        },
+        "5": {
+          "c": 0.4,
+          "k": 52.77471,
+          "n": 0.91682
+        },
+        "50": {
+          "c": 0.4,
+          "k": 70.87196,
+          "n": 0.90941
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "58.42884",
+          "n": "0.91399"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "76.1319",
+          "n": "0.90793"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "45.83192",
+          "n": "0.92127"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "65.5726",
+          "n": "0.91114"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "52.77471",
+          "n": "0.91682"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "70.87196",
+          "n": "0.90941"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701122",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701122_CurvaIDF_2024_11_5.pdf",
+          "sha256": "3590439E296D74491B2ACFC02D710A87BC46D3F6C15C63BDCEF12F4426DA6CC3"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0495,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701481",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27011250",
+            "distancia_m": 999.0,
+            "elevacion_msnm": 1545,
+            "entidad_operadora_catalogo": "ESTACIONES PARTICULARES",
+            "fecha_instalacion": "1996-02-01",
+            "fecha_suspension": null,
+            "lat": 6.3,
+            "lon": -75.56666666999999,
+            "nombre_catalogo": "PEDREGAL"
+          },
+          "distancia_21_Estaciones_m": 5.5,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27011250",
+            "dif_elevacion_m": -77,
+            "distancia_m": 999.0,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          },
+          {
+            "detalle": "el catálogo identifica la estación como 27011250, no 27014810",
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx",
+            "tipo": "codigo"
+          }
+        ],
+        "elevacion_msnm": 1622,
+        "epsg_32618": {
+          "x": 436486.31,
+          "y": 696948.93
+        },
+        "epsg_4326": {
+          "lat": 6.30494444,
+          "lon": -75.57422222
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.30494444,
+          "lon": -75.57422222
+        }
+      },
+      "discrepancias_xlsx_pdf": [],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701481_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "8BBDEBEF8B17E57B9D5A460D83E33D4AD019CF14EDF8C89B15F9CD474D02D026"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701481_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "CB785EE0AE4ABA57715239DF1DD28442CA029540258A29F3F3DC695E1305EBA5"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 28.5,
+          "100": 41.1,
+          "2.33": 19.5,
+          "25": 33.6,
+          "5": 24.5,
+          "50": 37.3
+        },
+        "15": {
+          "10": 97.6,
+          "100": 142.5,
+          "2.33": 65.6,
+          "25": 115.7,
+          "5": 83.2,
+          "50": 129.1
+        },
+        "240": {
+          "10": 16.1,
+          "100": 23.1,
+          "2.33": 11.1,
+          "25": 18.9,
+          "5": 13.9,
+          "50": 21.0
+        },
+        "30": {
+          "10": 71.8,
+          "100": 104.5,
+          "2.33": 48.5,
+          "25": 85.0,
+          "5": 61.3,
+          "50": 94.8
+        },
+        "360": {
+          "10": 11.3,
+          "100": 16.1,
+          "2.33": 7.9,
+          "25": 13.3,
+          "5": 9.8,
+          "50": 14.7
+        },
+        "60": {
+          "10": 47.4,
+          "100": 68.6,
+          "2.33": 32.2,
+          "25": 55.9,
+          "5": 40.6,
+          "50": 62.3
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "PEDREGAL",
+      "nombre_curva": "PEDREGAL",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 65.01597,
+          "n": 0.94196
+        },
+        "100": {
+          "c": 0.4,
+          "k": 94.54006,
+          "n": 0.95225
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 43.99948,
+          "n": 0.92663
+        },
+        "25": {
+          "c": 0.4,
+          "k": 76.93065,
+          "n": 0.94704
+        },
+        "5": {
+          "c": 0.4,
+          "k": 55.58408,
+          "n": 0.93645
+        },
+        "50": {
+          "c": 0.4,
+          "k": 85.7683,
+          "n": 0.94991
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "65.01597",
+          "n": "0.94196"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "94.54006",
+          "n": "0.95225"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "43.99948",
+          "n": "0.92663"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "76.93065",
+          "n": "0.94704"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "55.58408",
+          "n": "0.93645"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "85.7683",
+          "n": "0.94991"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701481",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701481_CurvaIDF_2024_11_5.pdf",
+          "sha256": "8BBDEBEF8B17E57B9D5A460D83E33D4AD019CF14EDF8C89B15F9CD474D02D026"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0494,
+        "xlsx_vs_pdf": "idénticos (encabezado, período, fecha, método, unidades, k-n-c, intensidades)"
+      }
+    },
+    {
+      "admisible": true,
+      "codigo": "2701517",
+      "coordenadas": {
+        "cotejo": {
+          "catalogo": {
+            "codigo_catalogo": "27015170",
+            "distancia_m": 47621.2,
+            "elevacion_msnm": 1491,
+            "entidad_operadora_catalogo": "EMPRESAS PUBLICAS DE MEDELLIN E.S.P.",
+            "fecha_instalacion": "1954-06-15",
+            "fecha_suspension": "1967-04-15",
+            "lat": 6.68333333,
+            "lon": -75.58333332999999,
+            "nombre_catalogo": "MEDELLIN"
+          },
+          "distancia_21_Estaciones_m": 8.4,
+          "hoja_coordenadas_xlsx_idf": "idéntica a 15_Estaciones",
+          "pdf_coordenadas": "tabla en imagen; cotejo visual manual (R4-C2b-1): coincide con 15_Estaciones"
+        },
+        "discrepancias_mayores_50m": [
+          {
+            "codigo_catalogo": "27015170",
+            "dif_elevacion_m": 0,
+            "distancia_m": 47621.2,
+            "fuente": "coordenadas/Coor_Estac_EPM.xlsx"
+          }
+        ],
+        "elevacion_msnm": 1491,
+        "epsg_32618": {
+          "x": 437098.31,
+          "y": 691202.34
+        },
+        "epsg_4326": {
+          "lat": 6.25296809,
+          "lon": -75.568633
+        },
+        "origen": {
+          "crs": "EPSG:4686",
+          "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+          "lat": 6.25296809,
+          "lon": -75.568633
+        }
+      },
+      "discrepancias_xlsx_pdf": [
+        {
+          "adoptado": "pdf",
+          "motivo": "el valor del PDF reproduce la tabla de intensidades publicada (máx. 0.047 mm/h); el del xlsx no (129535.5 mm/h)",
+          "parametros": [
+            "k"
+          ],
+          "pdf": {
+            "k": "84.282"
+          },
+          "tr": "100",
+          "xlsx": {
+            "k": "84282"
+          }
+        }
+      ],
+      "fecha_curva": "2024-11-05",
+      "fuente": {
+        "pdf": {
+          "archivo": "IDF_EPM_2024/pdf/2701517_CurvaIDF_2024_11_5.pdf",
+          "rol": "documento fuente oficial (cotejo y admisibilidad)",
+          "sha256": "C97DE3440A69FAA4A9EDC49600E1B0771951399A7F38EAA5A5BEBF98DA273E98"
+        },
+        "xlsx": {
+          "archivo": "IDF_EPM_2024/xlsx/2701517_CurvaIDF_2024_11_5.xlsx",
+          "rol": "primaria (parámetros)",
+          "sha256": "033A4240AEF304D028A5D90B0B60DAA63B67DD67B37C9D09C1C770DC31978891"
+        }
+      },
+      "intensidades_publicadas_mm_h": {
+        "120": {
+          "10": 26.3,
+          "100": 35.1,
+          "2.33": 20.0,
+          "25": 29.9,
+          "5": 23.5,
+          "50": 32.5
+        },
+        "15": {
+          "10": 95.1,
+          "100": 129.7,
+          "2.33": 70.4,
+          "25": 109.0,
+          "5": 84.0,
+          "50": 119.4
+        },
+        "240": {
+          "10": 14.5,
+          "100": 19.2,
+          "2.33": 11.1,
+          "25": 16.4,
+          "5": 13.0,
+          "50": 17.8
+        },
+        "30": {
+          "10": 69.0,
+          "100": 93.6,
+          "2.33": 51.5,
+          "25": 79.0,
+          "5": 61.1,
+          "50": 86.3
+        },
+        "360": {
+          "10": 10.0,
+          "100": 13.2,
+          "2.33": 7.8,
+          "25": 11.3,
+          "5": 9.0,
+          "50": 12.2
+        },
+        "60": {
+          "10": 44.7,
+          "100": 60.2,
+          "2.33": 33.6,
+          "25": 50.9,
+          "5": 39.7,
+          "50": 55.6
+        }
+      },
+      "motivos_no_admisible": [],
+      "nombre_coordenadas": "MEDELLIN",
+      "nombre_curva": "MEDELLIN",
+      "params": {
+        "10": {
+          "c": 0.4,
+          "k": 62.21859,
+          "n": 0.98428
+        },
+        "100": {
+          "c": 0.4,
+          "k": 84.282,
+          "n": 1.00001
+        },
+        "2.33": {
+          "c": 0.4,
+          "k": 46.48585,
+          "n": 0.96443
+        },
+        "25": {
+          "c": 0.4,
+          "k": 71.12588,
+          "n": 0.99176
+        },
+        "5": {
+          "c": 0.4,
+          "k": 55.16226,
+          "n": 0.97671
+        },
+        "50": {
+          "c": 0.4,
+          "k": 77.72966,
+          "n": 0.99624
+        }
+      },
+      "params_texto_fuente": {
+        "10": {
+          "c": "0.4",
+          "k": "62.21859",
+          "n": "0.98428"
+        },
+        "100": {
+          "c": "0.4",
+          "k": "84.282",
+          "n": "1.00001"
+        },
+        "2.33": {
+          "c": "0.4",
+          "k": "46.48585",
+          "n": "0.96443"
+        },
+        "25": {
+          "c": "0.4",
+          "k": "71.12588",
+          "n": "0.99176"
+        },
+        "5": {
+          "c": "0.4",
+          "k": "55.16226",
+          "n": "0.97671"
+        },
+        "50": {
+          "c": "0.4",
+          "k": "77.72966",
+          "n": "0.99624"
+        }
+      },
+      "registro": {
+        "anios_efectivos": null,
+        "anios_efectivos_nota": "no declarado por la fuente",
+        "codigo": "2701517",
+        "documento_fuente": {
+          "archivo": "IDF_EPM_2024/pdf/2701517_CurvaIDF_2024_11_5.pdf",
+          "sha256": "C97DE3440A69FAA4A9EDC49600E1B0771951399A7F38EAA5A5BEBF98DA273E98"
+        },
+        "entidad": "EMPRESAS PÚBLICAS DE MEDELLÍN",
+        "metodo_ajuste": "Distribución de probabilidad Gumbel",
+        "periodo_registro": {
+          "fin": 2023,
+          "inicio": 2000
+        }
+      },
+      "verificacion": {
+        "max_dif_ecuacion_vs_tabla_mm_h": 0.0497,
+        "xlsx_vs_pdf": "idénticos salvo los k-n-c de discrepancias_xlsx_pdf (resueltos con la tabla publicada)"
+      }
+    }
+  ],
+  "estaciones_con_coordenadas_sin_curva": [
+    {
+      "codigo": "2701485",
+      "fuente": "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx#15_Estaciones",
+      "nombre": "GERONA"
+    }
+  ],
+  "fecha_curvas": [
+    "2024-11-05"
+  ],
+  "fuentes_auxiliares": {
+    "coordenadas/Coor_Estac_EPM.xlsx": {
+      "archivo": "IDF_EPM_2024/coordenadas/Coor_Estac_EPM.xlsx",
+      "sha256": "F77BDB2CF95A35200E9190E4D35984A4FCB6346DC030592A5EC14578DC7637E0"
+    },
+    "coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx": {
+      "archivo": "IDF_EPM_2024/coordenadas/Coordenadas_IDF_EPM_AMVA.xlsx",
+      "sha256": "DDDAA516CE2780201923A0B766F5C5D2C09AE233C29B0DFC3B798ADFEE31DFC3"
+    },
+    "coordenadas/IDF_PDF_Coor_EPM.pdf": {
+      "archivo": "IDF_EPM_2024/coordenadas/IDF_PDF_Coor_EPM.pdf",
+      "sha256": "129317F2697CDF1FC7B73EB82B5FF13A3F0CCB607396B273DF8D3AFB6086E219"
+    }
+  },
+  "generado_por": "07_TOOLBOX/datos_gobernados/build_idf_red_epm_2024.py v1.0.0",
+  "identificador": "HF_IDF_RED_EPM_2024",
+  "manifiesto": {
+    "archivo": "IDF_EPM_2024/MANIFIESTO_SHA256.csv",
+    "sha256": "71CD4833E8DD4EBF769361E31596CD13EAA4624843BA6AEEA1B9F88BFA5C3714"
+  },
+  "sha256_contenido": "0bb456c6a70680ad84be9dcf612f9eccaed8eb256fc80f8f6b98c920a549cfa9",
+  "version": "1.0"
+}
