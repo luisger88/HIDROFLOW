@@ -1,0 +1,24 @@
+IGUANA envolvente {'A': np.float64(52.52), 'B': np.float64(68.32), 'C': np.float64(78.65), 'D': np.float64(83.49)}
+  POMCA: cruce 99.86 % HSG {'B': np.float64(90.0), 'C': np.float64(0.07), 'D': np.float64(9.93)}
+     base 68.82 | ZU_C 68.67 | MQB_C 68.82 | AKB_MQA_C 70.82 | YA_NQ_D 68.82 | dudosos_B 68.82 | dudosos_C 70.82 | dudosos_D 71.77 | mosaicos_primero70 68.86 | mosaicos_ultimo70 68.78 | afloramientos_suelo_desnudo 68.82
+  IGAC: cruce 99.99 % HSG {'B': np.float64(55.7), 'C': np.float64(28.61), 'D': np.float64(15.69)}
+     base 73.21 | ZU_C 73.0 | MQB_C 73.21 | AKB_MQA_C 73.21 | YA_NQ_D 74.15 | dudosos_B 69.6 | dudosos_C 73.21 | dudosos_D 74.9 | mosaicos_primero70 73.24 | mosaicos_ultimo70 73.18 | afloramientos_suelo_desnudo 73.2
+V1 envolvente {'A': np.float64(45.08), 'B': np.float64(60.91), 'C': np.float64(73.63), 'D': np.float64(79.6)}
+  POMCA: cruce 99.57 % HSG {'B': np.float64(82.96), 'C': np.float64(5.31), 'D': np.float64(11.73)}
+     base 61.75 | ZU_C 61.62 | MQB_C 67.39 | AKB_MQA_C 61.75 | YA_NQ_D 61.75 | dudosos_B 61.28 | dudosos_C 67.39 | dudosos_D 70.26 | mosaicos_primero70 61.75 | mosaicos_ultimo70 61.75 | afloramientos_suelo_desnudo 61.75
+  IGAC: cruce 99.81 % HSG {'B': np.float64(15.93), 'C': np.float64(70.71), 'D': np.float64(13.36)}
+     base 71.9 | ZU_C 71.72 | MQB_C 71.9 | AKB_MQA_C 71.9 | YA_NQ_D 76.74 | dudosos_B 61.6 | dudosos_C 71.9 | dudosos_D 76.74 | mosaicos_primero70 71.9 | mosaicos_ultimo70 71.89 | afloramientos_suelo_desnudo 71.9
+V2 envolvente {'A': np.float64(47.95), 'B': np.float64(65.75), 'C': np.float64(77.05), 'D': np.float64(82.28)}
+  POMCA: cruce 99.55 % HSG {'B': np.float64(86.88), 'C': np.float64(1.96), 'D': np.float64(11.16)}
+     base 66.56 | ZU_C 66.44 | MQB_C 68.11 | AKB_MQA_C 66.56 | YA_NQ_D 66.56 | dudosos_B 66.31 | dudosos_C 68.11 | dudosos_D 68.95 | mosaicos_primero70 66.57 | mosaicos_ultimo70 66.56 | afloramientos_suelo_desnudo 66.56
+  IGAC: cruce 99.65 % HSG {'B': np.float64(66.74), 'C': np.float64(18.45), 'D': np.float64(14.81)}
+     base 69.42 | ZU_C 69.24 | MQB_C 69.42 | AKB_MQA_C 69.42 | YA_NQ_D 70.59 | dudosos_B 66.93 | dudosos_C 69.42 | dudosos_D 70.59 | mosaicos_primero70 69.43 | mosaicos_ultimo70 69.41 | afloramientos_suelo_desnudo 69.42
+advertencias:
+  POMCA AKB: sin PORCENTAJE; componente dominante 'andic dystrudepts' → B
+  POMCA MKA: sin PORCENTAJE; componente dominante 'typic hapludands' → B
+  POMCA MKB: sin PORCENTAJE; componente dominante 'lithic hapludands' → D
+  POMCA MKD: sin PORCENTAJE; componente dominante 'typic endoaquepts' → D
+  POMCA MQA: sin PORCENTAJE; componente dominante 'typic hapludands' → B
+  POMCA MQB: sin PORCENTAJE; componente dominante 'typic dystrudepts' → B
+  POMCA MQD: sin PORCENTAJE; componente dominante 'humic dystrudepts' → C
+  POMCA MQE: sin PORCENTAJE; componente dominante 'humic dystrudepts' → C

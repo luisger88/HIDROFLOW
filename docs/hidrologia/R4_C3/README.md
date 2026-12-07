@@ -15,9 +15,9 @@ Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No ha
 | `verificar_manifiestos.py <carpeta>…` | Verifica `MANIFIESTO_SHA256.csv` (tamaño y SHA-256). Ignora los `.lock` de 0 bytes de ArcGIS |
 | `dominios.py <gdb> <prefijo>…` | Lee los dominios codificados de una File GDB desde `GDB_Items` (`LIST_ALL_TABLES=YES`), sin GDAL/osgeo. Imprime los dominios con algún código que empiece por un prefijo |
 | `unidades_suelo.py <cuencas> <igac.shp>` | UCS de POMCA `Suelo` y de IGAC por cuenca (% de área) y % del dominio IDF cubierto. Escribe `unidades_suelo.json` |
-| `perfiles_pomca.py <cuencas>` | Perfiles `PuntoMuestreoSuelo`: UCS que los contiene, drenaje natural y profundidad efectiva (dominios decodificados), y si caen en una cuenca |
-| `calcular_c3_0b.py <cuencas> <igac.shp>` | Tablas UCS → HSG (regla NEH-630 de §4.2.2), mapeo CORINE N3 → fila del catálogo corregido (C3-1), cruce cobertura AMVA × suelo y CN por cuenca. Incluye sensibilidades: ZU = C, casos dudosos y `CL_HIDROL` todo C. Escribe `resultados_c3_0b.json`. Una UCS o clase N3 sin asignar → error |
-| `salidas/c3_0b/` | `manifiestos.txt`, `dominios_pomca.txt`, `unidades_suelo.{txt,json}`, `perfiles_pomca.txt`, `resultados_c3_0b.json` (fuente de las tablas de §4.2) |
+| `perfiles_pomca.py <cuencas> [<igac.shp>]` | Perfiles `PuntoMuestreoSuelo`: UCS del POMCA que los contiene, drenaje natural y profundidad efectiva (dominios decodificados), si caen en una cuenca y, con la ruta del IGAC, en qué UCS del IGAC caen (evidencia de la regla 7b) |
+| `calcular_c3_0b.py <cuencas> <igac.shp>` | Aplica las decisiones 1-14 de §7.1 del diagnóstico. Grupo por defecto de cada UCS (regla NEH-630 de §4.2.2), distribución por componentes (`PORCENTAJE` en IGAC; componente dominante con advertencia en POMCA), catálogo TR-55 de C3-1 con las filas de la decisión 12, mapeo CORINE N3 (mosaicos ponderados), cruce cobertura AMVA × suelo y CN por cuenca. Sensibilidades: ZU = C, `MQB` = C, `AKB`/`MQA` = C, `YA`/`NQ` = D, dudosos todo B / C / D, mosaicos 70/30 y afloramientos = suelo desnudo. Escribe `resultados_c3_0b.json`. Una UCS o clase N3 sin asignar → error |
+| `salidas/c3_0b/` | `manifiestos.txt`, `dominios_pomca.txt`, `unidades_suelo.{txt,json}`, `perfiles_pomca.txt`, `calcular_c3_0b.txt` (consola, con las advertencias), `resultados_c3_0b.json` (fuente de las tablas de §4.2) |
 
 ## Fuentes que se leen (solo lectura)
 
@@ -78,19 +78,21 @@ New-Item -ItemType Directory -Force "$t\igac" | Out-Null; Copy-Item D:\HidroFlow
 2. Ejecutar los scripts:
 
 ```powershell
-$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\verificar_manifiestos.py" D:\HidroFlow\01_DEM_HIDRO\SUELOS_POMCA_ABURRA D:\HidroFlow\01_DEM_HIDRO\SUELOS_IGAC_ANTIOQUIA D:\HidroFlow\01_DEM_HIDRO\SUELOS_ZONIFICACION_TIERRAS; python -I "$t\unidades_suelo.py" "$t\cuencas" "$t\igac\ANTIOQUIA_SUELOS_VF.shp"; python -I "$t\perfiles_pomca.py" "$t\cuencas"; python -I "$t\calcular_c3_0b.py" "$t\cuencas" "$t\igac\ANTIOQUIA_SUELOS_VF.shp"
+$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\verificar_manifiestos.py" D:\HidroFlow\01_DEM_HIDRO\SUELOS_POMCA_ABURRA D:\HidroFlow\01_DEM_HIDRO\SUELOS_IGAC_ANTIOQUIA D:\HidroFlow\01_DEM_HIDRO\SUELOS_ZONIFICACION_TIERRAS; python -I "$t\unidades_suelo.py" "$t\cuencas" "$t\igac\ANTIOQUIA_SUELOS_VF.shp"; python -I "$t\perfiles_pomca.py" "$t\cuencas" "$t\igac\ANTIOQUIA_SUELOS_VF.shp"; python -I "$t\calcular_c3_0b.py" "$t\cuencas" "$t\igac\ANTIOQUIA_SUELOS_VF.shp"
 ```
 
-3. Comparar `"$t\resultados_c3_0b.json"` con `salidas/c3_0b/resultados_c3_0b.json`. SHA-256 `2fa44339…19dbeec3f` (con las decisiones BIAR del 2026-12-06, §7.1 del diagnóstico), igual en dos corridas. El `.shx` regenerado tiene SHA-256 `3e804965…c2293cd8`.
+3. Comparar `"$t\resultados_c3_0b.json"` con `salidas/c3_0b/resultados_c3_0b.json`. SHA-256 `1d9ed51b…e088536e` (decisiones BIAR 1-14 del 2026-12-06, §7.1 del diagnóstico), igual en dos corridas. El `.shx` regenerado tiene SHA-256 `3e804965…c2293cd8`.
 
 | Cifra (C3-0b) | Clave en `resultados_c3_0b.json` |
 |---|---|
-| CN AMVA × POMCA 68,45 / 61,26 / 66,26 (provisional, decisión 7) | `<cuenca>.POMCA.cn_base_ZU_D` |
-| Sensibilidad `MQB` = C: 68,45 / 67,08 / 67,81 | `<cuenca>.POMCA.cn_sens_MQB_C` |
-| CN AMVA × IGAC 72,45 / 71,43 / 68,55 | `<cuenca>.IGAC.cn_base_ZU_D` |
-| Sensibilidades (ZU = C, dudosos, `CL_HIDROL` todo C) | `cn_sens_ZU_C`, `cn_dudosos_menos_restrictivo`, `cn_dudosos_mas_restrictivo`, `cn_campo_CL_HIDROL_todo_C` |
+| CN AMVA × POMCA **68,82 / 61,75 / 66,56** (vigente; provisional, decisión 7) | `<cuenca>.POMCA.cn_base` |
+| CN AMVA × IGAC 73,21 / 71,90 / 69,42 (contraste) | `<cuenca>.IGAC.cn_base` |
+| Sensibilidades de suelo | `cn_ZU_C`, `cn_MQB_C`, `cn_AKB_MQA_C`, `cn_YA_NQ_D`, `cn_dudosos_B`, `cn_dudosos_C`, `cn_dudosos_D` |
+| Sensibilidades de cobertura | `cn_mosaicos_primero70`, `cn_mosaicos_ultimo70`, `cn_afloramientos_suelo_desnudo` |
 | Envolvente con el mapeo N3, A/B/C/D | `<cuenca>.envolvente_n3_uniforme` |
-| % de HSG por cuenca | `<cuenca>.<fuente>.hsg_pct_de_cuenca` |
+| Distribución de grupos de suelo (% del área cruzada, ZU en D) | `<cuenca>.<fuente>.hsg_pct_area_cruzada` |
+| Advertencias de componente dominante (decisión 11) | `advertencias` |
+| Catálogo, mapeo N3, tablas UCS y escenarios | `catalogo`, `n3_a_filas`, `hsg_ucs_pomca`, `hsg_ucs_igac`, `escenarios_suelo` |
 | % del dominio IDF cubierto (POMCA 80,4 %, IGAC 100 %) | `unidades_suelo.json` → `<fuente>.dominio_idf_cubierto_pct` |
 
 ## Dónde está cada cifra del diagnóstico

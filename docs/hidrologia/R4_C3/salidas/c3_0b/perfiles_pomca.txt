@@ -45,3 +45,37 @@ prof
 25-50      2
 50-75      1
 <25        1
+
+perfiles POMCA por UCS del IGAC:
+UCS  dren           prof   
+GD   Bien drenado   50-75      1
+                    75-100     2
+                    <25        1
+     Excesivo       75-100     2
+     Mod. excesivo  75-100     6
+GS   Bien drenado   <25        1
+     Moderado       25-50      1
+HB   Bien drenado   100-150    1
+                    25-50      1
+LP   Bien drenado   <25        1
+     Pobre          <25        1
+PO   Bien drenado   100-150    1
+                    25-50      1
+                    50-75      1
+                    75-100     1
+                    <25        1
+SA   Bien drenado   25-50      1
+TE   Bien drenado   100-150    1
+                    25-50      1
+                    50-75      1
+                    75-100     5
+     Excesivo       100-150    2
+     Mod. excesivo  75-100     1
+YA   Bien drenado   100-150    1
+                    25-50      3
+                    50-75      1
+                    <25        1
+     Excesivo       75-100     2
+     Moderado       25-50      1
+                    75-100     1
+ZL   Moderado       100-150    1

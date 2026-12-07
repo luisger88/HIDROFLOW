@@ -16,7 +16,7 @@ Base: `R4_CRITERIOS_HIDROLOGICOS.md` (C3, y la admisibilidad de C2 aplicada por 
   - **Respaldo: IGAC `ANTIOQUIA_SUELOS_VF`.** No es admisible hasta tener la descarga oficial.
   - `Suelos_Zonificación_Tierras.gdb` está vacía.
   - HYSOGs250m: pendiente.
-  - **CN AMVA × POMCA: La Iguana 68,5 · V1 61,3 · V2 66,3** (decisiones BIAR de §7.1). Con IGAC: 72,5 · 71,4 · 68,6.
+  - **CN AMVA × POMCA: La Iguana 68,82 · V1 61,75 · V2 66,56** (decisiones BIAR 1-14 de §7.1). Con IGAC: 73,21 · 71,90 · 69,42.
   - **Es CN provisional:** hereda la condición de la cobertura (decisión 7). El motor no lo usa por defecto hasta que esté en disco el documento de fuente AMVA 2022-2023 o IDEAM CLC 2020.
 - **Doble conteo confirmado:** las filas urbanas de TR-55 ya incluyen el % impermeable. Aplicar además la mezcla de `calcCNdinamico` sube el CN entre 4,5 y 5,3 puntos en las tres cuencas (§6).
 
@@ -175,12 +175,12 @@ Sirve como **línea base histórica**, igual que las huellas de R2/R3.
 - **Respaldo: IGAC `ANTIOQUIA_SUELOS_VF`.** Hoy **no es admisible**. Es una copia de curso sin documento fuente, aunque su linaje apunta a IGAC Agrología `SUELOS_100K`. Pasa a admisible con la descarga oficial del IGAC.
 - **`Suelos_Zonificación_Tierras.gdb` está vacía:** solo tiene tablas de sistema. Queda descartada.
 - **HYSOGs250m no está en el disco.** El contraste queda **pendiente**.
-- **CN con cobertura AMVA × suelo, sin doble conteo (§4.2.4):**
-  - **POMCA:** La Iguana **68,5**, V1 **61,3**, V2 **66,3** (con `MQB` = B, decisión BIAR 4).
-  - **IGAC:** **72,5**, **71,4** y **68,6**.
-  - Comparación: queda entre 17 y 28 puntos por debajo de 89,5, y por debajo de la envolvente C del diagnóstico (entre 1,9 y 12,0 puntos).
+- **CN con cobertura AMVA × suelo, sin doble conteo (§4.2.4), con las decisiones 1-14 de §7.1:**
+  - **POMCA:** La Iguana **68,82**, V1 **61,75**, V2 **66,56**.
+  - **IGAC:** **73,21**, **71,90** y **69,42** (solo contraste).
+  - Comparación: queda entre 16 y 28 puntos por debajo de 89,5, y por debajo de la envolvente C (entre 1,7 y 11,9 puntos).
   - **Provisional:** hereda la condición de la cobertura (decisión 7 de §7.1).
-  - Cota superior, si todas las unidades B fueran C: 78,5 / 73,3 / 76,9.
+  - Cota superior, si todo el suelo fuera C: 78,7 / 73,6 / 77,1.
 
 Copias verificadas con su `MANIFIESTO_SHA256.csv` (`R4_C3/verificar_manifiestos.py`), sin diferencias:
 
@@ -213,7 +213,7 @@ Copias verificadas con su `MANIFIESTO_SHA256.csv` (`R4_C3/verificar_manifiestos.
 | Campo de HSG | **`CL_HIDROL`** (dominio `Dom_ClaseHidrol`: 10501-10504 = Tipo A-D) = **10503 "Tipo C" en los 742 polígonos**, incluidos `MKD` ("superficiales, nivel freático alto, mal drenados") y `MQF` (aluviales "mal drenados, inundables"). **Es un relleno: no se usa.** `TIPO_UN_CA` también es constante ("Consociación"), aunque las unidades tienen 2 taxones | No hay | — | Es el propio HSG (A-D y duales) |
 | Datos puntuales | `PuntoMuestreoSuelo`: 46 perfiles con drenaje natural (`Dom_DreSuelo`), profundidad efectiva (`Dom_ProfEfec`) y taxonomía. Solo 1 cae en las cuencas (LV-08, V2). `MuestreoSueloFisicasTB` y `MuestreoSueloQuimicasTB`: **0 registros** | Códigos de perfil sin datos | — | — |
 | Zona urbana | `SIMB_U_CAR = "ZU"`: 16 polígonos, 14.705 ha, sin taxonomía ni características. Son el 9,9 / 11,7 / 10,2 % de La Iguana / V1 / V2 | `UCS = "ZU"`, sin datos de suelo: 11,8 / 12,5 / 11,3 % | — | — |
-| **Veredicto** | **Admisible con condiciones (principal).** Tiene entidad responsable, contrato, escala, fecha, SRS y metadato identificado por SHA-256. Condiciones: (1) HSG asignado con la regla de §4.2.2, **nunca `CL_HIDROL`**; (2) ZU con la decisión explícita de §4.2.2; (3) solo vale dentro del POMCA: una cuenca que salga del 80,4 % del dominio cubierto → **error** (decisión 5 de §7.1). Recomendable, no bloqueante: obtener la memoria técnica del componente suelos del POMCA (texturas y profundidades por UCS) | **No admisible tal como está** (procedencia indirecta, sin documento fuente ni año). **Pasa a admisible** si se reemplaza por la descarga oficial del IGAC (URL, fecha, SHA-256 y memoria del estudio) y se comprueba que coincide con esta copia | **Descartada** (vacía) | **Pendiente** (descarga del usuario con registro de URL, versión, fecha y SHA-256) |
+| **Veredicto** | **Admisible con condiciones (principal).** Tiene entidad responsable, contrato, escala, fecha, SRS y metadato identificado por SHA-256. Condiciones: (1) HSG asignado con la regla de §4.2.2, **nunca `CL_HIDROL`**; (2) ZU con la decisión explícita de §4.2.2; (3) solo vale dentro del POMCA: una cuenca que salga del 80,4 % del dominio cubierto → **error** (decisión 5 de §7.1). Recomendable, no bloqueante: obtener la memoria técnica del componente suelos del POMCA (texturas y profundidades por UCS) | **No admisible tal como está** (procedencia indirecta, sin documento fuente ni año). **Pasa a admisible** si se reemplaza por la descarga oficial del IGAC (URL, fecha, SHA-256 y memoria del estudio) y se comprueba que coincide con esta copia. Entonces se usa **solo fuera del POMCA**, marcada como **"fuente secundaria 1:100.000"** (decisión 14). Dentro del POMCA no se usa nunca como fuente | **Descartada** (vacía) | **Pendiente** (descarga del usuario con registro de URL, versión, fecha y SHA-256) |
 
 #### 4.2.2 Regla de asignación de HSG (NRCS NEH-630, cap. 7, 2009)
 
@@ -234,7 +234,7 @@ Copias verificadas con su `MANIFIESTO_SHA256.csv` (`R4_C3/verificar_manifiestos.
 **Grupos duales (A/D, B/D, C/D) → D.** Se trata el suelo como **no drenado**. El alcantarillado urbano no abate el nivel freático del suelo, y ninguna fuente documenta drenaje artificial. Es la misma decisión de C3-3 en §8.
 
 **Ninguna fuente trae Ksat.** La regla usa las clases descriptivas de la UCS:
-- **Profundidad efectiva:** sustituye la profundidad a la capa restrictiva solo cuando la limitante es física (contacto lítico, horizonte plácico, nivel freático). En la metodología IGAC, la profundidad efectiva también puede estar limitada por aluminio, que no es una restricción hidráulica.
+- **Profundidad efectiva:** sustituye la profundidad a la capa restrictiva solo cuando la limitante es física (contacto lítico o paralítico, duripán, fragipán, otra capa de Ksat muy baja o nivel freático). **Una profundidad efectiva limitada por aluminio NO es capa restrictiva** (decisión 13): es una limitación química, no hidráulica.
 - **Drenaje natural:** sustituye el nivel freático.
 - **Textura:** sustituye el Ksat (guía de textura de NEH-630 cap. 7 y TR-55 apéndice A).
 
@@ -242,41 +242,45 @@ Tabla atributo → HSG (se aplica en orden; la primera condición que se cumple 
 
 | # | Condición en la UCS | HSG | Caso NEH-630 |
 |---|---|---|---|
-| 1 | Zona urbana sin datos de suelo (POMCA `SIMB_U_CAR = ZU`; IGAC `UCS = ZU`) | **D** (base). Sensibilidad: **C** | Perfil alterado (TR-55 apéndice A): relleno urbano compactado de saprolito franco-arcilloso → D. **Decisión de hidrología** |
-| 2 | Profundidad < 50 cm por contacto lítico, horizonte plácico o capa orgánica sobre roca ("superficiales", taxón `Lithic`) | **D** | Criterio 1 |
+| 1 | Zona urbana sin datos de suelo (POMCA `SIMB_U_CAR = ZU`; IGAC `UCS = ZU`) | **D** (base). Sensibilidad: **C** (decisión 2) | Perfil alterado (TR-55 apéndice A): relleno urbano compactado de saprolito franco-arcilloso → D |
+| 2 | Profundidad < 50 cm por contacto lítico o paralítico, capa orgánica sobre roca u otra capa de Ksat muy baja ("superficiales", taxón `Lithic`). **No cuenta la limitación por aluminio** (decisión 13) | **D** | Criterio 1 |
 | 3 | Drenaje pobre o muy pobre, pantanoso, "nivel freático alto" o "mal drenados" (taxones `Aqu-`) | **D** (dual → D) | Criterio 2 |
 | 4 | Drenaje imperfecto (`Aquentic`, "imperfectamente drenados") | **C** como mínimo | Criterio 3 por el nivel freático (no puede ser A ni B) |
-| 5 | Profundidad ≥ 50 cm, drenaje moderado a excesivo, **texturas medias** y taxón dominante ándico (`-udands`, `Andic`; material medial de cenizas) | **B** | Criterios 3 y 4: Ksat de 10 a 40 µm/s en material medial |
-| 6 | Profundidad ≥ 50 cm, bien drenado, texturas **finas**, "medias y finas" o "finas a medias" | **C** | Criterio 4: la capa menos permeable es fina |
-| 7 | Profundidad ≥ 50 cm, bien drenado, textura **no declarada o "variadas"** | **C** (conservador; dudoso B/C) | — |
+| 5 | Profundidad ≥ 50 cm, drenaje moderado a excesivo, **texturas medias** y taxón dominante ándico (`-udands`, `Andic`; material medial de cenizas) | **B** (decisión 3) | Criterios 3 y 4: Ksat de 10 a 40 µm/s en material medial |
+| 5b | Andisol **sin textura declarada**, profundo o moderadamente profundo y bien drenado | **B**; sensibilidad C, B y D (decisión 10) | Igual que la regla 5 |
+| 6 | Profundidad ≥ 50 cm, bien drenado, texturas **finas**, "medias y finas" o "finas a medias", en suelos óxicos o ándicos | **C**; sensibilidad D (decisión 9). Solo es D si está mal drenado o con capa restrictiva somera | La microagregación eleva la Ksat (NEH-630 cap. 7) |
+| 7 | Profundidad ≥ 50 cm, bien drenado, textura **no declarada o "variadas"**, sin Andisol dominante | **C** salvo evidencia de perfiles; sensibilidad B y D (decisión 10) | — |
+| 7b | Evidencia de perfiles: **2 o más perfiles** de la UCS, **todos** con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm | **B**; sensibilidad C (decisión 4, generalizada por la decisión 10) | Criterios 3 y 4 |
 | 8 | Profundidad ≥ 50 cm, texturas gruesas (arenosas) | A | No aparece en las cuencas |
+
+**Asignación por componentes (decisión 11).** Cada UCS tiene un **grupo por defecto**: el que resulta de las reglas 1-7b con su descripción. Sus componentes taxonómicos lo heredan, salvo dos casos:
+- Pasan a **D** los componentes con capa restrictiva o nivel freático: `Lithic`, suelos orgánicos (`-saprists`, `-fibrists`, `-hemists`), "Afloramientos rocosos", horizonte plácico (`Placudands`; supuesto, ver §7.2) y gran grupo ácuico (`Endoaquepts`, `Fluvaquents`…; decisión 1).
+- Pasan a **C como mínimo** los subgrupos ácuicos (`Aquic`, `Fluvaquentic`, `Aquentic`, `Oxyaquic`), que indican drenaje imperfecto.
+
+Con esos grupos, la UCS se convierte en una **distribución de grupos de suelo**:
+- **IGAC:** los componentes de `COMPONENTE` se ponderan por `PORCENTAJE`. Ambas listas cuadran (mismo número, Σ = 100 %) en todas las UCS de las tres cuencas.
+- **POMCA:** no tiene porcentajes. Se usa el **componente dominante** (primer taxón de `RES_TAX_UC`) y la salida lleva una **advertencia** por cada UCS (8 advertencias en `salidas/c3_0b/calcular_c3_0b.txt`).
 
 **UCS que tocan La Iguana, V1 y V2** (% del área de cada cuenca):
 
-| Fuente | UCS | Taxonomía / descripción | La Iguana | V1 | V2 | Regla | HSG |
-|---|---|---|---|---|---|---|---|
-| POMCA | `MKA` | Typic Hapludands, Typic Fulvudands; moderadamente profundos; texturas medias | 72,58 | 45,42 | 75,28 | 5 | **B** |
-| POMCA | `AKB` | Andic Dystrudepts, Typic Hapludands; moderadamente profundos | 13,93 | — | — | 5 (sin textura) | **B** (dudoso B/C) |
-| POMCA | `MQA` | Typic Hapludands, Typic Dystrudepts; moderadamente profundos | 3,37 | — | — | 5 (sin textura) | **B** (dudoso B/C) |
-| POMCA | `MQB` | Typic y Humic Dystrudepts; moderadamente profundos. Perfiles: 2 de 2 excesivamente drenados, de 100 a 150 cm | — | 37,37 | 11,28 | Perfiles (decisión BIAR 4) | **B** (sensibilidad C) |
-| POMCA | `MQD` / `MQE` | Humic y Oxic Dystrudepts; moderadamente profundos | 0,07 | 5,29 | 1,95 | 7 | **C** (dudoso B/C) |
-| POMCA | `MKB` | Lithic Hapludands, Haplofibrists; superficiales, orgánicos | 0,07 | — | — | 2 | **D** |
-| POMCA | `MKD` | Typic Endoaquepts, Typic Dystrudepts; superficiales, nivel freático alto, mal drenados | — | — | 0,92 | 2 y 3 (C/D → D) | **D** |
-| POMCA | ZU | Zona urbana | 9,85 | 11,68 | 10,19 | 1 | **D** (sensibilidad C) |
-| IGAC | `TE` (fases b-f) | As. Tequendamita: Hapludands y Fulvudands dominantes; profundos a moderadamente profundos, bien drenados, texturas medias | 58,62 | 16,91 | 70,36 | 5 | **B** |
-| IGAC | `YA` | As. Yarumal: profundos, bien drenados, texturas medias y finas | 17,17 | — | — | 6 | **C** (dudoso B/C) |
-| IGAC | `ZL` | As. Zulaibar: profundos, drenaje moderado a bueno, texturas variadas | 12,05 | — | — | 7 | **C** (dudoso B/C) |
-| IGAC | `NQ` | As. Niquía: Typic Dystrudepts, Udorthents, Fulvudands; profundos, bien drenados, texturas finas a medias | — | 70,59 | 18,38 | 6 | **C** |
-| IGAC | `LL` | As. Llano Largo: Lithic Hapludands, afloramientos; superficiales | 0,36 | — | — | 2 | **D** |
-| IGAC | ZU | Zona urbana | 11,80 | 12,50 | 11,26 | 1 | **D** (sensibilidad C) |
+| Fuente | UCS | Taxonomía / descripción | La Iguana | V1 | V2 | Regla y decisión | Grupo por defecto | Distribución resultante | Sensibilidad |
+|---|---|---|---|---|---|---|---|---|---|
+| POMCA | `MKA` | Typic Hapludands, Typic Fulvudands; moderadamente profundos; texturas medias. Perfiles: 4 de 4 bien drenados, 75-150 cm | 72,58 | 45,42 | 75,28 | 5 (D3) | **B** | B 100 % (dominante) | — |
+| POMCA | `AKB` | Andic Dystrudepts, Typic Hapludands; moderadamente profundos, sin textura. Perfiles: 2 de 2 con drenaje moderado, 75-150 cm | 13,93 | — | — | 5b (D10) | **B** | B 100 % | C; B y D |
+| POMCA | `MQA` | Typic Hapludands, Typic Dystrudepts; moderadamente profundos, sin textura. Perfiles: 3 de 7 con < 50 cm | 3,37 | — | — | 5b (D10) | **B** | B 100 % | C; B y D |
+| POMCA | `MQB` | Typic y Humic Dystrudepts. Perfiles: 2 de 2 excesivamente drenados, 100-150 cm | — | 37,37 | 11,28 | 7b (D4) | **B** | B 100 % | C; B y D |
+| POMCA | `MQD` / `MQE` | Humic y Oxic Dystrudepts; moderadamente profundos, sin textura. Perfiles: 1 de 2 con < 50 cm (sin evidencia para B) | 0,07 | 5,29 | 1,95 | 7 (D10) | **C** | C 100 % | B y D |
+| POMCA | `MKB` | Lithic Hapludands, Haplofibrists; superficiales, orgánicos | 0,07 | — | — | 2 | **D** | D 100 % | — |
+| POMCA | `MKD` | Typic Endoaquepts, Typic Dystrudepts; superficiales, nivel freático alto, mal drenados | — | — | 0,92 | 2 y 3 (D1) | **D** | D 100 % | — |
+| POMCA | ZU | Zona urbana | 9,85 | 11,68 | 10,19 | 1 (D2) | **D** | D 100 % | C |
+| IGAC | `TE` (fases b-f) | As. Tequendamita (35/25/20/5/5/5/5 %): Hapludands, Fulvudands, Hydric Fulvudands, Andic Dystrudepts, **Typic Placudands**, Typic Dystrudepts, Thaptic Hapludands; profundos a moderadamente profundos, bien drenados, texturas medias. Perfiles POMCA: 9 de 11 con ≥ 50 cm | 58,62 | 16,91 | 70,36 | 5 (D3) | **B** | B 95 % · D 5 % (Placudands) | — |
+| IGAC | `YA` | As. Yarumal (35/25/25/5/5/5 %): profundos, bien drenados, texturas medias y finas. Perfiles POMCA: 5 de 10 con < 50 cm | 17,17 | — | — | 6 (D9, D10) | **C** | C 100 % | D; B y D |
+| IGAC | `ZL` | As. Zulaibar (35/30/20/5/5/5 %; incluye **Typic Placudands** 5 %): profundos, drenaje moderado a bueno, texturas variadas. 1 perfil POMCA (insuficiente) | 12,05 | — | — | 7 (D10) | **C** | C 95 % · D 5 % | B y D |
+| IGAC | `NQ` | As. Niquía (50/30/20 %): Typic Dystrudepts, Udorthents, Fulvudands; profundos, bien drenados, texturas finas a medias. Sin perfiles | — | 70,59 | 18,38 | 6 (D9) | **C** | C 100 % | D; B y D |
+| IGAC | `LL` | As. Llano Largo (50/35/15 %): Lithic Hapludands, Haplosaprists, afloramientos; superficiales | 0,36 | — | — | 2 | **D** | D 100 % | — |
+| IGAC | ZU | Zona urbana | 11,80 | 12,50 | 11,26 | 1 (D2) | **D** | D 100 % | C |
 
-**Casos dudosos y criterio aplicado:**
-- **Andisoles sin textura declarada** (`AKB`, `MQA`): B. El material ándico medial tiene Ksat alto. Sensibilidad: C.
-- **Inceptisoles sin textura** (`MQD`, `MQE`, `ZL`): C, por prudencia. Sensibilidad: B.
-- **`MQB`: B (DECIDIDO, decisión 4 de §7.1).** Manda la evidencia de los perfiles: 2 de 2 excesivamente drenados, de 100 a 150 cm. C solo como sensibilidad.
-- **Texturas "finas" en suelos óxicos o ándicos** (`YA`, `NQ`): C, no D. La estructura granular de las arcillas oxídicas da un Ksat mayor que el de su clase textural. **Es decisión de hidrología.** No se calculó la sensibilidad a D.
-- **Componentes menores** de las asociaciones IGAC con otro grupo (p. ej. Typic Placudands → D en `TE`): no se ponderan. Se asigna el grupo de la condición dominante de la UCS. La ponderación por `PORCENTAJE` queda como opción para C3-3.
-- **Profundidad efectiva limitada por aluminio:** no se trata como capa restrictiva (regla 2 solo para limitantes físicas).
+Las decisiones 4, 9, 10 y 13 resuelven todos los casos dudosos (§7.1). **Unidades dudosas**, que reportan sensibilidad con todo en B, todo en C y todo en D: `AKB`, `MQA`, `MQB`, `MQD`, `MQE` (POMCA) y `YA`, `ZL`, `NQ` (IGAC).
 
 #### 4.2.3 Contraste con los perfiles del POMCA (`PuntoMuestreoSuelo`)
 
@@ -286,6 +290,12 @@ Tabla atributo → HSG (se aplica en orden; la primera condición que se cumple 
 - **`MQA`** (B): 3 de 7 perfiles con menos de 50 cm. Es dudoso (ver la sensibilidad).
 - **`MQB`** (B por decisión BIAR 4): 2 de 2 perfiles excesivamente drenados, de 100 a 150 cm. C queda como sensibilidad.
 - **`MKD`** (D): 4 de 5 perfiles con menos de 50 cm. Coherente con D, por profundidad aunque no por drenaje.
+- **`MQD`** y **`MQE`** (C): 1 de 2 perfiles con 25-50 cm. No cumplen la regla 7b, así que siguen en C.
+- **Perfiles del POMCA dentro de las UCS del IGAC** (`perfiles_pomca.py` con la ruta del IGAC):
+  - `TE`: 9 de 11 con ≥ 50 cm. Coherente con B.
+  - `YA`: 5 de 10 con < 50 cm. Sin evidencia para B.
+  - `ZL`: 1 perfil (moderado, 100-150 cm). Insuficiente para la regla 7b.
+  - `NQ`: ninguno.
 
 #### 4.2.4 CN ponderado por cuenca (cobertura AMVA 2022-2023 × suelo)
 
@@ -293,20 +303,32 @@ Tabla atributo → HSG (se aplica en orden; la primera condición que se cumple 
 
 **Cálculo:**
 - Intersección de polígonos cobertura × suelo dentro de la cuenca (EPSG:32618).
-- CN = Σ Aᵢ·CN(fila, HSG) / Σ Aᵢ sobre el área cruzada. El área cruzada es el 99,55-99,99 % de la cuenca; el borde sin capa queda fuera del denominador.
+- CN = Σ Aᵢ · Σ_f w_f · Σ_g p_g · CN(f, g) / Σ Aᵢ sobre el área cruzada:
+  - w_f = peso de la fila TR-55 f en la clase N3 (1 salvo mosaicos).
+  - p_g = fracción del grupo de suelo g en la UCS (decisión 11).
+- El área cruzada es el 99,55-99,99 % de la cuenca; el borde sin capa queda fuera del denominador.
 - Condición AMC II.
 
-**Tabla de CN:** el catálogo `CATALOGO_CN_OFICIAL_001` **con la corrección de C3-1**: cultivos en hilera recta, buena = 67/78/85/89, y agua = 98.
+**Tabla de CN:** el catálogo `CATALOGO_CN_OFICIAL_001` **con la corrección de C3-1** (cultivos en hilera recta, buena = 67/78/85/89; agua = 98) y las **filas añadidas por la decisión 12** (ver C3-1 en §8).
 
 **Mapeo CORINE N3 → fila** (anticipo de C3-2, en el script; una clase sin fila da error):
-- Continuo → comercial 85 %.
-- Discontinuo → residencial 65 %.
-- Industriales y red vial → comercial 85 %. Dudoso: el catálogo no tiene filas industrial ni vial.
-- Zonas verdes, recreativas, pastos, herbazal y mosaicos con pastos → pastos buena (= *open space good*).
+- Tejido urbano continuo → comercial 85 % (89/92/94/95).
+- Tejido urbano discontinuo → residencial 65 % (77/85/90/92).
+- **Zonas industriales o comerciales → industrial 72 % (81/88/91/93).**
+- **Red vial → 98** (calles pavimentadas con bordillo y alcantarillado).
+- **Afloramientos rocosos → 98** (supuesto marcado). Sensibilidad: suelo desnudo.
+- Zonas verdes, instalaciones recreativas, pastos limpios, pastos arbolados y herbazal → pastos buena (= *open space good*).
+- **Pastos enmalezados → pastos regular (49/69/79/84).**
+- **Mosaicos → partes iguales de los componentes que nombra la clase.** Sensibilidad 70/30 en ambos sentidos.
+  - Pastos y cultivos → pastos buena + cultivos hilera recta.
+  - Pastos con espacios naturales → pastos buena + "espacios naturales".
+  - Cultivos y espacios naturales → cultivos + "espacios naturales".
+  - Cultivos, pastos y espacios naturales → los tres, ⅓ cada uno. Sensibilidad: 70 % al primero o al último, el resto repartido.
+  - "Espacios naturales" → matorral buena (supuesto, §7.2).
 - Mosaico de cultivos y cultivos permanentes → cultivos hilera recta, buena.
 - Bosques y plantación → bosque buena.
 - Vegetación secundaria y arbustal → matorral buena.
-- Extracción minera, tierras desnudas y afloramientos → suelo desnudo.
+- Extracción minera y tierras desnudas → suelo desnudo.
 
 **Sin doble conteo:** el % impermeable está dentro de las filas urbanas de TR-55. No se mezcla con CN 98 (regla de §6), y el % derivado de §5.3 solo se informa.
 
@@ -317,39 +339,52 @@ Tabla atributo → HSG (se aplica en orden; la primera condición que se cumple 
 | Motor actual (`--cn 88 --impermeable 15`) | 89,5 | 89,5 | 89,5 |
 | Dato gobernado `HF_CN_001` | 79,07 | — | — |
 | Envolvente de §5.2 (mod_12, Urbano = residencial), C / D | 77,5 / 82,6 | 73,3 / 79,3 | 76,5 / 81,8 |
-| Envolvente con el mapeo N3 de esta unidad, B / C / D | 68,0 / 78,4 / 83,3 | 60,4 / 73,3 / 79,4 | 65,4 / 76,9 / 82,1 |
-| **AMVA × POMCA, regla §4.2.2 con las decisiones de §7.1 (ZU = D, `MQB` = B)** | **68,45** | **61,26** | **66,26** |
-| — sensibilidad ZU = C | 68,30 | 61,14 | 66,13 |
-| — sensibilidad `MQB` = C | 68,45 | 67,08 | 67,81 |
-| — dudosos hacia el grupo menos / más restrictivo (`AKB`, `MQA`, `MQB`, `MQD`, `MQE`) | 68,45 – 70,53 | 60,80 – 67,08 | 65,99 – 67,81 |
-| — con el campo `CL_HIDROL` del POMCA (todo C; **no admisible**) | 78,45 | 73,33 | 76,86 |
-| **AMVA × IGAC, regla §4.2.2 (ZU = D)** | **72,45** | **71,43** | **68,55** |
-| — sensibilidad ZU = C | 72,24 | 71,26 | 68,37 |
-| — dudosos hacia el grupo menos / más restrictivo | 68,66 – 72,45 | 71,43 | 68,55 |
+| Envolvente con el mapeo N3 de esta unidad (decisión 12), A / B / C / D | 52,5 / 68,3 / 78,7 / 83,5 | 45,1 / 60,9 / 73,6 / 79,6 | 48,0 / 65,8 / 77,1 / 82,3 |
+| **AMVA × POMCA, decisiones 1-14 (CN vigente, provisional)** | **68,82** | **61,75** | **66,56** |
+| — ZU = C | 68,67 | 61,62 | 66,44 |
+| — `MQB` = C | 68,82 | 67,39 | 68,11 |
+| — `AKB` y `MQA` = C | 70,82 | 61,75 | 66,56 |
+| — dudosos (`AKB`, `MQA`, `MQB`, `MQD`, `MQE`) todo B / todo C / todo D | 68,82 / 70,82 / 71,77 | 61,28 / 67,39 / 70,26 | 66,31 / 68,11 / 68,95 |
+| — mosaicos 70/30 (primer / último componente al 70 %) | 68,86 / 68,78 | 61,75 / 61,75 | 66,57 / 66,56 |
+| — afloramientos rocosos = suelo desnudo | 68,82 | 61,75 | 66,56 |
+| **AMVA × IGAC, decisiones 1-14 (solo contraste)** | **73,21** | **71,90** | **69,42** |
+| — ZU = C | 73,00 | 71,72 | 69,24 |
+| — `YA` y `NQ` = D | 74,15 | 76,74 | 70,59 |
+| — dudosos (`YA`, `ZL`, `NQ`) todo B / todo C / todo D | 69,60 / 73,21 / 74,90 | 61,60 / 71,90 / 76,74 | 66,93 / 69,42 / 70,59 |
+| — mosaicos 70/30 (primer / último componente al 70 %) | 73,24 / 73,18 | 71,90 / 71,89 | 69,43 / 69,41 |
+| — afloramientos rocosos = suelo desnudo | 73,20 | 71,90 | 69,42 |
 
-HSG resultante (% de la cuenca):
+Distribución de grupos de suelo resultante (% del área cruzada; ZU incluida en D):
 
 | Fuente | La Iguana | V1 | V2 |
 |---|---|---|---|
-| POMCA | B 89,9 · C 0,1 · D 0,1 · ZU 9,9 | B 82,8 · C 5,3 · ZU 11,7 | B 86,6 · C 1,9 · D 0,9 · ZU 10,2 |
-| IGAC | B 58,6 · C 29,2 · D 0,4 · ZU 11,8 | B 16,9 · C 70,6 · ZU 12,5 | B 70,4 · C 18,4 · ZU 11,3 |
+| POMCA | B 90,0 · C 0,1 · D 9,9 | B 83,0 · C 5,3 · D 11,7 | B 86,9 · C 2,0 · D 11,2 |
+| IGAC | B 55,7 · C 28,6 · D 15,7 | B 15,9 · C 70,7 · D 13,4 | B 66,7 · C 18,5 · D 14,8 |
+
+**Cambio frente a las cifras anteriores.** Con `MQB` = B, el POMCA daba 68,45 / 61,26 / 66,26, y el IGAC 72,45 / 71,43 / 68,55. Ahora sube entre 0,3 y 0,9 puntos por dos motivos:
+- Las filas nuevas de cobertura (decisión 12): red vial a 98, industrial 72 %, pastos enmalezados a regular, mosaicos con cultivos.
+- En el IGAC, además, la ponderación por componentes (decisión 11): el 5 % de `Typic Placudands` en `TE` y `ZL` cuenta como D.
 
 Lectura:
-- **Frente al motor:** con suelo real, el CN de las tres cuencas queda entre **61 y 72**, entre 17 y 28 puntos por debajo del 89,5 actual.
-- **Frente a la envolvente:** queda por debajo de la envolvente C del diagnóstico: entre −9,1 y −12,0 puntos con POMCA y entre −1,9 y −8,0 con IGAC. Con POMCA queda cerca de la envolvente B (V1 61,3 frente a 60,4). Los Andisoles de cenizas (`MKA`, `TE`) dominan las laderas de las tres cuencas.
-- **El dato crítico sigue siendo el grupo de los Andisoles.** Si `MKA` y `TE` fueran C, el CN subiría a la fila `CL_HIDROL` (78,5 / 73,3 / 76,9). Ese es el techo plausible con estas fuentes. La asignación B está respaldada por los perfiles de §4.2.3.
+- **Frente al motor:** con suelo real, el CN queda entre **61,8 y 73,2**, entre 16 y 28 puntos por debajo del 89,5 actual.
+- **Frente a la envolvente C** (con el mismo mapeo): entre −9,8 y −11,9 puntos con POMCA y entre −1,7 y −7,6 con IGAC. Con POMCA queda cerca de la envolvente B. Los Andisoles de cenizas (`MKA`, `TE`) dominan las laderas.
+- **El dato crítico sigue siendo el grupo de los Andisoles.** Si todo fuera C, el CN sería el de la envolvente C (78,7 / 73,6 / 77,1). Ese es el techo plausible con estas fuentes. Con todos los dudosos en D, el POMCA llega a 71,8 / 70,3 / 69,0.
 - **POMCA frente a IGAC:**
-  - La Iguana: 4,0 puntos (IGAC pone 29 % en C con `YA` y `ZL`).
+  - La Iguana: 4,4 puntos.
   - V1: 10,2 puntos (IGAC `NQ`, 71 % C, frente a POMCA `MKA` + `MQB`, 83 % B).
-  - V2: 2,3 puntos.
+  - V2: 2,9 puntos.
   La diferencia viene de la escala (1:25.000 frente a 1:100.000) y de la textura declarada.
+- **Coberturas:** los mosaicos (≤ 0,04 puntos) y los afloramientos (≤ 0,01) apenas pesan en estas cuencas.
 - **ZU pesa poco** (≤ 0,2 puntos entre C y D). Entre el 88 y el 99,5 % del área ZU de suelo es urbana en la capa AMVA, así que la mayor parte cae en filas urbanas, que varían poco entre C y D. La mayoría del área urbana AMVA (33 % de La Iguana) está sobre UCS con suelo descrito (p. ej. `MKA`): la mancha urbana de 2022-2023 es más grande que la ZU de 2017.
 - **V3 no se calculó** porque no está delimitada en este diagnóstico. Queda para C3-3.
 
 #### 4.2.5 Recomendación de fuente de suelos
 
 1. **Principal: POMCA Aburrá, capa `Suelo` (Corantioquia, 1:25.000, 2017)**, con la regla de §4.2.2. Es la fuente más detallada, con entidad y metadato identificados y verificación de campo. **No se usa su campo `CL_HIDROL`.**
-2. **Respaldo: IGAC 1:100.000**, solo **después** de reemplazar la copia del curso por la descarga oficial con su memoria. Cubre el 19,6 % del dominio IDF que queda fuera del POMCA y sirve como contraste de escala. **Una cuenca fuera del POMCA → error** (decisión 5 de §7.1). El IGAC solo entra con la descarga oficial.
+2. **Fuente secundaria: IGAC 1:100.000** (decisiones 5 y 14 de §7.1):
+   - Dentro del POMCA se usa siempre el POMCA. El IGAC sirve solo como contraste de escala.
+   - Fuera del POMCA (el 19,6 % del dominio IDF), el IGAC pasa a ser fuente cuando su descarga oficial esté en disco con su documento. Queda marcado como **"fuente secundaria 1:100.000"**.
+   - **Mientras tanto, una cuenca fuera del POMCA → error.**
 3. **Contraste: HYSOGs250m**, pendiente de descarga.
 4. **Descartadas:**
    - `Suelos_Zonificación_Tierras.gdb`: vacía.
@@ -479,23 +514,33 @@ Los suelos se cerraron en C3-0b (§4.2). La fuente principal (POMCA `Suelo`, 1:2
 | 1 | **Grupos duales A/D, B/D y C/D → D** (condición natural no drenada, NEH-630 cap. 7). Aprobado | Regla 3 de §4.2.2; C3-3 |
 | 2 | **Zona urbana ZU (sin datos de suelo) → D.** C se reporta como sensibilidad. Aprobado | Regla 1 de §4.2.2; §4.2.4; C3-3 |
 | 3 | **Andisoles de ceniza con texturas medias → B**, respaldado por los perfiles de `PuntoMuestreoSuelo`. Aprobado | Regla 5 de §4.2.2 (`MKA`, `TE`); §4.2.3 |
-| 4 | **`MQB` → B.** Manda la evidencia de los perfiles (excesivamente drenados, 100-150 cm); C solo como sensibilidad. La prudencia se expresa en la sensibilidad, no en la asignación | Tabla de UCS de §4.2.2; §4.2.4 (V1 67,08 → **61,26**; V2 67,81 → **66,26**) |
+| 4 | **`MQB` → B.** Manda la evidencia de los perfiles (excesivamente drenados, 100-150 cm); C solo como sensibilidad. La prudencia se expresa en la sensibilidad, no en la asignación | Tabla de UCS de §4.2.2; §4.2.4 (al decidirse: V1 67,08 → 61,26; V2 67,81 → 66,26. Con las decisiones 9-14: **61,75** y **66,56**) |
 | 5 | **Cuenca fuera de la cobertura del POMCA → error**, igual que fuera del dominio IDF. **IGAC solo con la descarga oficial del IGAC** | §4.2.1 (veredicto), §4.2.5; C3-3 |
 | 6 | **`CL_HIDROL` del POMCA: no utilizable** (relleno constante). No se usa en ningún flujo | §4.2.1; C3-3 |
 | 7 | **Admisibilidad combinada:** el CN de C3 hereda la condición de la cobertura. Mientras no haya en disco documento de fuente de AMVA 2022-2023 o de IDEAM CLC 2020, el CN de C3 es **provisional** y el motor no lo usa por defecto | §4.2.4; C3-3 y C3-5 |
 | 8 | **Criterios de aceptación adicionales de C3-3:** (a) contraste con HYSOGs250m cuando esté en disco; (b) contraste con los CN del componente de hidrología del POMCA Aburrá si el documento existe (registrar ruta y valores, sin inventar); (c) sensibilidad de Qp a ARC I/II/III reportada en C4, con ARC II como valor de diseño | C3-3; C4 |
+| 9 | **Textura fina en suelos óxicos o ándicos** (IGAC `YA`, `NQ`) **→ C**; D como sensibilidad. Solo es D si está mal drenado o tiene capa restrictiva somera. La microagregación eleva la Ksat (NEH-630 cap. 7) | Regla 6 de §4.2.2; §4.2.4 |
+| 10 | **Andisoles sin textura declarada** (`AKB`, `MQA`) **→ B** si son profundos y bien drenados (igual que `MKA` y `MQB`); C como sensibilidad. **`MQD`, `MQE`, `ZL` y `YA` → C**, salvo evidencia de perfiles (criterio de la decisión 4, regla 7b: ninguna lo cumple). **Todo caso dudoso reporta sensibilidad B y D** | Reglas 5b, 7 y 7b de §4.2.2; §4.2.4 |
+| 11 | **Asociaciones → los componentes se ponderan por `PORCENTAJE`.** Si falta, se usa el componente dominante con advertencia en la salida | §4.2.2 (asignación por componentes); C3-3 |
+| 12 | **Coberturas sin fila** (van al catálogo de C3-1, con fuente citada): industrial 72 % imp. → 81/88/91/93; comercial 85 % imp. → 89/92/94/95 (TR-55 tabla 2-2a); red vial → 98 (calles pavimentadas con bordillo); afloramientos rocosos → 98, como supuesto marcado y con sensibilidad; pastos enmalezados → pastos condición regular 49/69/79/84; mosaicos → 50/50 de los dos componentes que nombra la clase CORINE, con sensibilidad 70/30 en ambos sentidos. **Cualquier clase sin mapear sigue dando error** | §4.2.4; C3-1; C3-2 |
+| 13 | **Profundidad efectiva limitada por aluminio → NO es capa restrictiva.** Es una limitación química, no hidráulica. NEH-630 solo cuenta contacto lítico o paralítico, duripán, fragipán o capa de Ksat muy baja | Regla 2 de §4.2.2 |
+| 14 | **Alcance de la decisión 5:** dentro del POMCA, siempre POMCA. Fuera del POMCA, el IGAC pasa a ser fuente solo cuando la descarga oficial esté en disco con su documento, marcada como **"fuente secundaria 1:100.000"**. Mientras tanto, error | §4.2.1, §4.2.5; C3-3; C3-5 |
 
-### 7.2 Decisiones aún abiertas (no cubiertas por §7.1)
+**Nota sobre el commit `c833f57`:** su mensaje dice "CN POMCA 67-68"; esa era la cifra antes de las decisiones 4 y 9-14. **Las cifras vigentes son las de §4.2.4:** CN AMVA × POMCA **68,82 / 61,75 / 66,56** (La Iguana / V1 / V2), provisional (decisión 7).
 
-1. **Textura "fina" en suelos óxicos o ándicos** (`YA`, `NQ` del IGAC): ¿C o D? Hoy es C. No hay sensibilidad a D calculada. `NQ` es el 71 % de V1 con IGAC.
-2. **Dudosos B/C distintos de `MQB`:**
-   - `AKB` y `MQA`: Andisoles **sin** textura declarada. La decisión 3 cubre solo "texturas medias". Hoy son B.
-   - `MQD`, `MQE` (POMCA) y `ZL`, `YA` (IGAC): hoy son C.
-   - En `MQA`, 3 de 7 perfiles tienen menos de 50 cm.
-3. **Asignación en asociaciones IGAC:** condición dominante de la UCS (actual) o ponderación de los componentes por `PORCENTAJE`.
-4. **Mapeo CORINE N3 → TR-55 sin fila en el catálogo** (C3-2): zonas industriales y red vial (hoy comercial 85 %), afloramientos rocosos (hoy suelo desnudo), pastos enmalezados y mosaicos (hoy pastos buena).
-5. **Profundidad efectiva limitada por aluminio:** no se trata como capa restrictiva (criterio aplicado en §4.2.2, no aprobado expresamente).
-6. **Alcance de la decisión 5 con el IGAC oficial:** ¿una cuenca fuera del POMCA sigue siendo error aunque el IGAC oficial esté en disco, o el IGAC oficial pasa a ser su fuente? Hoy se aplica error en todos los casos.
+### 7.2 Decisiones aún abiertas (surgen al aplicar las decisiones 9-14)
+
+Las seis de la versión anterior quedan resueltas por las decisiones 9-14. Al aplicarlas aparecen estos supuestos, que hoy están en el cálculo con el valor indicado y **requieren confirmación**:
+
+1. **`Typic Placudands` → D** (horizonte plácico como "capa de Ksat muy baja", decisión 13). Ninguna fuente da su profundidad. Pesa el 5 % de `TE` y de `ZL` (IGAC): son 3,5 / 0,8 / 3,5 puntos porcentuales del D del IGAC en La Iguana / V1 / V2.
+2. **"Espacios naturales" de los mosaicos CORINE → matorral buena** (30/48/65/73). La decisión 12 no fija la fila para ese componente.
+3. **Mosaico de tres componentes** ("Mosaico de cultivos, pastos y espacios naturales"): hoy ⅓ cada uno, con sensibilidad de 70 % al primero o al último y el resto repartido. La decisión 12 está escrita para dos componentes.
+4. **"Zonas industriales o comerciales" → industrial 72 %.** La decisión 12 da las dos filas, pero la clase CORINE es una sola. Se eligió industrial, igual que el supuesto de §5.3. Pesa ≤ 0,3 % del área.
+
+Efecto en el CN de las cuencas:
+- Puntos 3 y 4: menos de 0,05 puntos.
+- Punto 2: del orden de 0,1 punto en La Iguana (~3,9 % de mosaicos con espacios naturales; matorral frente a bosque son 7 puntos en el grupo B) y menos en V1 y V2.
+- Punto 1: solo afecta al IGAC, que en las cuencas es de contraste.
 | Cobertura de respaldo (si no aparece el documento AMVA) | **IDEAM CLC 2020, 1:100.000** | Descarga del usuario desde los geoservicios del IDEAM. Registrar URL, fecha y SHA-256 |
 | Documento de fuente de la cobertura AMVA 2022-2023 | AMVA (Subdirección / Control y Vigilancia): entidad, insumo (¿Ortofoto 2021?), escala, metodología CORINE Colombia (IDEAM 2010), fecha | Pedirlo al AMVA. Opcional: el producto "Calculo_CN / Coberturas_con_suelos" (2022-11) de su linaje, como contraste independiente |
 | Registro de descarga del ráster 2024 | Esri Living Atlas, *Sentinel-2 10m Land Use/Land Cover* (Impact Observatory) | Anotar versión y URL de descarga |
@@ -524,17 +569,17 @@ Regla común de R4: una unidad, un commit. Caso de control: La Iguana con `--cn 
 | Unidad | Alcance | Criterio de aceptación |
 |---|---|---|
 | **C3-0b** Diagnóstico de suelos con datos en el disco (sin código) — **CERRADA (§4.2)** | Inspeccionar las copias del usuario en `D:\HidroFlow\01_DEM_HIDRO\SUELOS_*` (verificar su manifiesto SHA-256). POMCA `Suelo`: CRS, escala, campos (textura, drenaje, profundidad, ¿HSG?), extensión frente al dominio IDF, metadatos `Suelo.pdf` / `_13_SUELOS.pdf`. Lo mismo para IGAC `ANTIOQUIA_SUELOS_VF`. Prueba de HYSOGs250m si ya está descargada | §4.2 de este documento cerrado, con la fuente elegida (POMCA o IGAC) y su admisibilidad. Atributos disponibles para la regla NEH-630 identificados por campo. Cobertura del dominio IDF en %. Sin commit de código |
-| **C3-1** Admisibilidad de fuentes y corrección del catálogo TR-55 (datos + documento, sin motor) | (a) Manifiesto versionado (`datos_gobernados/HF_FUENTES_CN.json`) con, para cada fuente: entidad responsable, documento fuente (SHA-256), escala o resolución, año, CRS y SHA-256 de cada archivo. Mismo esquema de admisibilidad que la red IDF (C2). (b) **Corrección de la fila de cultivos del catálogo** (§2.4): los valores 62/71/78/81 son los de *contoured & terraced, good* y están etiquetados como "hilera recta, buena". Se re-etiquetan, y la fila de hilera recta toma 67/78/85/89 (TR-55 Tabla 2-2b); hidrología decide cuál se aplica a cada clase. Agua = 98 (no 100, fuera de `CN_MAX`) | Cobertura AMVA o **CLC 2020** (si el documento AMVA no aparece) y la fuente de suelo de C3-0b con todos los campos llenos y SHA verificables. Una fuente sin entidad o sin documento queda `admisible: false` y el validador la rechaza (prueba). `coberturas96` registrada como `historica` y Esri 2024 como `contraste`. La tabla corregida cita tabla, fila y condición de TR-55 (1986) para cada valor |
-| **C3-2** Tabla CORINE N3 → TR-55 | Tabla versionada que asigna **cada** clase CORINE N3 a una fila exacta de TR-55 del catálogo corregido en C3-1 (tabla, fila, condición y % impermeable implícito). Vale igual para la capa AMVA y para CLC 2020 (misma leyenda). Zonas verdes, recreativas y minería **no** son "Urbano". Tejido urbano continuo y discontinuo van a filas distintas. Sustituye la reclasificación por subcadena de `mod_12` | Las 33 clases N3 del dominio (y las de CLC 2020 que toquen el dominio) tienen fila. Una clase no mapeada → **error** (sin `"Desconocido"`, sin respaldo a "Cultivos"). Cada valor se puede verificar contra TR-55 (1986) |
-| **C3-3** HSG desde POMCA `Suelo` 1:25.000 (regla NEH-630 cap. 7; respaldo IGAC 1:100.000 oficial) | Productor (`hf_geo/producir_hsg`, nuevo en esta rama; sustituye al script SoilGrids de §2.2). (a) **Tabla versionada UCS → HSG** (`datos_gobernados/HF_HSG_UCS.json`). Cada UCS lleva su grupo, la regla aplicada de §4.2.2 (n.º 1-8), los atributos usados (taxonomía, profundidad, drenaje, textura, citados del campo de origen) y la marca `dudoso` con el grupo alternativo. Los duales A/D, B/D y C/D → D (suelo no drenado). ZU → D con la decisión registrada. (b) **El campo `CL_HIDROL` del POMCA no se lee.** (c) Salida espacial: polígonos con HSG recortados a la cuenca y SHA de la capa fuente. No es una distribución global. (d) Solo con una fuente admisible del manifiesto de C3-1: IGAC solo con la descarga oficial. (e) **Decisiones de §7.1:** duales → D; ZU → D (C como sensibilidad); Andisoles de ceniza con texturas medias → B; `MQB` → B (C como sensibilidad); cuenca fuera del POMCA → error; `CL_HIDROL` no se lee. (f) **Admisibilidad combinada (decisión 7):** el `cn.json` que se derive lleva `estado: provisional` mientras no haya en disco documento de fuente de AMVA 2022-2023 o de IDEAM CLC 2020. Pasa a `admisible` solo con ese documento registrado en el manifiesto de C3-1 | Cada UCS que toca La Iguana, V1, V2 y V3 tiene HSG, regla y atributos en la tabla. **La Iguana, V1 y V2 reproducen la distribución de §4.2.4** (POMCA: B 89,9 / 82,8 / 86,6 %; ±0,1 %). Con la cobertura AMVA y el mapeo N3 de C3-2 reproducen el CN 68,45 / 61,26 / 66,26 (±0,05), sin mezcla con 98. Se reportan las sensibilidades ZU = C y `MQB` = C. Cuenca fuera del POMCA → **error que lo dice** (prueba). Salida con `estado: provisional` mientras falte el documento de cobertura (prueba). UCS sin HSG en la tabla → **error que nombra la unidad** (prueba con una UCS inventada). Polígono con `SIMB_U_CAR = ZU` y atributos de suelo → error. Cuenca con menos del 99 % cubierto por la fuente de suelo → error que lo dice. **Criterios adicionales (decisión 8):** (a) contraste con HYSOGs250m **cuando esté en disco**: % de área concordante por cuenca y discrepancias de más de un grupo, listadas (mientras no esté, se registra como pendiente); (b) contraste con los CN del componente de hidrología del POMCA Aburrá **si el documento existe**: se registran la ruta y los valores, sin inventar (si no aparece, se registra "documento no encontrado"); (c) la sensibilidad de Qp a ARC I/II/III se reporta en **C4**, con ARC II como valor de diseño |
+| **C3-1** Admisibilidad de fuentes y corrección del catálogo TR-55 (datos + documento, sin motor) | (a) Manifiesto versionado (`datos_gobernados/HF_FUENTES_CN.json`) con, para cada fuente: entidad responsable, documento fuente (SHA-256), escala o resolución, año, CRS y SHA-256 de cada archivo. Mismo esquema de admisibilidad que la red IDF (C2). (b) **Corrección de la fila de cultivos del catálogo** (§2.4): los valores 62/71/78/81 son los de *contoured & terraced, good* y están etiquetados como "hilera recta, buena". Se re-etiquetan, y la fila de hilera recta toma 67/78/85/89 (TR-55 Tabla 2-2b); hidrología decide cuál se aplica a cada clase. Agua = 98 (no 100, fuera de `CN_MAX`). (c) **Filas añadidas por la decisión 12 (§7.1), con su fuente citada:** industrial 72 % imp. 81/88/91/93 y comercial 85 % imp. 89/92/94/95 (TR-55 tabla 2-2a); calles pavimentadas con bordillo y alcantarillado 98 (tabla 2-2a); pastos condición regular 49/69/79/84 (tabla 2-2c); afloramiento rocoso 98, marcado `supuesto: true` y con sensibilidad = suelo desnudo | Cobertura AMVA o **CLC 2020** (si el documento AMVA no aparece) y la fuente de suelo de C3-0b con todos los campos llenos y SHA verificables. Una fuente sin entidad o sin documento queda `admisible: false` y el validador la rechaza (prueba). `coberturas96` registrada como `historica` y Esri 2024 como `contraste`. La tabla corregida cita tabla, fila y condición de TR-55 (1986) para cada valor. Las filas de la decisión 12 están en el catálogo con su cita; el afloramiento rocoso lleva `supuesto: true` |
+| **C3-2** Tabla CORINE N3 → TR-55 | Tabla versionada que asigna **cada** clase CORINE N3 a una fila exacta de TR-55 del catálogo corregido en C3-1 (tabla, fila, condición y % impermeable implícito). Vale igual para la capa AMVA y para CLC 2020 (misma leyenda). Zonas verdes, recreativas y minería **no** son "Urbano". Tejido urbano continuo y discontinuo van a filas distintas. Sustituye la reclasificación por subcadena de `mod_12`. **Mapeo de la decisión 12** (§4.2.4): zonas industriales o comerciales → industrial 72 %; red vial → 98; afloramientos rocosos → 98 (supuesto); pastos enmalezados → pastos regular; mosaicos → partes iguales de los componentes nombrados, con sensibilidad 70/30 en ambos sentidos. Los supuestos de §7.2 (puntos 2 a 4) quedan marcados | Las 33 clases N3 del dominio (y las de CLC 2020 que toquen el dominio) tienen fila. Una clase no mapeada → **error** (sin `"Desconocido"`, sin respaldo a "Cultivos"). Cada valor se puede verificar contra TR-55 (1986) |
+| **C3-3** HSG desde POMCA `Suelo` 1:25.000 (regla NEH-630 cap. 7; respaldo IGAC 1:100.000 oficial) | Productor (`hf_geo/producir_hsg`, nuevo en esta rama; sustituye al script SoilGrids de §2.2). (a) **Tabla versionada UCS → HSG** (`datos_gobernados/HF_HSG_UCS.json`). Cada UCS lleva su grupo, la regla aplicada de §4.2.2 (n.º 1-8), los atributos usados (taxonomía, profundidad, drenaje, textura, citados del campo de origen) y la marca `dudoso` con el grupo alternativo. Los duales A/D, B/D y C/D → D (suelo no drenado). ZU → D con la decisión registrada. (b) **El campo `CL_HIDROL` del POMCA no se lee.** (c) Salida espacial: polígonos con HSG recortados a la cuenca y SHA de la capa fuente. No es una distribución global. (d) Solo con una fuente admisible del manifiesto de C3-1: IGAC solo con la descarga oficial. (e) **Decisiones de §7.1 (1-14):** duales → D; ZU → D (C como sensibilidad); Andisoles de ceniza con texturas medias → B; Andisoles sin textura (`AKB`, `MQA`) → B (C como sensibilidad); `MQB` → B (C como sensibilidad); `MQD`, `MQE`, `ZL`, `YA` → C salvo evidencia de perfiles (regla 7b); textura fina óxica o ándica (`YA`, `NQ`) → C (D como sensibilidad); el aluminio no es capa restrictiva; `CL_HIDROL` no se lee. **Todo caso dudoso reporta sensibilidad B y D.** (e2) **Asociaciones:** distribución de grupos de suelo por UCS con los componentes ponderados por `PORCENTAJE`. Sin porcentajes (POMCA) → componente dominante y **advertencia en la salida**. (e3) **Alcance (decisiones 5 y 14):** dentro del POMCA, siempre POMCA. Fuera del POMCA, IGAC solo con la descarga oficial y su documento en disco, con la etiqueta `fuente: "secundaria 1:100.000"`. Mientras tanto, **error**. (f) **Admisibilidad combinada (decisión 7):** el `cn.json` que se derive lleva `estado: provisional` mientras no haya en disco documento de fuente de AMVA 2022-2023 o de IDEAM CLC 2020. Pasa a `admisible` solo con ese documento registrado en el manifiesto de C3-1 | Cada UCS que toca La Iguana, V1, V2 y V3 tiene HSG, regla y atributos en la tabla. **La Iguana, V1 y V2 reproducen la distribución de §4.2.4** (POMCA: B 90,0 / 83,0 / 86,9 %; ±0,1 %). Con la cobertura AMVA y el mapeo N3 de C3-2 reproducen el CN **68,82 / 61,75 / 66,56** (±0,05), sin mezcla con 98. Se reportan las sensibilidades de §4.2.4: ZU = C, `MQB` = C, `AKB`/`MQA` = C, `YA`/`NQ` = D, dudosos todo B / C / D, mosaicos 70/30 y afloramientos. Una UCS IGAC con `PORCENTAJE` que no cuadra → componente dominante y advertencia (prueba). Cuenca fuera del POMCA sin IGAC oficial → error (prueba). Con IGAC oficial → salida marcada "fuente secundaria 1:100.000" (prueba con fixture). Cuenca fuera del POMCA → **error que lo dice** (prueba). Salida con `estado: provisional` mientras falte el documento de cobertura (prueba). UCS sin HSG en la tabla → **error que nombra la unidad** (prueba con una UCS inventada). Polígono con `SIMB_U_CAR = ZU` y atributos de suelo → error. Cuenca con menos del 99 % cubierto por la fuente de suelo → error que lo dice. **Criterios adicionales (decisión 8):** (a) contraste con HYSOGs250m **cuando esté en disco**: % de área concordante por cuenca y discrepancias de más de un grupo, listadas (mientras no esté, se registra como pendiente); (b) contraste con los CN del componente de hidrología del POMCA Aburrá **si el documento existe**: se registran la ruta y los valores, sin inventar (si no aparece, se registra "documento no encontrado"); (c) la sensibilidad de Qp a ARC I/II/III se reporta en **C4**, con ARC II como valor de diseño |
 | **C3-4** Productor de CN espacial | `hf_geo/producir_cn` (nuevo en esta rama): intersección **cobertura × suelo** → CNᵢ por polígono → CN = Σ Aᵢ·CNᵢ / A en AMC II. Salida `cn.json` con unidades, fuentes, SHA, área cubierta y `pct_impermeable_derivado` (**solo informativo**). Si la cobertura o el suelo cubren menos del 99 % de la cuenca → error | La Iguana, V1 y V2 reproducibles (SHA de `cn.json` estable en dos corridas). Σ áreas = área de la cuenca ±0,5 %. Una cuenca fuera de la capa AMVA → error que lo dice. Delta frente a 79,07 explicado por componente (cobertura, HSG, tabla) |
-| **C3-5** CN en el motor, sin valor por defecto | `hidroflow_cli.py:503-505`, `hf_hydro_cli.cjs:200-202`, `express-server.js:489-491`: sin valores por defecto 88/15. El CN viene de `cn.json`; `--cn` es una **imposición** registrada (`cn.fuente: usuario` frente a `coberturas_hsg`). **Regla de doble conteo (§6): cuando el CN proviene de C3, el % impermeable ya está en las filas urbanas de TR-55 y `calcCNdinamico` no vuelve a mezclar con CN 98** (fracción impermeable de la mezcla = 0; el % derivado solo se informa en `cn.json`). `--impermeable` solo se acepta junto con `--cn` impuesto; con CN de C3 → **error**. AMC II por defecto declarado en la salida; I y III solo explícitos. Corrige los textos de `hf_hydro_cli.cjs:524`, `:731`. **Admisibilidad combinada (decisión 7 de §7.1):** un `cn.json` con `estado: provisional` (sin documento de fuente de AMVA 2022-2023 o de IDEAM CLC 2020 en disco) **no se usa por defecto**. Solo entra si el usuario lo pide de forma explícita, queda registrado como provisional en la salida y la trazabilidad, y sin él la corrida exige `--cn` impuesto | Corrida sin `cn.json` y sin `--cn` → error que nombra lo que falta. La Iguana con `--cn 88 --impermeable 15`: Q iguales a la línea base (el hash cambia solo por los campos nuevos declarados). Con `cn.json`: `cnEfectivo = CN` (mezcla 0). `--impermeable` con `cn.json` → error. Un `cn.json` provisional **no se toma por defecto**: corrida sin `--cn` y sin aceptación explícita → error que dice que el CN es provisional y por qué (prueba) |
+| **C3-5** CN en el motor, sin valor por defecto | `hidroflow_cli.py:503-505`, `hf_hydro_cli.cjs:200-202`, `express-server.js:489-491`: sin valores por defecto 88/15. El CN viene de `cn.json`; `--cn` es una **imposición** registrada (`cn.fuente: usuario` frente a `coberturas_hsg`). **Regla de doble conteo (§6): cuando el CN proviene de C3, el % impermeable ya está en las filas urbanas de TR-55 y `calcCNdinamico` no vuelve a mezclar con CN 98** (fracción impermeable de la mezcla = 0; el % derivado solo se informa en `cn.json`). `--impermeable` solo se acepta junto con `--cn` impuesto; con CN de C3 → **error**. AMC II por defecto declarado en la salida; I y III solo explícitos. Corrige los textos de `hf_hydro_cli.cjs:524`, `:731`. **Admisibilidad combinada (decisión 7 de §7.1):** un `cn.json` con `estado: provisional` (sin documento de fuente de AMVA 2022-2023 o de IDEAM CLC 2020 en disco) **no se usa por defecto**. Solo entra si el usuario lo pide de forma explícita, queda registrado como provisional en la salida y la trazabilidad, y sin él la corrida exige `--cn` impuesto. **Fuente de suelo (decisiones 5 y 14):** la salida del motor propaga `suelo.fuente` (POMCA 1:25.000 o "fuente secundaria 1:100.000"), las advertencias de componente dominante de C3-3 y las sensibilidades. Cuenca fuera del POMCA sin IGAC oficial → error, igual que fuera del dominio IDF | Corrida sin `cn.json` y sin `--cn` → error que nombra lo que falta. La Iguana con `--cn 88 --impermeable 15`: Q iguales a la línea base (el hash cambia solo por los campos nuevos declarados). Con `cn.json`: `cnEfectivo = CN` (mezcla 0). `--impermeable` con `cn.json` → error. Un `cn.json` provisional **no se toma por defecto**: corrida sin `--cn` y sin aceptación explícita → error que dice que el CN es provisional y por qué (prueba). La trazabilidad dice la fuente de suelo y, si es la secundaria, la marca "fuente secundaria 1:100.000" (prueba) |
 | **C3-6** Validación y deltas | Corridas de La Iguana y V1-V3 con C3-4/C3-5. Tabla Q antes/después atribuida a C3 (y separada de C4) | Delta por cuenca y por Tr, versionado en `docs/hidrologia/`. Sin el texto "88" en la trazabilidad. Pendiente de cotejo con caudales observados o estudios existentes (como en los criterios R4) |
 
 **Orden:** C3-0b → C3-1 → C3-2 → C3-3 → C3-4 → C3-5 → C3-6.
 - La parte de cobertura de C3-1 (b) y C3-2 pueden empezar ya.
 - C3-0b está cerrada (§4.2), así que C3-3 está **desbloqueada** para cuencas dentro del POMCA.
-- Las decisiones de §7.1 están **DECIDIDAS** (2026-12-06). Las de §7.2 siguen abiertas: hay que resolverlas antes de versionar la tabla UCS → HSG, o dejar los valores actuales marcados como `dudoso`.
+- Las decisiones 1-14 de §7.1 están **DECIDIDAS** (2026-12-06). Los 4 supuestos de §7.2 se versionan con el valor actual marcado `supuesto: true` hasta que se confirmen.
 - El CN de C3 es **provisional** hasta que esté el documento de fuente de la cobertura (decisión 7).
 - Si el documento AMVA no aparece antes de C3-4, C3-4 se implementa con CLC 2020.
 
