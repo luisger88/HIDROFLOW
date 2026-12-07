@@ -29,6 +29,8 @@ Ningún parámetro hidrológico de una cuenca puede provenir de otra cuenca ni d
 - Sin datos de cobertura o suelo para la cuenca → error. El usuario puede imponer un CN; la imposición queda registrada.
 
 - Evidencia: los datos gobernados de La Iguana dan CN 79,07; el motor usaba 88 por defecto.
+- Estado (R4-C3-6, 2026-12-07): el CN de C3 (`hf_geo.producir_cn` → `cn.json`; AMVA 2022-2023 × POMCA) está conectado al motor, pero es **provisional**. Ya no hay CN por defecto: sin `--cn` ni CN de C3 la corrida termina con error.
+- **Decisión 31 (Ingeniería BIAR, 2026-12-07):** el CN de C3 deja de ser provisional solo cuando se cumplan las cuatro condiciones: (a) cobertura principal o de respaldo admisible (documento fuente AMVA/SIATA de la capa de 33 clases, o IDEAM CLC 2024 descargada); (b) sensibilidad ARC I / II / III reportada en C4; (c) validación de Qp contra caudales observados (SIATA se permite para validar eventos según OT-0022 a OT-0030, no para justificar caudales); (d) contraste con los CN o caudales del componente de hidrología del POMCA, si existe. Hasta entonces el diseño usa `--cn` manual (imposición registrada) y el CN de C3 solo entra con aceptación explícita (`--aceptar-cn-provisional`). Las condiciones se registran en `07_TOOLBOX/datos_gobernados/HF_CN_CONDICIONES_D31.json` ((a) se evalúa desde `HF_FUENTES_CN`; (d) `no_disponible` solo con aceptación de Ingeniería BIAR); el estado de `cn.json` y la verificación del motor salen de ese archivo. Detalle en `R4_C3_DIAGNOSTICO_CN.md` §7.1 y §7.7.
 
 ## C4 · Tormenta de diseño
 

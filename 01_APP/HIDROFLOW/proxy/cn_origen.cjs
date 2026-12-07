@@ -8,7 +8,10 @@
  *   - "c3":      --cn-json <cn.json> (hf_geo.producir_cn). Sin mezcla con CN 98 (el % impermeable ya está
  *                en las filas urbanas de TR-55); --impermeable → error. Un cn.json "provisional" solo entra
  *                con --aceptar-cn-provisional (decisión 7). Se verifican los SHA-256 que declara cn.json
- *                (tablas gobernadas y hsg_cn.json) antes de usarlo.
+ *                (tablas gobernadas, HF_CN_CONDICIONES_D31 incluida, y hsg_cn.json) antes de usarlo.
+ *                Decisión 31 (R4-C3-6): el estado se vuelve a evaluar con HF_CN_CONDICIONES_D31.json y
+ *                HF_FUENTES_CN.json ya verificados; "admisible" solo con las cuatro condiciones cumplidas.
+ *                Un cn.json cuyo estado o faltantes no coincidan con esa evaluación → error.
  * Sin --cn y sin --cn-json → error (no hay CN 88 por defecto).
  * AMC: II si no se pasa, declarado como "por_defecto"; I y III solo explícitos.
  *
@@ -26,7 +29,7 @@ const CN_MIN = 30;
 const CN_MAX = 98;
 const OPCIONES = 'Opciones: (a) CN impuesto por el usuario: --cn <valor> --impermeable <%> (0 si no hay mezcla); '
   + '(b) CN de C3: --cn-json <cn.json> de hf_geo.producir_cn y, si su estado es "provisional", '
-  + 'además --aceptar-cn-provisional (decisión 7).';
+  + 'además --aceptar-cn-provisional (decisiones 7 y 31).';
 const REGLA_DOBLE_CONTEO = 'CN de C3: el % impermeable ya está en las filas urbanas de TR-55; calcCNdinamico no '
   + 'vuelve a mezclar con CN 98 (fracción impermeable de la mezcla = 0, §6). El % derivado solo se informa.';
 
@@ -82,7 +85,7 @@ function cargarCnJson(ruta) {
   }
   const dir = dirDatosGobernados();
   const tablas = doc.tablas || {};
-  for (const id of ['HF_CN_CATALOGO_TR55', 'HF_CN_MAPEO_CORINE_N3', 'HF_HSG_UCS']) {
+  for (const id of ['HF_CN_CATALOGO_TR55', 'HF_CN_MAPEO_CORINE_N3', 'HF_HSG_UCS', 'HF_FUENTES_CN', 'HF_CN_CONDICIONES_D31']) {
     if (!tablas[id]) throw new CNError('CN_JSON_INVALIDO', `${ruta}: no declara la tabla ${id}`);
   }
   for (const [id, t] of Object.entries(tablas)) {
@@ -104,8 +107,54 @@ function cargarCnJson(ruta) {
       throw new CNError('CN_JSON_DESACTUALIZADO', `${s.archivo}: SHA-256 ${sha} distinto del declarado en cn.json (${s.sha256})`);
     }
   }
-  return { doc, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
+  const d31 = evaluarD31(doc, dir, ruta);
+  return { doc, d31, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
 }
+
+/**
+ * Decisión 31: vuelve a evaluar las cuatro condiciones con los archivos ya verificados por SHA-256.
+ * (a) cobertura principal o de respaldo admisible en HF_FUENTES_CN; (b), (c) "cumplida";
+ * (d) "cumplida", o "no_disponible" con aceptacion_no_disponible de Ingeniería BIAR.
+ * Devuelve { estado, faltantes: [{ id, descripcion, motivo }] }; si cn.json declara otra cosa → error.
+ */
+function evaluarD31(doc, dir, ruta) {
+  const c31 = doc.condiciones_d31;
+  if (!c31 || !Array.isArray(c31.faltantes) || !c31.cobertura_id) {
+    throw new CNError('CN_JSON_INVALIDO', `${ruta}: no trae condiciones_d31 (decisión 31). Vuelva a correr hf_geo.producir_cn`);
+  }
+  const leer = (id) => JSON.parse(fs.readFileSync(path.join(dir, doc.tablas[id].archivo), 'utf-8'));
+  const cond = leer('HF_CN_CONDICIONES_D31');
+  const fuentes = leer('HF_FUENTES_CN');
+  const faltantes = [];
+  for (const c of cond.condiciones || []) {
+    let motivo = null;
+    if (c.id === 'a') {
+      const cob = c31.cobertura_id;
+      const f = (fuentes.fuentes || []).find((x) => x.id === cob);
+      if (!(c.coberturas_validas || []).includes(cob) || !f) motivo = `cobertura ${cob} no válida para (a)`;
+      else if (!(f.admisible === true && ['principal', 'respaldo'].includes(f.rol))) {
+        motivo = `cobertura ${cob} no admisible (${f.estado}): ${(f.motivos_no_admisible || []).join('; ')}`;
+      }
+    } else if (c.estado === 'cumplida') {
+      motivo = null;
+    } else if (c.id === 'd' && c.estado === 'no_disponible') {
+      motivo = c.aceptacion_no_disponible ? null : 'no_disponible sin aceptación registrada por Ingeniería BIAR';
+    } else {
+      motivo = c.estado;
+    }
+    if (motivo !== null) faltantes.push({ id: c.id, descripcion: c.descripcion, motivo });
+  }
+  const estado = faltantes.length ? 'provisional' : 'admisible';
+  const ids = faltantes.map((f) => f.id);
+  if (estado !== doc.estado || JSON.stringify([...c31.faltantes].sort()) !== JSON.stringify([...ids].sort())) {
+    throw new CNError('CN_JSON_INVALIDO', `${ruta}: estado ${doc.estado} (faltan ${c31.faltantes.join(', ') || 'ninguna'}) `
+      + `no coincide con la decisión 31 evaluada con HF_CN_CONDICIONES_D31 y HF_FUENTES_CN: ${estado}`
+      + ` (faltan ${ids.join(', ') || 'ninguna'})`);
+  }
+  return { estado, faltantes };
+}
+
+const textoFaltantes = (d31) => d31.faltantes.map((f) => `(${f.id}) ${f.descripcion}: ${f.motivo}`).join(' · ');
 
 /**
  * Resuelve el CN de la corrida. Entradas tal como llegan (cadenas o null):
@@ -129,17 +178,16 @@ function resolverCN({ cn = null, cnJson = null, aceptarProvisional = false, impe
         + 'ya está en las filas urbanas de TR-55 y mezclarlo otra vez con CN 98 lo contaría dos veces (§6). '
         + 'Quite --impermeable, o use --cn <valor> --impermeable <%> para imponer el CN.');
     }
-    const { doc, sha256 } = cargarCnJson(cnJson);
+    const { doc, d31, sha256 } = cargarCnJson(cnJson);
     if (doc.estado === 'provisional' && !aceptarProvisional) {
-      const motivo = (doc.motivo_estado || []).join(' ') || 'sin motivo registrado';
       throw new CNError('CN_PROVISIONAL', `El CN de C3 (${doc.cn.valor}) es provisional y no se usa por defecto `
-        + `(decisión 7): ${motivo} ` + OPCIONES);
+        + `(decisión 7). Faltan condiciones de la decisión 31: ${textoFaltantes(d31)}. ` + OPCIONES);
     }
     return {
       origen: 'c3', cnBase: Number(doc.cn.valor_4d), pctImpMezcla: null,
       amc: amcVal, amcOrigen, estado: doc.estado,
       aceptado: doc.estado === 'provisional' ? true : null,
-      c3: { ruta: cnJson, sha256, doc },
+      c3: { ruta: cnJson, sha256, doc, d31 },
     };
   }
   if (aceptarProvisional) {
@@ -198,6 +246,7 @@ function registroOrigen(sel, { cnEfectivo, retencion }) {
     regla_impermeable: REGLA_DOBLE_CONTEO,
     cn_c3: d.cn,
     motivo_estado: d.motivo_estado,
+    condiciones_d31: d.condiciones_d31,
     cn_json: { archivo: path.basename(sel.c3.ruta), sha256: sel.c3.sha256 },
     hsg_cn: s['hsg_cn.json'] || null,
     hsg_cuenca: s['hsg_cuenca.geojson'] || null,

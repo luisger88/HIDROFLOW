@@ -329,18 +329,24 @@ class CNError(Exception):
 
 OPCIONES_CN = ('Opciones: (a) CN impuesto por el usuario: --cn <valor> --impermeable <%> (0 si no hay mezcla '
                'con CN 98); (b) CN de C3 (coberturas × HSG, hf_geo.producir_cn): --cn-c3 y, si es provisional, '
-               'además --aceptar-cn-provisional (decisión 7).')
+               'además --aceptar-cn-provisional (decisiones 7 y 31).')
 COBERTURA_C3 = 'cobertura_amva_2022_2023'
 
 
 def estado_cn_c3(cobertura_id=COBERTURA_C3):
-    """Decisión 7: el CN de C3 hereda el estado de la cobertura en HF_FUENTES_CN (provisional/admisible)."""
+    """Decisión 31 (R4-C3-6): el CN de C3 es admisible solo con las cuatro condiciones de
+    HF_CN_CONDICIONES_D31 ((a) cobertura admisible en HF_FUENTES_CN; (b)-(d) registradas).
+    Devuelve (estado, motivos de las condiciones que faltan)."""
     from hf_geo import catalogo_cn as cc
+    from hf_geo import condiciones_d31 as cd
     from hf_geo import producir_hsg as ph
     try:
-        return ph.estado_cn(ph.fuente_cobertura(cc.cargar_fuentes(), cobertura_id))
-    except (ph.ProducirHSGError, cc.FuentesCNError) as e:
+        fuentes = cc.cargar_fuentes()
+        ph.fuente_cobertura(fuentes, cobertura_id)
+        ev = cd.evaluar(cd.cargar(), fuentes, cobertura_id)
+    except (ph.ProducirHSGError, cc.FuentesCNError, cd.CondicionesD31Error) as e:
         raise CNError(f'C3: {e}')
+    return ev['estado'], ev['motivos']
 
 
 def validar_cn(cn=None, impermeable=None, cn_c3=False, aceptar_cn_provisional=False):
@@ -357,8 +363,8 @@ def validar_cn(cn=None, impermeable=None, cn_c3=False, aceptar_cn_provisional=Fa
                           'Quite --impermeable, o use --cn <valor> --impermeable <%> para imponer el CN.')
         estado, motivos = estado_cn_c3()
         if estado == 'provisional' and not aceptar_cn_provisional:
-            raise CNError('El CN de C3 es provisional y no se usa por defecto (decisión 7): '
-                          + ' '.join(motivos) + ' ' + OPCIONES_CN)
+            raise CNError('El CN de C3 es provisional y no se usa por defecto (decisión 7). Faltan condiciones de '
+                          'la decisión 31: ' + ' · '.join(motivos) + '. ' + OPCIONES_CN)
         return estado
     if aceptar_cn_provisional:
         raise CNError('--aceptar-cn-provisional solo aplica al CN de C3 (--cn-c3); con --cn el CN es impuesto '
@@ -381,8 +387,11 @@ def producir_cn_c3(geo_dir, aceptar_cn_provisional):
     except pcn.ERRORES as e:
         raise CNError(f'C3: {e}')
     if cn['estado'] == 'provisional' and not aceptar_cn_provisional:  # defensa: validar_cn ya lo exige
-        raise CNError('El CN de C3 es provisional y no se usa por defecto (decisión 7). ' + OPCIONES_CN)
-    print(f"  [C3 CN] {cn['cn']['valor']} ({cn['estado']}) · suelo {cn['suelo']['fuente']} · "
+        raise CNError('El CN de C3 es provisional y no se usa por defecto (decisión 7). Faltan condiciones de '
+                      'la decisión 31: ' + ' · '.join(cn['motivo_estado']) + '. ' + OPCIONES_CN)
+    faltan = cn['condiciones_d31']['faltantes']
+    print(f"  [C3 CN] {cn['cn']['valor']} ({cn['estado']}"
+          f"{'; faltan ' + ', '.join(faltan) + ' de la decisión 31' if faltan else ''}) · suelo {cn['suelo']['fuente']} · "
           f"% impermeable derivado {cn['pct_impermeable_derivado']['valor']} (informativo) · "
           f"cn.json sha256 {shas['cn.json'][:12]}…")
     return geo_dir / 'cn.json'

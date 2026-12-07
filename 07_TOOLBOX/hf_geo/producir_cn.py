@@ -8,13 +8,18 @@ Para una cuenca (cuenca.geojson de HF-GEO):
   2. Comprueba Σ áreas del cruce = área de la cuenca ± 0,5 %. Cobertura o suelo con menos del 99 % de
      la cuenca → error que nombra la capa (producir_hsg).
   3. Escribe <out>/hsg_cn.json y <out>/hsg_cuenca.geojson (C3-3, sin cambios) y <out>/cn.json: CN,
-     estado (provisional mientras la cobertura no sea admisible, decisión 7), fuentes, SHA-256 de
-     hsg_cn.json y de las tablas gobernadas (archivo y contenido), áreas, `pct_impermeable_derivado`
+     estado, fuentes, SHA-256 de hsg_cn.json y de las tablas gobernadas (archivo y contenido), áreas, `pct_impermeable_derivado`
      (SOLO informativo: el motor no lo mezcla), sensibilidades, advertencias y, con --historico,
      la descomposición del delta frente al CN histórico 79,07 de La Iguana (tabla, cobertura, HSG).
 
-El motor (hf_hydro_cli.cjs --cn-json, C3-5) lee cn.json, verifica esos SHA-256 y no usa un CN
-provisional salvo aceptación explícita (--aceptar-cn-provisional).
+Estado (decisión 31, R4-C3-6): "admisible" solo si se cumplen las cuatro condiciones de
+HF_CN_CONDICIONES_D31.json ((a) cobertura admisible en HF_FUENTES_CN; (b) ARC I/II/III en C4;
+(c) Qp validado con caudales observados; (d) contraste con el POMCA, o "no_disponible" aceptado por
+Ingeniería BIAR). Si no, "provisional", y cn.json lista las que faltan (`condiciones_d31.faltantes`).
+El hsg_cn.json de C3-3 conserva su estado de la decisión 7 (solo la cobertura).
+
+El motor (hf_hydro_cli.cjs --cn-json, C3-5) lee cn.json, verifica esos SHA-256 (también el de
+HF_CN_CONDICIONES_D31.json) y no usa un CN provisional salvo aceptación explícita (--aceptar-cn-provisional).
 
 Uso (desde 07_TOOLBOX):
   python -m hf_geo.producir_cn --cuenca <cuenca.geojson> --out <carpeta>
@@ -30,6 +35,7 @@ import sys
 from pathlib import Path
 
 from hf_geo import catalogo_cn as cc
+from hf_geo import condiciones_d31 as cd
 from hf_geo import hsg_ucs as hu
 from hf_geo import mapeo_corine_n3 as mc
 from hf_geo import producir_hsg as ph
@@ -43,6 +49,7 @@ RUTAS_TABLAS = {
     "HF_CN_MAPEO_CORINE_N3": mc.RUTA_MAPEO,
     "HF_HSG_UCS": hu.RUTA_TABLA,
     "HF_FUENTES_CN": cc.RUTA_FUENTES,
+    "HF_CN_CONDICIONES_D31": cd.RUTA_CONDICIONES,
 }
 # Paso "tabla" del delta histórico: cada clase HF de producir_cn.py (57633c8) → fila del catálogo C3-1.
 # Solo cambia Cultivos (§2.4: 71/78 eran C&T; la fila de hilera recta es 78/85 en B/C).
@@ -60,7 +67,7 @@ class ProducirCNError(ValueError):
 
 
 ERRORES = (ProducirCNError, ph.ProducirHSGError, hu.HSGUCSError, mc.MapeoCorineError,
-           cc.CatalogoCNError, cc.FuentesCNError)
+           cc.CatalogoCNError, cc.FuentesCNError, cd.CondicionesD31Error)
 
 _r = ph._r
 
@@ -165,8 +172,9 @@ def etiqueta_suelo(f_su: dict) -> str:
 
 
 def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, mapeo: dict, tabla: dict,
-              fuentes: dict, historico: dict | None = None) -> dict:
-    """Contenido de cn.json a partir del resultado de C3-3 y sus piezas."""
+              fuentes: dict, historico: dict | None = None, condiciones: dict | None = None) -> dict:
+    """Contenido de cn.json a partir del resultado de C3-3 y sus piezas. El estado sale de la decisión 31."""
+    condiciones = condiciones if condiciones is not None else cd.cargar()
     exacto = ph.calcular_cn(piezas, tabla, cat, mapeo)
     cn_exacto = exacto["cn"]
     a_cruce_km2 = _area(piezas) / 1e6
@@ -178,14 +186,25 @@ def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, m
     if _r(cn_exacto) != res_hsg["cn"]:
         raise ProducirCNError(f"CN recalculado {cn_exacto:.4f} distinto del de hsg_cn.json {res_hsg['cn']}")
     f_su = res_hsg["fuentes"]["suelo"]
+    cob_id = res_hsg["fuentes"]["cobertura"]["id"]
+    ev = cd.evaluar(condiciones, fuentes, cob_id)
+    adv = list(res_hsg["advertencias"])
+    if ev["faltantes"]:
+        adv.append("CN provisional por la decisión 31: faltan las condiciones " + ", ".join(ev["faltantes"])
+                   + " (HF_CN_CONDICIONES_D31); el motor solo lo usa con --aceptar-cn-provisional")
     out = {
         "producto": "HF_CN_CUENCA",
         "unidad": UNIDAD,
         "version_modulo": VERSION,
-        "estado": res_hsg["estado"],
-        "motivo_estado": res_hsg["motivo_estado"],
+        "estado": ev["estado"],
+        "motivo_estado": ev["motivos"],
         "uso_motor": ("hf_hydro_cli.cjs --cn-json (C3-5). Un CN provisional no se usa por defecto: solo con "
-                      "--aceptar-cn-provisional, y queda registrado como provisional (decisión 7)"),
+                      "--aceptar-cn-provisional, y queda registrado como provisional (decisiones 7 y 31)"),
+        "condiciones_d31": {
+            "decision": 31, "archivo": cd.RUTA_CONDICIONES.name, "version": condiciones["version"],
+            "sha256_contenido": condiciones["sha256_contenido"],
+            "sha256_archivo": ph.sha256_archivo(cd.RUTA_CONDICIONES),
+            "cobertura_id": cob_id, "condiciones": ev["condiciones"], "faltantes": ev["faltantes"]},
         "cn": {"valor": res_hsg["cn"], "valor_4d": res_hsg["cn_4d"], "condicion_humedad": "AMC II",
                "fuente": "coberturas_hsg", "metodo": res_hsg["metodo"]},
         "regla_impermeable": REGLA_IMPERMEABLE,
@@ -200,13 +219,13 @@ def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, m
         "suelo": {"id": f_su["id"], "rol": f_su["rol"], "fuente": etiqueta_suelo(f_su),
                   "secundaria": f_su.get("rol") == "secundaria"},
         "fuentes": res_hsg["fuentes"],
-        "tablas": tablas_sha(cat, mapeo, tabla, fuentes),
+        "tablas": tablas_sha(cat, mapeo, tabla, fuentes, condiciones),
         "salidas_c3_3": {n: {"archivo": n, "sha256": h} for n, h in shas_salida.items()},
         "hsg_pct_area_cruzada": res_hsg["hsg_pct_area_cruzada"],
         "unidades_suelo": res_hsg["unidades_suelo"],
         "cobertura_pct_cuenca": res_hsg["cobertura_pct_cuenca"],
         "sensibilidades": res_hsg["sensibilidades"],
-        "advertencias": res_hsg["advertencias"],
+        "advertencias": adv,
         "contrastes": res_hsg["contrastes"],
     }
     if historico is not None:
@@ -231,11 +250,12 @@ def producir(cuenca: Path | str, *, cobertura_id: str = "cobertura_amva_2022_202
 
 
 def escribir(out: Path | str, res_hsg: dict, suelo, piezas: list[dict], *, tabla: dict, cat: dict, mapeo: dict,
-             fuentes: dict, historico: dict | None = None) -> tuple[dict, dict[str, str]]:
+             fuentes: dict, historico: dict | None = None,
+             condiciones: dict | None = None) -> tuple[dict, dict[str, str]]:
     """Escribe hsg_cn.json, hsg_cuenca.geojson (C3-3) y cn.json. Devuelve (cn, SHA-256 por archivo)."""
     out = Path(out)
     shas = ph.escribir(res_hsg, suelo, tabla, out)
-    cn = construir(res_hsg, piezas, shas, cat, mapeo, tabla, fuentes, historico)
+    cn = construir(res_hsg, piezas, shas, cat, mapeo, tabla, fuentes, historico, condiciones)
     js = out / "cn.json"
     # newline="\n": mismos bytes (y SHA-256) en Windows y en Linux.
     js.write_text(json.dumps(cn, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -249,9 +269,10 @@ def ejecutar(cuenca: Path | str, out: Path | str, *, historico: bool = False, **
     mapeo = kw.pop("mapeo", None) or mc.cargar_mapeo(cat=cat)
     tabla = kw.pop("tabla", None) or hu.cargar_tabla()
     fuentes = kw.pop("fuentes", None) or cc.cargar_fuentes()
+    condiciones = kw.pop("condiciones", None) or cd.cargar()
     res, su, piezas = producir(cuenca, tabla=tabla, cat=cat, mapeo=mapeo, fuentes=fuentes, **kw)
     return escribir(out, res, su, piezas, tabla=tabla, cat=cat, mapeo=mapeo, fuentes=fuentes,
-                    historico=cargar_historico() if historico else None)
+                    historico=cargar_historico() if historico else None, condiciones=condiciones)
 
 
 def main(argv=None) -> int:
@@ -279,6 +300,8 @@ def main(argv=None) -> int:
         print(f"  delta frente a {d['referencia']['cn']} (reproducido {d['cn_reproducido']}): {d['delta_total']:+.4f}")
         for s in d["pasos"]:
             print(f"    {s['componente']:10s} {s['cn_desde']:8.4f} → {s['cn_hasta']:8.4f} ({s['delta']:+.4f})")
+    for m in cn["motivo_estado"]:
+        print(f"  · {m}")
     for m in cn["advertencias"]:
         print(f"  ! {m}")
     for n, h in shas.items():

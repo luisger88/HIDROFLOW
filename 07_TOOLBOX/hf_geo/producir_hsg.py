@@ -22,7 +22,10 @@ Errores: cuenca con menos del 99 % cubierto por el POMCA (fuera del POMCA: decis
 oficial no está en disco) o por la cobertura; fuente de suelo no admisible; SHA-256 de las capas
 distinto del registrado en HF_FUENTES_CN.
 
-El motor todavía NO usa esta salida (C3-5).
+Conectado al motor desde C3-4/C3-5: hf_geo.producir_cn envuelve esta salida en cn.json (con los
+SHA-256 de hsg_cn.json y de las tablas), y el motor la lee con hidroflow_cli.py run --cn-c3 o
+hf_hydro_cli.cjs --cn-json. Un CN provisional solo entra con --aceptar-cn-provisional y deja de ser
+provisional solo con las cuatro condiciones de la decisión 31 (R4-C3-6; la lógica de este módulo no cambia).
 
 Uso (desde 07_TOOLBOX):
   python -m hf_geo.producir_hsg --cuenca <cuenca.geojson> --out <carpeta>
@@ -482,7 +485,9 @@ def producir(cuenca: Path | str, *, cobertura: Path | str | None = None,
         "version_modulo": VERSION,
         "estado": estado,
         "motivo_estado": motivos,
-        "uso_motor": "no conectado al motor (C3-5); un CN provisional no se usa por defecto (decisión 7)",
+        "uso_motor": ("conectado al motor vía hf_geo.producir_cn → cn.json (hidroflow_cli.py run --cn-c3, "
+                      "hf_hydro_cli.cjs --cn-json; C3-4/C3-5). Un CN provisional no se usa por defecto: solo con "
+                      "--aceptar-cn-provisional (decisión 7); deja de ser provisional con la decisión 31"),
         "cuenca": {"archivo": cuenca.name, "sha256": sha256_archivo(cuenca), "area_km2": r.pop("area_km2")},
         "condicion_humedad": "AMC II",
         "metodo": "CN = Σ Aᵢ · Σ_f w_f · Σ_g p_g · CN(f, g) / Σ Aᵢ sobre cobertura ∩ suelo ∩ cuenca (EPSG:32618)",

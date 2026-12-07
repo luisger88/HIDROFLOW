@@ -56,6 +56,8 @@ Pruebas, desde `07_TOOLBOX` (`-p no:cacheprovider` evita que pytest cree `.pytes
 ```powershell
 cd 07_TOOLBOX; python -m pytest -p no:cacheprovider hf_geo/tests -q
 ```
+
+Resultado en R4-C3-6 (2026-12-07): `275 passed`. Las pruebas de Node se describen en §2 ("Pruebas de Node").
 | arcpy, osgeo (GDAL Python) | no instalados | Solo los usan módulos fuera del motor (`03_MODULOS`, `01_APP/HIDROFLOW/sig`). |
 
 ## 2. Node.js
@@ -72,6 +74,21 @@ Runtime real: **Node v24.22.3**, npm 12.2.3. (El CI de `01_APP/HIDROFLOW/.github
 | `src/services/hidroEngine.js` | ninguna (sin imports) | — | archivo completo |
 
 Requisito estructural: `01_APP/HIDROFLOW/package.json` con `"type": "module"` (hace que `hidroEngine.js` y `express-server.js` se carguen como ESM).
+
+### Pruebas de Node (R4-C3-5 / R4-C3-6)
+
+| Componente | Dependencias | Nota |
+|---|---|---|
+| `proxy/cn_origen.cjs` (R4-C3-5) | núcleo: `fs`, `path`, `crypto` | Origen del CN sin valor por defecto; verifica los SHA-256 de `cn.json` (también `HF_CN_CONDICIONES_D31.json`) y vuelve a evaluar la decisión 31 |
+| `proxy/tests/cn_c3.test.cjs` | núcleo: `node:test`, `node:assert/strict`, `fs`, `os`, `path`, `crypto`, `child_process`; `fetch` global | Sin paquetes npm nuevos. Arranca `express-server.js`, que sí necesita `express` y `cors` (`npm ci`) |
+
+Desde `01_APP/HIDROFLOW`:
+
+```powershell
+node --test proxy/tests/*.test.cjs
+```
+
+o `node --test proxy/tests/cn_c3.test.cjs`. **Node 24 no acepta una carpeta** (`node --test proxy/tests` falla); el patrón lo expande Node, no la shell. Variables: `HIDROFLOW_DATA_ROOT` (DEM del caso HTTP con `cnC3`; sin DEM ese caso se omite), `HIDROFLOW_PYTHON` (recomendada; el servidor lanza el CLI de Python en ese caso) y, opcional, `HF_DATOS_GOBERNADOS`. Resultado en R4-C3-6: `tests 14 · pass 14 · fail 0` (Node v24.22.3). Detalle en `INSTALACION_DESDE_CLON_LIMPIO.md` §2.1.2.
 
 `dotenv` (17.3.1) figura en `package.json` pero **no lo importa** el proxy.
 

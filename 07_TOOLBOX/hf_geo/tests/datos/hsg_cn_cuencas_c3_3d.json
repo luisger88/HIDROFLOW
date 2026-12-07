@@ -1,5 +1,5 @@
 {
- "descripcion": "Cifras de referencia de R4-C3-3d (decisiones 26-30): salida de hf_geo.producir_hsg con HF_HSG_UCS v1.3 sobre las cuencas de la línea base (cobertura AMVA 2022-2023 × POMCA Suelo, verificadas por SHA-256). Dos corridas, mismo SHA-256 de hsg_cn.json y hsg_cuenca.geojson. Las pruebas comparan el cálculo con el fixture pomca_amva_piezas_cuencas.json contra estas cifras",
+ "descripcion": "Cifras de referencia de R4-C3-3d (decisiones 26-30): salida de hf_geo.producir_hsg con HF_HSG_UCS v1.3 sobre las cuencas de la línea base (cobertura AMVA 2022-2023 × POMCA Suelo, verificadas por SHA-256). Dos corridas, mismo SHA-256 de hsg_cn.json y hsg_cuenca.geojson. Las pruebas comparan el cálculo con el fixture pomca_amva_piezas_cuencas.json contra estas cifras. R4-C3-6 (2026-12-07): SHA-256 de hsg_cn.json regenerados porque cambió solo el texto de uso_motor (ya conectado al motor); CN, grupos y hsg_cuenca.geojson iguales. SHA-256 de C3-3d: b6a0c852…ccc203be / 1295946e…a34a26f8 / c2d05cee…4e2ef3ce (al restituir el texto anterior se obtienen exactamente)",
  "tablas": {
   "HF_CN_CATALOGO_TR55": {
    "version": "1.1",
@@ -66,7 +66,7 @@
     "afloramientos_suelo_desnudo": 69.15,
     "industriales_comercial_85": 69.16
    },
-   "hsg_cn_json_sha256": "b6a0c8520d9cd87b12ef0397b9b569ecdfee00c8cdd6ba39c6a8c395ccc203be",
+   "hsg_cn_json_sha256": "62eece667400de8e11df830de088f635359c639168e7267deeaab9478e41b080",
    "hsg_cuenca_geojson_sha256": "2cede507359546abeb306474b8d6706f3014f26bb7610b84bc341ce825b96e0d"
   },
   "V1": {
@@ -112,7 +112,7 @@
     "afloramientos_suelo_desnudo": 67.39,
     "industriales_comercial_85": 67.39
    },
-   "hsg_cn_json_sha256": "1295946edda8cd0ef719e146374d9154c206c2027bb07c597efa006ca34a26f8",
+   "hsg_cn_json_sha256": "beef001615bc0765e0d021d4733c2dc8c2d8c8c76089a469756017d084c0b341",
    "hsg_cuenca_geojson_sha256": "753ae9494bb5e0e9fcf633cf96c461fd3c9aadca14a7c629c6109c6abbd7845a"
   },
   "V2": {
@@ -162,7 +162,7 @@
     "afloramientos_suelo_desnudo": 68.11,
     "industriales_comercial_85": 68.11
    },
-   "hsg_cn_json_sha256": "c2d05ceec8c869bb0cd3e13856af25c9227d731637303e72e96f89764e2ef3ce",
+   "hsg_cn_json_sha256": "98b53ca58101b3a4aa2dbe4df62d101a427fec4ee9892da5bd579c964ad71395",
    "hsg_cuenca_geojson_sha256": "0fd68a8aae62c75f969a9d1f6d97ebef12395c16b5b31976440be7f9302ac61e"
   }
  }

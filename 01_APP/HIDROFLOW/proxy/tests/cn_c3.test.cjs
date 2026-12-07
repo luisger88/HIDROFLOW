@@ -6,6 +6,9 @@
  * Caminos: CN de C3 provisional aceptado; provisional sin aceptación → error; --cn manual;
  * --impermeable con CN de C3 → error; sin CN → error; cn.json con SHA-256 distinto → error;
  * calcCNdinamico sin mezcla con CN 98 para el CN de C3; servidor HTTP → 400.
+ * Decisión 31 (R4-C3-6): (a) cumplida y (b)-(d) pendientes → provisional, exige aceptación y el error
+ * nombra las faltantes; las cuatro cumplidas → admisible sin aceptación; HF_CN_CONDICIONES_D31.json
+ * alterado → error; cn.json que declara admisible sin las cuatro → error.
  * Entrada: parametros.json de La Iguana de la evidencia de C3 (docs/hidrologia/R4_C3/salidas).
  */
 const test = require('node:test');
@@ -26,16 +29,46 @@ const { resolverCN, CNError } = require('../cn_origen.cjs');
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 
-function caso({ estado = 'provisional', mutar = null } = {}) {
+const IDS_TABLAS = ['HF_CN_CATALOGO_TR55', 'HF_CN_MAPEO_CORINE_N3', 'HF_HSG_UCS', 'HF_FUENTES_CN', 'HF_CN_CONDICIONES_D31'];
+const COB = 'cobertura_amva_2022_2023';
+const leerJson = (p) => JSON.parse(fs.readFileSync(p, 'utf-8'));
+
+/**
+ * Copia de datos_gobernados (carpeta temporal) con la decisión 31 en el punto pedido:
+ *   a: cobertura AMVA admisible en HF_FUENTES_CN; bcd: estado de (b)-(d).
+ */
+function datosD31({ a = false, bcd = 'pendiente' } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hf_c3_6_datos_'));
+  // Toda la carpeta: HF_DATOS_GOBERNADOS también resuelve la red IDF de hf_hydro_cli.
+  fs.cpSync(DATOS, dir, { recursive: true });
+  if (a) {
+    const f = leerJson(path.join(dir, 'HF_FUENTES_CN.json'));
+    Object.assign(f.fuentes.find((x) => x.id === COB), { admisible: true, estado: 'admisible', motivos_no_admisible: [] });
+    fs.writeFileSync(path.join(dir, 'HF_FUENTES_CN.json'), JSON.stringify(f, null, 2));
+  }
+  const c = leerJson(path.join(dir, 'HF_CN_CONDICIONES_D31.json'));
+  for (const x of c.condiciones) if (x.id !== 'a') Object.assign(x, { estado: bcd, evidencia: bcd === 'cumplida' ? 'prueba' : null });
+  fs.writeFileSync(path.join(dir, 'HF_CN_CONDICIONES_D31.json'), JSON.stringify(c, null, 2));
+  return dir;
+}
+
+/** Evaluación de la decisión 31 tal como la escribe hf_geo.producir_cn (condiciones_d31). */
+function bloqueD31(datos) {
+  const f = leerJson(path.join(datos, 'HF_FUENTES_CN.json')).fuentes.find((x) => x.id === COB);
+  const c = leerJson(path.join(datos, 'HF_CN_CONDICIONES_D31.json')).condiciones;
+  const faltantes = c.filter((x) => (x.id === 'a' ? !f.admisible : x.estado !== 'cumplida')).map((x) => x.id);
+  return { decision: 31, archivo: 'HF_CN_CONDICIONES_D31.json', cobertura_id: COB, condiciones: [], faltantes };
+}
+
+function caso({ estado = 'provisional', mutar = null, datos = DATOS } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hf_c3_5_'));
   fs.copyFileSync(PARAMETROS, path.join(dir, 'parametros.json'));
   fs.writeFileSync(path.join(dir, 'lcp_div.json'), JSON.stringify({ valor_km: 15.6665 }));
   fs.writeFileSync(path.join(dir, 'hsg_cn.json'), '{"producto":"HF_HSG_CN_CUENCA"}\n');
   const tablas = {};
-  for (const [id, archivo] of [['HF_CN_CATALOGO_TR55', 'HF_CN_CATALOGO_TR55.json'],
-    ['HF_CN_MAPEO_CORINE_N3', 'HF_CN_MAPEO_CORINE_N3.json'], ['HF_HSG_UCS', 'HF_HSG_UCS.json'],
-    ['HF_FUENTES_CN', 'HF_FUENTES_CN.json']]) {
-    tablas[id] = { version: 'x', sha256_contenido: 'x', archivo, sha256_archivo: sha(path.join(DATOS, archivo)) };
+  for (const id of IDS_TABLAS) {
+    const archivo = `${id}.json`;
+    tablas[id] = { version: 'x', sha256_contenido: 'x', archivo, sha256_archivo: sha(path.join(datos, archivo)) };
   }
   const cn = {
     producto: 'HF_CN_CUENCA', unidad: 'R4-C3-4', estado,
@@ -45,6 +78,7 @@ function caso({ estado = 'provisional', mutar = null } = {}) {
     suelo: { id: 'suelo_pomca_aburra_2017', rol: 'principal', fuente: 'POMCA 1:25.000', secundaria: false },
     tablas,
     salidas_c3_3: { 'hsg_cn.json': { archivo: 'hsg_cn.json', sha256: sha(path.join(dir, 'hsg_cn.json')) } },
+    condiciones_d31: bloqueD31(datos),
     sensibilidades: [{ id: 'ZU_C', cn: 69.0 }], advertencias: ['prueba'],
   };
   if (mutar) mutar(cn, dir);
@@ -53,9 +87,13 @@ function caso({ estado = 'provisional', mutar = null } = {}) {
 }
 
 function correr(dir, ...extra) {
+  return correrCon({}, dir, ...extra);
+}
+
+function correrCon(env, dir, ...extra) {
   const r = spawnSync(process.execPath, [CLI, '--entrada', path.join(dir, 'parametros.json'),
     '--salida', path.join(dir, 'ContratoCuenca.json'), '--estacion', 'SAN CRISTOBAL', ...extra],
-  { encoding: 'utf-8', cwd: APP });
+  { encoding: 'utf-8', cwd: APP, env: { ...process.env, ...env } });
   const leer = (n) => (fs.existsSync(path.join(dir, n)) ? JSON.parse(fs.readFileSync(path.join(dir, n), 'utf-8')) : null);
   return { status: r.status, stderr: r.stderr, stdout: r.stdout, contrato: leer('ContratoCuenca.json'), origen: leer('cn_origen.json') };
 }
@@ -87,6 +125,7 @@ test('CN de C3 provisional sin aceptación → código 2 que dice por qué', () 
   const r = correr(dir, '--cn-json', path.join(dir, 'cn.json'));
   assert.equal(r.status, 2);
   assert.match(r.stderr, /provisional y no se usa por defecto \(decisión 7\)/);
+  assert.match(r.stderr, /Faltan condiciones de la decisión 31: \(a\) cobertura principal/);
   assert.match(r.stderr, /no admisible/);
   assert.match(r.stderr, /--cn <valor> --impermeable/);
   assert.equal(r.contrato, null);
@@ -125,13 +164,63 @@ test('CN de C3 provisional aceptado → sin mezcla, registrado como provisional 
   assert.doesNotMatch(JSON.stringify(arbol), /default 88|catálogo \(88\)/);
 });
 
-test('CN de C3 admisible → entra sin aceptación', () => {
-  const dir = caso({ estado: 'admisible' });
-  const r = correr(dir, '--cn-json', path.join(dir, 'cn.json'), '--amc', 'II');
+// ── Decisión 31 ───────────────────────────────────────────────────────────────
+test('decisión 31: (a) cumplida y (b)-(d) pendientes → provisional; exige aceptación y nombra b, c, d', () => {
+  const datos = datosD31({ a: true });
+  const env = { HF_DATOS_GOBERNADOS: datos };
+  const dir = caso({ datos });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'cn.json'), 'utf-8')).condiciones_d31.faltantes, ['b', 'c', 'd']);
+  let r = correrCon(env, dir, '--cn-json', path.join(dir, 'cn.json'));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /Faltan condiciones de la decisión 31: \(b\) sensibilidad de Qp a ARC I \/ II \/ III reportada en C4: pendiente · \(c\) validación de Qp contra caudales observados: pendiente · \(d\) contraste/);
+  assert.doesNotMatch(r.stderr, /\(a\) cobertura/);
+  r = correrCon(env, dir, '--cn-json', path.join(dir, 'cn.json'), '--aceptar-cn-provisional');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.origen.estado, 'provisional');
+  assert.equal(r.origen.aceptacion_cn_provisional, true);
+  assert.deepEqual(r.contrato.cn.condiciones_d31_faltantes, ['b', 'c', 'd']);
+  assert.match(r.contrato.cn.trazabilidad, /Decision 31: faltan b, c, d/);
+});
+
+test('decisión 31: las cuatro cumplidas → CN de C3 admisible entra sin aceptación', () => {
+  const datos = datosD31({ a: true, bcd: 'cumplida' });
+  const dir = caso({ estado: 'admisible', datos });
+  const r = correrCon({ HF_DATOS_GOBERNADOS: datos }, dir, '--cn-json', path.join(dir, 'cn.json'), '--amc', 'II');
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.origen.estado, 'admisible');
   assert.equal(r.origen.aceptacion_cn_provisional, null);
   assert.equal(r.origen.amc_origen, 'usuario');
+  assert.deepEqual(r.origen.condiciones_d31.faltantes, []);
+  assert.match(r.contrato.cn.trazabilidad, /Decision 31: cuatro condiciones cumplidas/);
+});
+
+test('decisión 31: cn.json admisible sin las cuatro condiciones → código 2', () => {
+  // (a) cumplida pero (b)-(d) pendientes en el archivo gobernado; cn.json dice admisible y sin faltantes.
+  const datos = datosD31({ a: true });
+  const dir = caso({ estado: 'admisible', datos, mutar: (cn) => { cn.condiciones_d31.faltantes = []; } });
+  const r = correrCon({ HF_DATOS_GOBERNADOS: datos }, dir, '--cn-json', path.join(dir, 'cn.json'));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /no coincide con la decisión 31 .*: provisional \(faltan b, c, d\)/);
+  // Y con los datos del repo ((a)-(d) pendientes), un cn.json "admisible" tampoco entra.
+  const dir2 = caso({ estado: 'admisible', mutar: (cn) => { cn.condiciones_d31.faltantes = []; } });
+  assert.equal(correr(dir2, '--cn-json', path.join(dir2, 'cn.json')).status, 2);
+});
+
+test('decisión 31: HF_CN_CONDICIONES_D31.json alterado → código 2; cn.json sin condiciones_d31 → código 2', () => {
+  const datos = datosD31({ a: true, bcd: 'cumplida' });
+  const dir = caso({ estado: 'admisible', datos });
+  fs.appendFileSync(path.join(datos, 'HF_CN_CONDICIONES_D31.json'), ' ');
+  let r = correrCon({ HF_DATOS_GOBERNADOS: datos }, dir, '--cn-json', path.join(dir, 'cn.json'));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /otra versión de HF_CN_CONDICIONES_D31\.json/);
+  const dir2 = caso({ mutar: (cn) => { delete cn.condiciones_d31; } });
+  r = correr(dir2, '--cn-json', path.join(dir2, 'cn.json'), '--aceptar-cn-provisional');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /no trae condiciones_d31/);
+  const dir3 = caso({ mutar: (cn) => { delete cn.tablas.HF_CN_CONDICIONES_D31; } });
+  r = correr(dir3, '--cn-json', path.join(dir3, 'cn.json'), '--aceptar-cn-provisional');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /no declara la tabla HF_CN_CONDICIONES_D31/);
 });
 
 test('--impermeable con CN de C3 → código 2 (doble conteo)', () => {
@@ -151,6 +240,10 @@ test('--cn manual con --impermeable → CN heredado (89,5) sin campos nuevos en 
   assert.deepEqual(Object.keys(r.contrato.cn),
     ['cnBase', 'cnAjustado', 'cnEfectivo', 'amc', 'porcentajeImpermeable', 'S_mm', 'Ia_mm', 'trazabilidad']);
   assert.equal(r.contrato.cn.cnEfectivo, 89.5);
+  // R4-C3-6: la trazabilidad declara el origen real (antes decía "CN base del catalogo HidroFlow").
+  assert.equal(r.contrato.cn.trazabilidad, 'CN manual por --cn (impuesto por el usuario; no proviene de '
+    + 'coberturas x HSG de C3). AMC=II (usuario). %imp=15% (--impermeable, mezcla con CN 98). Estacion IDF: SAN CRISTOBAL');
+  assert.doesNotMatch(r.contrato.cn.trazabilidad, /catalogo/);
   assert.equal(r.origen.origen, 'usuario');
   assert.equal(r.origen.estado, 'impuesto');
   assert.equal(r.origen.pct_impermeable_mezcla, 15);

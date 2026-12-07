@@ -337,16 +337,22 @@ async function main() {
       S_mm: +retencion.S.toFixed(2), Ia_mm: +retencion.Ia.toFixed(2),
       trazabilidad: `CN de C3 (coberturas × HSG, cn.json): ${cnSel.estado}`
         + `${cnSel.aceptado ? ' (aceptado con --aceptar-cn-provisional)' : ''}. `
+        + `Decision 31: ${cnSel.c3.d31.faltantes.length ? 'faltan ' + cnSel.c3.d31.faltantes.map(f => f.id).join(', ') : 'cuatro condiciones cumplidas'}. `
         + `Suelo: ${cnSel.c3.doc.suelo?.fuente ?? '?'}. AMC=${amcInput} (${cnSel.amcOrigen}). `
         + `Sin mezcla con CN 98 (%imp de la mezcla = 0; el derivado ${cnSel.c3.doc.pct_impermeable_derivado?.valor}% `
         + `solo se informa). Estacion IDF: ${estacionNombre}`,
       origen: 'c3', estado: cnSel.estado, aceptacion_cn_provisional: cnSel.aceptado,
       cn_json_sha256: cnSel.c3.sha256, registro: 'cn_origen.json',
+      condiciones_d31_faltantes: cnSel.c3.d31.faltantes.map(f => f.id),
     } : {
       cnBase: cnBaseInput, cnAjustado: cnBaseInput, cnEfectivo: cnEfectivo,
       amc: amcInput, porcentajeImpermeable: pctImpInput,
       S_mm: +retencion.S.toFixed(2), Ia_mm: +retencion.Ia.toFixed(2),
-      trazabilidad: `CN base del catalogo HidroFlow. AMC=${amcInput}. %imp=${pctImpInput}%. Estacion IDF: ${estacionNombre}`,
+      // R4-C3-6: el texto declara el origen real (CN manual por --cn). Cambio de huella por diseño
+      // (VARIABLES_ENTORNO_HIDROFLOW.md §5); antes decía "CN base del catalogo HidroFlow", que era falso.
+      trazabilidad: `CN manual por --cn (impuesto por el usuario; no proviene de coberturas x HSG de C3). `
+        + `AMC=${amcInput} (${cnSel.amcOrigen}). %imp=${pctImpInput}% (--impermeable, mezcla con CN 98). `
+        + `Estacion IDF: ${estacionNombre}`,
     },
 
     tc: {

@@ -1,0 +1,78 @@
+{
+  "identificador": "HF_CN_CONDICIONES_D31",
+  "version": "1.0",
+  "unidad": "R4-C3-6",
+  "fecha": "2026-12-07",
+  "decision": {
+    "numero": 31,
+    "fecha": "2026-12-07",
+    "responsable": "Ingeniería BIAR",
+    "documento": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.1 (decisión 31) y §7.7; docs/hidrologia/R4_CRITERIOS_HIDROLOGICOS.md (C3)"
+  },
+  "descripcion": "Condiciones para que el CN de C3 (hf_geo.producir_cn → cn.json) deje de ser provisional. (a) se evalúa en cada corrida desde HF_FUENTES_CN; (b)-(d) se registran aquí con estado, evidencia (ruta o commit) y fecha. Cambiar un estado exige editar este archivo, regenerar sha256_contenido y volver a producir cn.json (el motor verifica su SHA-256)",
+  "regla_estado": "cn.json es 'admisible' solo si las cuatro condiciones están cumplidas. (d) admite 'no_disponible' solo si Ingeniería BIAR lo acepta explícitamente en aceptacion_no_disponible (decisión, fecha, responsable). En cualquier otro caso cn.json es 'provisional', lista las condiciones que faltan y el motor solo lo usa con --aceptar-cn-provisional (decisión 7). Mientras tanto el diseño usa --cn manual",
+  "estados_validos": [
+    "cumplida",
+    "pendiente",
+    "no_disponible"
+  ],
+  "condiciones": [
+    {
+      "id": "a",
+      "clave": "cobertura_admisible",
+      "descripcion": "cobertura principal o de respaldo admisible (documento fuente AMVA/SIATA de la capa de 33 clases, o IDEAM CLC 2024 descargada)",
+      "evaluacion": "automatica",
+      "fuente_evaluacion": "HF_FUENTES_CN",
+      "coberturas_validas": [
+        "cobertura_amva_2022_2023",
+        "cobertura_ideam_clc_2024"
+      ],
+      "estado": null,
+      "evidencia": "07_TOOLBOX/datos_gobernados/HF_FUENTES_CN.json",
+      "fecha": null,
+      "nota": "Se cumple cuando la cobertura usada es principal o de respaldo y HF_FUENTES_CN la declara admisible (requisitos documentales, decisión 23). cn.json registra el resultado de cada corrida"
+    },
+    {
+      "id": "b",
+      "clave": "sensibilidad_arc_c4",
+      "descripcion": "sensibilidad de Qp a ARC I / II / III reportada en C4",
+      "evaluacion": "registro",
+      "estado": "pendiente",
+      "evidencia": null,
+      "fecha": "2026-12-07",
+      "nota": "ARC II es el valor de diseño; la sensibilidad se reporta en la unidad C4 (criterio 8c de C3-3)"
+    },
+    {
+      "id": "c",
+      "clave": "validacion_qp_observados",
+      "descripcion": "validación de Qp contra caudales observados",
+      "evaluacion": "registro",
+      "estado": "pendiente",
+      "evidencia": null,
+      "fecha": "2026-12-07",
+      "nota": "SIATA está permitido para validar eventos (OT-0022 a OT-0030), no para justificar caudales de diseño"
+    },
+    {
+      "id": "d",
+      "clave": "contraste_pomca_hidrologia",
+      "descripcion": "contraste con los CN o caudales del componente de hidrología del POMCA, si existe",
+      "evaluacion": "registro",
+      "estado": "pendiente",
+      "evidencia": null,
+      "fecha": "2026-12-07",
+      "admite_no_disponible": true,
+      "aceptacion_no_disponible": null,
+      "nota": "Si el documento no aparece se registra 'no_disponible'; solo cuenta como cumplida con aceptacion_no_disponible de Ingeniería BIAR (decisión, fecha, responsable)"
+    }
+  ],
+  "cambios": [
+    {
+      "version": "1.0",
+      "unidad": "R4-C3-6",
+      "fecha": "2026-12-07",
+      "decision": "31",
+      "cambio": "Creación: condiciones (a)-(d) de la decisión 31; (a) automática desde HF_FUENTES_CN, (b)-(d) pendientes"
+    }
+  ],
+  "sha256_contenido": "0ee1934822d021e70826f9a05a20080aee70c2685654d912875150c821453398"
+}

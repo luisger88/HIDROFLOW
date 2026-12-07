@@ -28,7 +28,8 @@ def _main(monkeypatch, tmp_path, *extra):
 
 @pytest.mark.parametrize("extra,mensaje", [
     ((), r"Falta el CN: no hay valor por defecto"),
-    (("--cn-c3",), r"provisional y no se usa por defecto \(decisión 7\)"),
+    (("--cn-c3",), r"provisional y no se usa por defecto \(decisión 7\)\. Faltan condiciones de la decisión 31: "
+                   r"decisión 31 \(a\) .* · decisión 31 \(b\) .* · decisión 31 \(c\) .* · decisión 31 \(d\)"),
     (("--cn-c3", "--aceptar-cn-provisional", "--impermeable", "15"), r"se contaría dos veces|contaría dos veces"),
     (("--cn-c3", "--impermeable", "0"), r"contaría dos veces"),
     (("--cn", "88"), r"--impermeable es obligatorio"),
@@ -55,6 +56,7 @@ def test_sin_valores_por_defecto_88_ni_15():
 def test_validar_cn_caminos_validos():
     assert cli.validar_cn(88.0, 15.0) == "impuesto"
     assert cli.validar_cn(88.0, 0.0) == "impuesto"
-    # La cobertura AMVA no es admisible en HF_FUENTES_CN → el CN de C3 es provisional.
-    assert cli.estado_cn_c3()[0] == "provisional"
+    # Decisión 31: faltan las cuatro condiciones (la cobertura AMVA no es admisible y (b)-(d) pendientes).
+    estado, motivos = cli.estado_cn_c3()
+    assert estado == "provisional" and len(motivos) == 4
     assert cli.validar_cn(cn_c3=True, aceptar_cn_provisional=True) == "provisional"

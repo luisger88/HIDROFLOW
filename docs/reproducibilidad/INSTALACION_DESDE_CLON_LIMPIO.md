@@ -58,7 +58,7 @@ Solo hacen falta para correr las pruebas. El motor no las usa y el lock de conda
 ```
 
 - `requirements-dev.txt` fija `pytest==8.4.2` y sus transitivas PyPI. `packaging` la trae el lock y no se fija (ver `DEPENDENCIAS_HIDROFLOW.md` §1).
-- Correr las pruebas desde `07_TOOLBOX`. Hoy son las de `hf_geo/tests` (catálogo CN y manifiesto de fuentes de R4-C3-1):
+- Correr las pruebas de Python desde `07_TOOLBOX` (`hf_geo/tests`: catálogo CN, mapeo CORINE N3, HSG, `producir_cn` y CLI del CN de R4-C3):
 
 ```powershell
 cd 07_TOOLBOX
@@ -67,7 +67,28 @@ cd 07_TOOLBOX
 & $py -m pytest -p no:cacheprovider hf_geo/tests -q
 ```
 
-Resultado esperado: todas pasan (`65 passed`). `-p no:cacheprovider` evita que pytest cree `.pytest_cache` dentro del repo.
+Resultado esperado (R4-C3-6, 2026-12-07): todas pasan (`275 passed`; eran 65 en R4-C3-1). `-p no:cacheprovider` evita que pytest cree `.pytest_cache` dentro del repo. Las pruebas de `hf_geo` usan fixtures del repo y capas sintéticas: no leen `D:\HidroFlow`.
+
+#### 2.1.2 Pruebas de Node (R4-C3-5)
+
+`01_APP/HIDROFLOW/proxy/tests/cn_c3.test.cjs` (14 pruebas, `node:test`, sin dependencias nuevas) cubre el CN sin valor por defecto: CN de C3 provisional con y sin aceptación, las condiciones de la decisión 31 (provisional con (b)-(d) pendientes, admisible con las cuatro, `HF_CN_CONDICIONES_D31.json` alterado), `--cn` manual (incluida la trazabilidad de R4-C3-6), `--impermeable` con CN de C3, `cn.json` alterado, `calcCNdinamico` y los errores 400 del servidor. Se corren desde `01_APP/HIDROFLOW`, con `npm ci` hecho (§6: el servidor necesita `express` y `cors`):
+
+```powershell
+cd 01_APP/HIDROFLOW
+```
+```powershell
+node --test proxy/tests/*.test.cjs
+```
+
+o con el archivo explícito: `node --test proxy/tests/cn_c3.test.cjs`. **Node 24 no acepta una carpeta** como argumento: `node --test proxy/tests` falla (`✖ proxy\tests … 'test failed'`). El patrón `*.test.cjs` lo expande el propio Node, así que funciona igual en PowerShell y en bash.
+
+Variables (ver `VARIABLES_ENTORNO_HIDROFLOW.md`):
+- `HIDROFLOW_DATA_ROOT`: la prueba del servidor busca ahí `00_BASE\DEM_Copernicus_GLO30_Aburra.tif` (si no está definida, `D:/HidroFlow/01_DEM_HIDRO`). Si el DEM no existe, se omite solo el caso `{ "cnC3": true }` sin aceptación; los demás corren igual.
+- `HIDROFLOW_PYTHON` (recomendada): ese caso lanza el CLI de Python desde el servidor. Sin ella se usa el `python.exe` del `PATH`.
+- `HF_DATOS_GOBERNADOS` (opcional): carpeta de las tablas gobernadas que `cn_origen.cjs` verifica por SHA-256; por defecto `07_TOOLBOX/datos_gobernados`. Las pruebas de la decisión 31 la fijan ellas mismas, por proceso hijo, a una copia temporal de esa carpeta.
+- `PORT` no hace falta: la prueba arranca el servidor en un puerto aleatorio entre 4500 y 4899.
+
+Resultado esperado (R4-C3-6): `tests 14 · pass 14 · fail 0`. Las pruebas escriben solo en la carpeta temporal del sistema (`os.tmpdir()`).
 
 ### 2.2 Vía alternativa: `environment.yml`
 
@@ -157,8 +178,8 @@ Si la carpeta no tiene `ContratoCuenca.json`, el script imprime el hash de `para
 | Huella | Valor |
 |---|---|
 | `parametros.json` normalizado | `09a1b921269b82d11d5c6f07e87253485f5f7e02cbfa2d99b379c9a5fd5707ab` |
-| `ContratoCuenca.json` normalizado (desde R4-C2b-2; R4-C2a era `aa41ff62…1ffb17`) | `a27bd9981315e9ecb88fcadf39c430dca486fb205350aabcd06ba35f2e8754e7` |
-| `ContratoCuenca.json` normalizado sin los campos IDF (`hidrogramas.criterio_estacion`, `red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`) | `915ca3ec86d5a073ff2a146dd8fcb27353590b23169b00f2023db1ce65501cb5`. Difiere de la referencia histórica H1 `5b69104a…72ceab` solo porque la red oficial publica k-n-c con 5 decimales (H1 usaba 4): con los k-n-c de `HF_IDF_001.json` se recupera `5b69104a…` (`10_LOGS\R4_C2b2\analisis_c2b2.txt`) |
+| `ContratoCuenca.json` normalizado (desde R4-C3-6) | `587e28243a6689572b66d0a8c2785d30fffc61a39afdc73a3d145ba2ab432f38`. Cambio por diseño: solo cambia `cn.trazabilidad`, que ya no dice "CN base del catalogo HidroFlow" sino "CN manual por --cn …". De R4-C2b-2 a R4-C3-5 (`be03119`) era `a27bd998…8754e7`; R4-C2a, `aa41ff62…1ffb17` (`VARIABLES_ENTORNO_HIDROFLOW.md` §5) |
+| `ContratoCuenca.json` normalizado sin los campos IDF (`hidrogramas.criterio_estacion`, `red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`) | `b8c42ae611991f5981be09deea50275607b4a1908591e58f70e939b36790760f` desde R4-C3-6 (misma razón). Hasta R4-C3-5 era `915ca3ec86d5a073ff2a146dd8fcb27353590b23169b00f2023db1ce65501cb5`, que difiere de la referencia histórica H1 `5b69104a…72ceab` solo porque la red oficial publica k-n-c con 5 decimales (H1 usaba 4): con los k-n-c de `HF_IDF_001.json` se recupera `5b69104a…` (`10_LOGS\R4_C2b2\analisis_c2b2.txt`) |
 | `geojson/cuenca.geojson` (SHA-256, 16 primeros) | `61E290D6CA6B2707` |
 | `geojson/cauce_ppal.geojson` (SHA-256, 16 primeros) | `3223BA08FF7CC18E` |
 | Lcp_div (`hf_geo/lcp_div.json` → `valor_km`) | 15.6665 km |

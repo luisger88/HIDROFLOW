@@ -1,4 +1,4 @@
-# R4-C3-0 · Evidencia reproducible
+# R4-C3 · Evidencia reproducible (C3-0 a C3-6)
 
 Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No hay rásters, shapefiles ni GeoJSON: las cuencas se regeneran y se verifican por SHA-256.
 
@@ -109,7 +109,7 @@ Con las cuencas del paso 1 en `$t\cuencas`, desde `07_TOOLBOX` (la GDB y la capa
 Set-Location D:\HidroFlow-R0\07_TOOLBOX; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; $env:HIDROFLOW_DATA_ROOT='D:\HidroFlow\01_DEM_HIDRO'; foreach ($c in 'IGUANA','V1','V2') { python -m hf_geo.producir_hsg --cuenca "$t\cuencas\$c\geojson\cuenca.geojson" --out "$t\hsg\$c" }
 ```
 
-Comparar con `07_TOOLBOX/hf_geo/tests/datos/hsg_cn_cuencas_c3_3d.json` (CN, grupos, unidades, sensibilidades y SHA-256 de `hsg_cn.json` y `hsg_cuenca.geojson`; iguales en dos corridas). CN vigente (C3-3d, `HF_HSG_UCS` v1.3) **69,15 / 67,39 / 68,11**; con la v1.1 (C3-3c) era 68,82 / 67,39 / 68,11. SHA-256 de `hsg_cn.json`: `b6a0c852…ccc203be` / `1295946e…a34a26f8` / `c2d05cee…4e2ef3ce`.
+Comparar con `07_TOOLBOX/hf_geo/tests/datos/hsg_cn_cuencas_c3_3d.json` (CN, grupos, unidades, sensibilidades y SHA-256 de `hsg_cn.json` y `hsg_cuenca.geojson`; iguales en dos corridas). CN vigente (C3-3d, `HF_HSG_UCS` v1.3) **69,15 / 67,39 / 68,11**; con la v1.1 (C3-3c) era 68,82 / 67,39 / 68,11. SHA-256 de `hsg_cn.json` desde R4-C3-6: `62eece66…8e41b080` / `beef0016…84c0b341` / `98b53ca5…4ad71395` (dos corridas iguales). En C3-3d eran `b6a0c852…ccc203be` / `1295946e…a34a26f8` / `c2d05cee…4e2ef3ce`: R4-C3-6 solo cambió el texto del campo `uso_motor` (ahora dice que la salida está conectada al motor); CN, grupos y `hsg_cuenca.geojson` son iguales, y al restituir el texto anterior se obtienen exactamente los SHA de C3-3d.
 
 La tabla `HF_HSG_UCS` v1.3 trae, por unidad, los perfiles distintos (`perfiles_distintos`, tomados de `salidas/c3_3b/ficha_unidades_pomca.json` → `recuento_por_unidad_todas`) y la evidencia que el validador recalcula al cargar: `n`, `n_subida`, `n_bajada`, `sube_B` (regla 7b), `baja_D` (regla 7c) y `bajada_mixta` (regla 7d, decisión 27; solo con al menos un perfil de subida y uno de bajada, decisión 30). `python -m hf_geo.hsg_ucs` imprime el grupo, la regla y la fracción de bajada y subida de cada unidad.
 
@@ -120,6 +120,36 @@ La tabla `HF_HSG_UCS` v1.3 trae, por unidad, los perfiles distintos (`perfiles_d
 | Unidades de suelo con grupo, regla, decisiones, dudoso y sensibilidad | `unidades_suelo` |
 | Sensibilidades (ZU = C, `MQB` = B, `MQA` = B, `AKB` = C, `MKD` = C, dudosos B / C / D, mosaicos, afloramientos, industriales) | `sensibilidades` |
 | Advertencia de componente dominante (con la precedencia de la decisión 29 cuando la evidencia de perfiles decide) | `advertencias` |
+
+### C3-4, C3-5 y C3-6 (CN de C3 en el motor; decisión 31)
+
+`hf_geo.producir_cn` (C3-4) envuelve la salida de `producir_hsg` en `cn.json`. Con `--historico` añade la descomposición frente al 79,07 de La Iguana. Con las cuencas del paso 1 en `$t\cuencas`, desde `07_TOOLBOX`:
+
+```powershell
+Set-Location D:\HidroFlow-R0\07_TOOLBOX; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; $env:HIDROFLOW_DATA_ROOT='D:\HidroFlow\01_DEM_HIDRO'; python -m hf_geo.producir_cn --cuenca "$t\cuencas\IGUANA\geojson\cuenca.geojson" --out "$t\cn\IGUANA" --historico
+```
+
+Resultado (dos corridas iguales): CN 69,15 provisional, Σ áreas −0,143 %, delta frente a 79,07 (reproducido 79,0659) −9,9182 = tabla +5,6075, cobertura −7,1797, HSG −8,3460. SHA-256 de `cn.json` `9c6e4c3e…f1f7f2b7` desde la implementación de la decisión 31 (antes `eb8ef52f…f46614af`); de `hsg_cn.json` `62eece66…8e41b080`.
+
+**Decisión 31:** el estado de `cn.json` sale de `07_TOOLBOX/datos_gobernados/HF_CN_CONDICIONES_D31.json` ((a) automática desde `HF_FUENTES_CN`; (b)-(d) registradas, hoy `pendiente`). `admisible` solo con las cuatro; si no, `provisional` con `condiciones_d31.faltantes` (hoy `a, b, c, d`). `python -m hf_geo.condiciones_d31` imprime el estado de cada condición.
+
+Motor (C3-5) con el CN de C3 aceptado (el diseño usa `--cn` manual mientras no se cumpla la decisión 31; las variables son las de `docs/reproducibilidad/VARIABLES_ENTORNO_HIDROFLOW.md` §3):
+
+```powershell
+python D:\HidroFlow-R0\07_TOOLBOX\hidroflow_cli.py run --dem D:\HidroFlow\01_DEM_HIDRO\00_BASE\DEM_Copernicus_GLO30_Aburra.tif --lon -75.5852 --lat 6.2624 --out "$t\motor_c3" --cn-c3 --aceptar-cn-provisional --estacion "SAN CRISTOBAL"
+```
+
+CN efectivo 69,1 (mezcla 0): Q2.33 32,60 · Q5 46,35 · Q10 59,13 · Q25 77,56 · Q50 92,35 · Q100 107,83 m³/s (con `--cn 88 --impermeable 15 --amc II`: 136,91 … 288,17). La trazabilidad queda en `hf_geo\cn_origen.json` y `decision_tree.json`. Tabla completa y decisión 31 en el diagnóstico (§7.1, §7.7).
+
+Pruebas: `python -m pytest -p no:cacheprovider hf_geo/tests -q` (desde `07_TOOLBOX`) y `node --test proxy/tests/cn_c3.test.cjs` (desde `01_APP/HIDROFLOW`). Ver `docs/reproducibilidad/INSTALACION_DESDE_CLON_LIMPIO.md` §2.1.1.
+
+| Cifra (C3-4/C3-5) | Clave |
+|---|---|
+| CN, estado y motivo | `cn.json` → `cn`, `estado`, `motivo_estado` |
+| Condiciones de la decisión 31 (estado, evidencia, fecha, faltantes, SHA-256 de la tabla) | `cn.json` → `condiciones_d31`, `tablas.HF_CN_CONDICIONES_D31` |
+| Descomposición frente a 79,07 | `cn.json` → `delta_historico` (solo con `--historico`) |
+| Origen del CN en la corrida (usuario o C3, aceptación, SHA-256, suelo) | `cn_origen.json` |
+| Q por Tr | `ContratoCuenca.json` → `hidrogramas.resumen` |
 
 ### C3-3b (unidades POMCA sin decisión y SIATA)
 

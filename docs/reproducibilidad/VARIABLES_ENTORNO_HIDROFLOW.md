@@ -162,8 +162,10 @@ Cualquier cambio de variables o de valores por defecto debe reproducir exactamen
 | Huella | Valor de referencia | Origen |
 |---|---|---|
 | `parametros.json` (SHA-256 normalizado, sin `geojson`) | `09a1b921…5707ab` (`09a1b921269b82d11d5c6f07e87253485f5f7e02cbfa2d99b379c9a5fd5707ab`) | `R2_M0_LINEA_BASE.md` §3 |
-| `ContratoCuenca.json` (SHA-256 normalizado, sin `fecha` ni `entrada_hf_geo`), desde R4-C2b-2 | `a27bd998…8754e7` (`a27bd9981315e9ecb88fcadf39c430dca486fb205350aabcd06ba35f2e8754e7`) | R4-C2b-2 (`10_LOGS\R4_C2b2`): red oficial EPM 2024-11-05 (k-n-c con 5 decimales) y campos `hidrogramas.red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf` (retira `estacion`, `procedencia_estacion`, `advertencias_estacion`). R4-C2a era `aa41ff62…1ffb17` |
-| `ContratoCuenca.json` normalizado y además sin los campos IDF (`criterio_estacion`, `red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`) | `915ca3ec…501cb5` (`915ca3ec86d5a073ff2a146dd8fcb27353590b23169b00f2023db1ce65501cb5`) | Con los k-n-c de 4 decimales de `HF_IDF_001.json` da la referencia histórica H1 `5b69104a…72ceab` (`HITO_H1_RECUPERACION_MOTOR.md`); ver `10_LOGS\R4_C2b2\analisis_c2b2.txt` |
+| `ContratoCuenca.json` (SHA-256 normalizado, sin `fecha` ni `entrada_hf_geo`), **desde R4-C3-6** | `587e2824…432f38` (`587e28243a6689572b66d0a8c2785d30fffc61a39afdc73a3d145ba2ab432f38`) | R4-C3-6 (2026-12-07): **cambio por diseño, autorizado.** Con `--cn` manual, `cn.trazabilidad` decía "CN base del catalogo HidroFlow", que era falso; ahora declara el origen real ("CN manual por --cn (impuesto por el usuario; no proviene de coberturas x HSG de C3). AMC=II (usuario). %imp=15% (--impermeable, mezcla con CN 98). Estacion IDF: SAN CRISTOBAL"). Verificado con `caso_real_001` antes y después del cambio: `parametros.json` igual (`09a1b921…`), Q2.33…Q100 iguales y la **única** diferencia del contrato normalizado es `cn.trazabilidad` |
+| `ContratoCuenca.json` normalizado, **histórico** (R4-C2b-2 → R4-C3-5) | `a27bd998…8754e7` (`a27bd9981315e9ecb88fcadf39c430dca486fb205350aabcd06ba35f2e8754e7`) | Vigente desde R4-C2b-2 (`10_LOGS\R4_C2b2`: red oficial EPM 2024-11-05, k-n-c con 5 decimales, campos `hidrogramas.red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`) hasta R4-C3-4/5 (commit `be03119`, que lo reprodujo sin cambios). **Sustituido en R4-C3-6** solo por el texto de `cn.trazabilidad` (ver la fila de arriba). Se reproduce con el código de `be03119`. R4-C2a era `aa41ff62…1ffb17` |
+| `ContratoCuenca.json` normalizado y además sin los campos IDF (`criterio_estacion`, `red_idf`, `estaciones_idf`, `fraccion_fuera_dominio`, `advertencias_idf`), desde R4-C3-6 | `b8c42ae6…90760f` (`b8c42ae611991f5981be09deea50275607b4a1908591e58f70e939b36790760f`) | Cambia solo por `cn.trazabilidad` (R4-C3-6, por diseño). Hasta R4-C3-5 era `915ca3ec…501cb5` (fila siguiente, histórico) |
+| Ídem, **histórico** (hasta R4-C3-5, `be03119`) | `915ca3ec…501cb5` (`915ca3ec86d5a073ff2a146dd8fcb27353590b23169b00f2023db1ce65501cb5`) | Con los k-n-c de 4 decimales de `HF_IDF_001.json` da la referencia histórica H1 `5b69104a…72ceab` (`HITO_H1_RECUPERACION_MOTOR.md`); ver `10_LOGS\R4_C2b2\analisis_c2b2.txt` |
 | Lcp_div | **15,6665 km** | `HITO_H1…` / `D1_D2_DIAGNOSTICO.md` |
 | Tc | **96,3 min** (promedio de 7 métodos) | ídem |
 | Q2.33 | **136,9 m³/s** (R4-C2b-2: 136,91) | ídem |
@@ -172,6 +174,8 @@ Cualquier cambio de variables o de valores por defecto debe reproducir exactamen
 | Q25 | **233,5 m³/s** (R4-C2b-2: 233,49) | ídem |
 | Q50 | **260,8 m³/s** (R4-C2b-2: 260,76) | ídem |
 | Q100 | **288,2 m³/s** (R4-C2b-2: 288,17) | ídem |
+
+Desde R4-C3-5 el CN no tiene valor por defecto: las huellas exigen `--cn 88 --impermeable 15 --amc II` explícitos (ver el comando de §3, que ya los pasa).
 
 No se comparan por hash `fill`, `flowdir`, `flowacc` ni `streams`: WhiteboxTools `fill_depressions` no es determinista (observación O1 de M0).
 
