@@ -13,6 +13,7 @@ import subprocess
 import sys
 import os
 import json
+import math
 import time
 from pathlib import Path
 
@@ -397,13 +398,35 @@ def producir_cn_c3(geo_dir, aceptar_cn_provisional):
     return geo_dir / 'cn.json'
 
 
+class TormentaError(ValueError):
+    """D o Δt explícitos no válidos (R4-C4-1)."""
+
+
+def validar_tormenta(duracion=None, dt=None):
+    """R4-C4-1: D y Δt explícitos (min). Sin ellos, HF-HYDRO usa D = Tc y Δt por convergencia
+    (decisiones 34 y 35). Con los dos, D debe ser múltiplo de Δt (el hietograma no se estira).
+    La misma regla la aplica hf_hydro_cli.cjs (tormenta_c4.cjs); aquí solo se falla pronto."""
+    for nombre, v in (('--duracion', duracion), ('--dt', dt)):
+        if v is not None and not (math.isfinite(v) and v > 0):
+            raise TormentaError(f'{nombre} debe ser un número positivo (min); se recibió {v}')
+    if duracion is not None and dt is not None:
+        k = duracion / dt
+        if abs(k - round(k)) > 1e-9 * max(1.0, k) or round(k) < 1:
+            raise TormentaError(f'D = {duracion} min no es múltiplo de Δt = {dt} min (C4: D múltiplo de Δt; '
+                                'el hietograma no se estira). Use un Δt que divida a D.')
+
+
 def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, estacion=None, pdf=False,
-                  cn_c3=False, aceptar_cn_provisional=False):
+                  cn_c3=False, aceptar_cn_provisional=False, duracion=None, dt=None):
     """Pipeline completo: HF-GEO → HF-HYDRO → HF-INTEGRATION.
 
     R4-C3-5: CN impuesto (cn + impermeable) o CN de C3 (cn_c3, con aceptar_cn_provisional si es
-    provisional). Sin CN → CNError. AMC: II si no se pasa (HF-HYDRO lo declara "por_defecto")."""
+    provisional). Sin CN → CNError. AMC: II si no se pasa (HF-HYDRO lo declara "por_defecto").
+    R4-C4-1: duracion y dt (min) opcionales; sin ellos D = Tc y Δt por convergencia."""
     estado_cn = validar_cn(cn, impermeable, cn_c3, aceptar_cn_provisional)
+    validar_tormenta(duracion, dt)
+    print('  Tormenta: ' + (f'D = {duracion} min (usuario)' if duracion is not None else 'D = Tc (decisión 34)')
+          + ' · ' + (f'Δt = {dt} min (usuario)' if dt is not None else 'Δt por convergencia (decisión 35)'))
     print(f'  CN: {"C3 (coberturas × HSG), " + estado_cn if cn_c3 else f"impuesto por el usuario {cn} (%imp {impermeable})"}')
     # R4-C2b-2: con --estacion se valida antes de HF-GEO (fallar pronto);
     # sin ella, la IDF se pondera por Thiessen tras delimitar la cuenca.
@@ -523,6 +546,9 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, e
             *arg_cn,
             *(['--amc', amc] if amc else []),
             *arg_idf,
+            # R4-C4-1: D y Δt solo si el usuario los impone (repr: sin pérdida de decimales).
+            *(['--duracion-min', repr(float(duracion))] if duracion is not None else []),
+            *(['--dt', repr(float(dt))] if dt is not None else []),
         ]
         ok2, d2 = _run(cmd_hydro, description='HF-HYDRO')
         ok_all = ok_all and ok2
@@ -565,6 +591,16 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, e
         cn_data = h.get('cn', {})
         print(f'  Tc:        {tc.get("Tc_final_min", "?")} min')
         print(f'  CN:        {cn_data.get("cnBase", "?")} → {cn_data.get("cnEfectivo", "?")}')
+        tormenta_json = geo_dir / 'tormenta_diseno.json'
+        if tormenta_json.exists():
+            t = json.loads(tormenta_json.read_text(encoding='utf-8'))
+            conv = t.get('convergencia') or {}
+            print(f'  Tormenta:  D {t.get("duracion_min")} min ({t.get("duracion_origen")}) · '
+                  f'Δt {t.get("dt_min")} min ({t.get("dt_origen")}'
+                  f'{"; convergió" if conv.get("convergio") else ("; NO convergió" if conv else "")}) · '
+                  f'ARC {t.get("arc", {}).get("arc_corrida")} · conversión {t.get("arc", {}).get("conversion", {}).get("id")}')
+            for a in t.get('advertencias', []):
+                print(f'  ADVERTENCIA C4: {a}')
         origen_json = geo_dir / 'cn_origen.json'
         if origen_json.exists():
             o = json.loads(origen_json.read_text(encoding='utf-8'))
@@ -612,6 +648,12 @@ def main():
     cmd_run.add_argument('--estacion', default=None,
                          help='Estación IDF impuesta (opcional; solo admisibles de la red oficial EPM). '
                               'Sin ella, la IDF se pondera por Thiessen sobre la cuenca (R4-C2b)')
+    # R4-C4-1: sin D ni Δt por defecto ocultos (antes 3 h y 5 min fijos en hf_hydro_cli.cjs).
+    cmd_run.add_argument('--duracion', type=float, default=None,
+                         help='Duración de la tormenta D (min). Sin ella: D = Tc (decisión 34)')
+    cmd_run.add_argument('--dt', type=float, default=None,
+                         help='Paso de tiempo Δt (min). Sin él: Δt por convergencia de Qp100 (decisión 35). '
+                              'Con --duracion, D debe ser múltiplo de Δt')
     cmd_run.add_argument('--pdf', action='store_true', help='Generar PDF del expediente')
 
     cmd_pdf = sub.add_parser('pdf', help='Convertir expediente.md a PDF')
@@ -634,9 +676,13 @@ def main():
         try:
             ok = run_hidroflow(args.dem, args.lon, args.lat, args.out,
                                args.cn, args.amc, args.impermeable, args.estacion, args.pdf,
-                               cn_c3=args.cn_c3, aceptar_cn_provisional=args.aceptar_cn_provisional)
+                               cn_c3=args.cn_c3, aceptar_cn_provisional=args.aceptar_cn_provisional,
+                               duracion=args.duracion, dt=args.dt)
         except CNError as e:
             print(f'ERROR: CN: {e}', file=sys.stderr)
+            sys.exit(2)
+        except TormentaError as e:
+            print(f'ERROR: TORMENTA: {e}', file=sys.stderr)
             sys.exit(2)
         except EstacionIDFError as e:
             print(f'ERROR: {e}', file=sys.stderr)

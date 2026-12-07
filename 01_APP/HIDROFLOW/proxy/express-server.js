@@ -10,6 +10,7 @@ import { createRequire } from 'module'
 const require = createRequire(import.meta.url)
 const geo = require('./hf_geo_bridge.cjs')
 const idfEstaciones = require('./idf_estaciones.cjs')
+const tormentaC4 = require('./tormenta_c4.cjs')
 const app = express()
 app.use(cors())
 app.use(express.json())
@@ -453,6 +454,8 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       cnC3,
       aceptarCnProvisional,
       estacion,
+      duracion,
+      dt,
       pdf,
       nombreCaso,
       nombreCuenca,
@@ -524,6 +527,22 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     const amcVal = hay(amc) ? String(amc).toUpperCase() : null;
     if (amcVal !== null && !['I', 'II', 'III'].includes(amcVal)) {
       return errorCN(`amc inválido: ${amcVal} (permitido I|II|III)`, 'AMC_INVALIDO');
+    }
+
+    // R4-C4-1: D y Δt de la tormenta (min), opcionales. Sin ellos el motor usa D = Tc y Δt por
+    // convergencia (decisiones 34 y 35); con ellos los impone (reproducir configuraciones anteriores).
+    // Con los dos, D debe ser múltiplo de Δt. La regla completa la aplica hf_hydro_cli.cjs.
+    const errorTormenta = (msg, codigo) => res.status(400).json({ ok: false, status: 'entrada_invalida', codigo, artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [msg] });
+    const duracionVal = hay(duracion) ? Number(duracion) : null;
+    const dtVal = hay(dt) ? Number(dt) : null;
+    if (duracionVal !== null && !(Number.isFinite(duracionVal) && duracionVal > 0)) {
+      return errorTormenta(`duracion ${duracion}: debe ser un número positivo (min)`, 'DURACION_INVALIDA');
+    }
+    if (dtVal !== null && !(Number.isFinite(dtVal) && dtVal > 0)) {
+      return errorTormenta(`dt ${dt}: debe ser un número positivo (min)`, 'DT_INVALIDO');
+    }
+    if (duracionVal !== null && dtVal !== null && !tormentaC4.esMultiplo(duracionVal, dtVal)) {
+      return errorTormenta(`D = ${duracionVal} min no es múltiplo de Δt = ${dtVal} min (C4: D múltiplo de Δt)`, 'D_NO_MULTIPLO_DT');
     }
 
     // R4-C2b-2: estación IDF opcional (sin herencia del ContratoCuenca previo).
@@ -622,6 +641,10 @@ app.post('/api/caso/ejecutar', async (req, res) => {
           ? { origen: 'c3', aceptarCnProvisional: aceptaProv, amc: amcVal }
           : { origen: 'usuario', cn: cnVal, impermeable: impermeableVal, amc: amcVal },
         cn_origen: null,
+        // R4-C4-1: D y Δt tal como se pidieron (null = regla de las decisiones 34 y 35); la tormenta
+        // resuelta (tormenta_diseno.json) se añade al terminar.
+        tormenta_entrada: { duracion_min: duracionVal, dt_min: dtVal },
+        tormenta: null,
       },
     };
     try {
@@ -646,6 +669,8 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       ...(amcVal ? ['--amc', amcVal] : []),
     ];
     if (estacionVal) args.push('--estacion', estacionVal);
+    if (duracionVal !== null) args.push('--duracion', String(duracionVal));
+    if (dtVal !== null) args.push('--dt', String(dtVal));
     if (pdf === true) args.push('--pdf');
 
     messages.push('Ejecutando hidroflow_cli.py run (FASES: HF-GEO → HF-HYDRO → HF-EXPEDIENTE)...');
@@ -676,6 +701,11 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     const erroresCN = stderr.split(/\r?\n/).filter(l => l.startsWith('ERROR: CN: ')).map(l => l.replace(/^ERROR: CN: /, ''));
     if (proc.status === 2 && erroresCN.length) {
       return res.status(400).json({ ok: false, status: 'entrada_invalida', codigo: 'CN', artifacts: [], report: null, outputDir: outDir, durationMs, messages, warnings, errors: erroresCN });
+    }
+    // R4-C4-1: error de D/Δt del CLI ("ERROR: TORMENTA: …", código 2) → 400.
+    const erroresTorm = stderr.split(/\r?\n/).filter(l => l.startsWith('ERROR: TORMENTA: ')).map(l => l.replace(/^ERROR: TORMENTA: /, ''));
+    if (proc.status === 2 && erroresTorm.length) {
+      return res.status(400).json({ ok: false, status: 'entrada_invalida', codigo: 'TORMENTA', artifacts: [], report: null, outputDir: outDir, durationMs, messages, warnings, errors: erroresTorm });
     }
 
     // ── Verificación física de artefactos ──
@@ -718,6 +748,21 @@ app.post('/api/caso/ejecutar', async (req, res) => {
             pct_impermeable_mezcla: o.pct_impermeable_mezcla, cn_json: o.cn_json, hsg_cn: o.hsg_cn,
           };
           if (o.estado === 'provisional') warnings.push(`CN de C3 provisional (aceptado de forma explícita): ${o.cn_base}`);
+        }
+        // R4-C4-1: tormenta resuelta (D, Δt, origen, convergencia, ARC y fuente de la conversión).
+        const tormentaPath = `${hfGeoDir}/tormenta_diseno.json`;
+        if (fs.existsSync(tormentaPath)) {
+          const t = JSON.parse(fs.readFileSync(tormentaPath, 'utf-8'));
+          casoEntrada.ejecucion.tormenta = {
+            duracion_min: t.duracion_min, duracion_origen: t.duracion_origen,
+            dt_min: t.dt_min, dt_origen: t.dt_origen, dt_le_0133tc: t.dt_le_0133tc,
+            convergio: t.convergencia ? t.convergencia.convergio : null,
+            historial_dt: t.convergencia ? t.convergencia.historial : null,
+            arc_corrida: t.arc?.arc_corrida ?? null, arc_diseno: t.arc?.arc_diseno ?? null,
+            conversion_arc: t.arc?.conversion ? { id: t.arc.conversion.id, sha256_contenido: t.arc.conversion.sha256_contenido } : null,
+            advertencias: t.advertencias ?? [],
+          };
+          for (const a of t.advertencias || []) warnings.push(`ADVERTENCIA C4: ${a}`);
         }
         fs.writeFileSync(path.join(outDir, 'caso_entrada.json'), JSON.stringify(casoEntrada, null, 2), 'utf-8');
       }

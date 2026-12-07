@@ -113,7 +113,7 @@ Notas:
 
 Comando de la línea base (de `R2_M0_LINEA_BASE.md`, con las variables anteriores):
 ```powershell
-& $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\R2_M5\run" --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL"
+& $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\R2_M5\run" --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL" --duracion 180 --dt 5
 ```
 
 > **Estación IDF opcional desde R4-C2b:** el ejemplo de control mantiene `--estacion "SAN CRISTOBAL"`. Sin `--estacion`, la intensidad se pondera por Thiessen con las estaciones admisibles de la red oficial EPM 2024-11-05 (`07_TOOLBOX/datos_gobernados/HF_IDF_RED_EPM_2024.json`, que también resuelve `HF_DATOS_GOBERNADOS`). Si más del 10 % de la cuenca queda fuera del dominio de la red (casco convexo de las estaciones + 5000 m), el CLI termina con código 2; entre 0 y 10 %, advierte. Una estación desconocida o no admisible (p. ej. `CHORRILLOS`) termina con código 2 y la lista de admisibles.
@@ -176,6 +176,14 @@ Cualquier cambio de variables o de valores por defecto debe reproducir exactamen
 | Q100 | **288,2 m³/s** (R4-C2b-2: 288,17) | ídem |
 
 Desde R4-C3-5 el CN no tiene valor por defecto: las huellas exigen `--cn 88 --impermeable 15 --amc II` explícitos (ver el comando de §3, que ya los pasa).
+
+**Desde R4-C4-1 (2026-12-07) las huellas exigen además `--duracion 180 --dt 5`.** El motor ya no tiene D = 3 h ni Δt = 5 min por defecto: sin esos argumentos usa D = Tc y Δt por convergencia (decisiones 34 y 35, `docs/hidrologia/R4_C4_DIAGNOSTICO.md` §8). Con ellos, `caso_real_001` reproduce **sin cambios** las tres huellas de arriba (`parametros.json` `09a1b921…`, `ContratoCuenca.json` `587e2824…`, Q2.33…Q100 = 136,91…288,17), verificado con la corrida completa de `hidroflow_cli.py run`. `ContratoCuenca.json` **no cambia de estructura** en R4-C4-1: la traza de D, Δt, convergencia, ARC (conversión NEH-630 cap. 10, tabla 10-1, dato gobernado `HF_ARC_NEH630_T10_1`) y las sensibilidades 0,5/1/2·Tc y ARC I/II/III va en un archivo nuevo, `hf_geo/tormenta_diseno.json`, que no forma parte de las huellas. La conversión ARC corregida no afecta a las huellas (ARC II no se convierte).
+
+| Corrida de `caso_real_001` **sin** `--duracion`/`--dt` (R4-C4-1, informativa: **no** es huella de control) | `ContratoCuenca.json` normalizado | Q2.33 … Q100 (m³/s) |
+|---|---|---|
+| `--cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL"` (D = 96,298 min, Δt = 0,376164 min) | `effa8609…d85635` (`effa86099e19615fabf1d30f1aafa7aa29222629d8c4592610bca40522d85635`) | 171,68 · 215,68 · 252,67 · 300,58 · 336,83 · 373,31 |
+
+La huella de diseño con D = Tc se fijará cuando cambie el hidrograma unitario (decisión 36, unidad C4-2), para no declarar dos huellas nuevas seguidas.
 
 No se comparan por hash `fill`, `flowdir`, `flowacc` ni `streams`: WhiteboxTools `fill_depressions` no es determinista (observación O1 de M0).
 

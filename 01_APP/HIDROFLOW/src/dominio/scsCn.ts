@@ -4,6 +4,8 @@
  * Convierte P(t) → Pn(t)
  */
 
+import { convertirCNPorARC } from "./arcNeh630.js";
+
 export type AMC = "I" | "II" | "III";
 
 export interface EntradaSCS {
@@ -21,16 +23,12 @@ export interface SalidaSCS {
 }
 
 /**
- * Ajusta CN según AMC (TR-55)
+ * Ajusta CN según AMC/ARC (R4-C4-1, decisión 33): misma implementación que el motor y el CLI
+ * (arcNeh630.js: NEH-630 cap. 10, tabla 10-1, interpolación lineal). ARC II no se convierte.
+ * Sustituye a las ecuaciones aproximadas CN/(2,281 − 0,01281·CN) y CN/(0,427 + 0,00573·CN).
  */
 function ajustarCN(CN2: number, AMC: AMC): number {
-  if (AMC === "I") {
-    return CN2 / (2.281 - 0.01281 * CN2);
-  }
-  if (AMC === "III") {
-    return CN2 / (0.427 + 0.00573 * CN2);
-  }
-  return CN2; // AMC II
+  return convertirCNPorARC(CN2, AMC);
 }
 
 /**

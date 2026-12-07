@@ -263,6 +263,8 @@ Regla común de R4: una unidad, un commit. **Caso de control:** `caso_real_001` 
 
 Propuesta de numeración continua con R4-C3 (decisiones 1-31).
 
+> **Numeración superada (2026-12-07).** Esta tabla es la propuesta original de R4-C4-0. La decisión 32 quedó tomada con otro contenido y las de esta tabla se renumeraron 33-42; las decisiones vigentes, su estado y las que siguen pendientes están en **§8**.
+
 | # | Decisión | Opciones | Datos de este diagnóstico |
 |---|---|---|---|
 | 32 | **Regla para fijar Δt** (C4 solo da la cota) | (a) 5 min fijo, con error si Δt > 0,133·Tc; (b) Δt = ⌊0,133·Tc⌋ en minutos; (c) Δt fijo de 1 min; (d) otra | La Iguana, D = Tc, Q100: 372,90 (1) / 349,58 (5) / 326,98 (12). (b) da Δt = 12 (−6,5 %). Parte de la dispersión es un artefacto del HU (C4-6) |
@@ -283,3 +285,116 @@ Propuesta de numeración continua con R4-C3 (decisiones 1-31).
 - No se modificó ningún archivo de código ni de datos. Archivos nuevos: este documento y `docs/hidrologia/R4_C4/` (`README.md`, `sensibilidad_c4.py`, `salidas/sensibilidad_c4.json`, `salidas/sensibilidad_c4_stdout.txt`).
 - No se escribió en `D:\HidroFlow` ni en `01_DEM_HIDRO`. Solo se leyó `D:\HidroFlow\01_DEM_HIDRO\00_BASE\DEM_Copernicus_GLO30_Aburra.tif` y, para `--cn-c3`, las capas de cobertura y suelo que resuelve `hf_geo` (`HIDROFLOW_DATA_ROOT`). Las 2 corridas completas y las 38 salidas del motor de las sensibilidades (19 escenarios por CN) quedaron en una carpeta temporal fuera del repo (`HIDROFLOW_EVIDENCE_ROOT` apuntó también allí).
 - Sin commit.
+
+---
+
+## 8. Decisiones de C4 (registro vigente) y unidad R4-C4-1
+
+### 8.1 Numeración
+
+- **Decisión 32 (tomada, 2026-12-07):** las condiciones de la decisión 31 las calcula el motor con evidencia; nunca se declaran a mano. Se implementa en una unidad propia (no en R4-C4-1). Por eso `HF_CN_CONDICIONES_D31.json` no cambia en R4-C4-1: (b) sigue `pendiente` aunque la sensibilidad ARC I/II/III ya se calcula en cada corrida (§8.3).
+- Las decisiones propuestas en §6 como 32-41 se renumeran **33-42**. Las 33-37 quedaron decididas con el contenido de §8.2; 38-42 son las propuestas de §6 que siguen abiertas (§8.4).
+
+### 8.2 Decisiones tomadas (DECIDIDAS 2026-12-07, Ingeniería BIAR)
+
+| # | Decisión | Implementación |
+|---|---|---|
+| 33 | **Conversión ARC:** única fuente NEH-630 cap. 10, tabla 10-1, con interpolación lineal, transcrita a una tabla gobernada versionada (con `sha256_contenido`, página y tabla citadas y SHA-256 del PDF) y **una sola implementación** usada por el motor/CLI y por la app (`scsCn.ts`). Se elimina la fórmula con signo invertido. ARC II no se convierte | R4-C4-1 |
+| 34 | **D = Tc**; se reporta siempre la sensibilidad a 0,5/1/2·Tc y la advertencia si la diferencia de Qp supera el 5 % | R4-C4-1 |
+| 35 | **Δt por convergencia:** Δt0 = 0,133·Tc ajustado para que D sea múltiplo de Δt; se divide a la mitad mientras Qp100 cambie más de un 1 % entre pasos sucesivos; se registran el Δt final y el historial. Sin Δt fijo oculto | R4-C4-1 |
+| 36 | **Hidrograma unitario adimensional curvilíneo de NEH-630 cap. 16** | R4-C4-2 (no en esta unidad) |
+| 37 | **ARC II es el valor de diseño**; ARC I y III son sensibilidad y alimentan la condición (b) de la decisión 31 | R4-C4-1 (la evaluación de (b) por el motor es de la unidad de la decisión 32) |
+
+### 8.3 R4-C4-1 (implementación de 33, 34, 35 y 37)
+
+**Documentos fuente verificados** (solo lectura, `D:\HidroFlow\01_DEM_HIDRO\NORMAS_NRCS_NEH630\`, SHA-256 igual al de `MANIFIESTO_SHA256.csv`):
+
+| Archivo | Título y edición leídos en el PDF | SHA-256 |
+|---|---|---|
+| `NEH630_cap10_7300.pdf` | NEH Part 630 Hydrology, **Chapter 10, Estimation of Direct Runoff from Storm Rainfall**, (210-VI-NEH, **July 2004**). 79 páginas. Tabla 10-1 en la página impresa 10-6 (página 12 del PDF) | `e12fd20d…fda21` |
+| `NEH630_cap16_Hydrographs.pdf` | NEH Part 630 Hydrology, Chapter 16, Hydrographs, (210-VI-NEH, March 2007). 50 páginas | `315d67fd…b7fc8` |
+| `NEH630_indice_Part630_Hydrology.pdf` | Índice de la Part 630 (cap. 10: 630.1000-630.1004; cap. 16: 630.1600-630.1605, apéndices 16A y 16B). 8 páginas | `3b8c11fc…a7ace` |
+
+**Conversión ARC (decisión 33).**
+- Dato gobernado `07_TOOLBOX/datos_gobernados/HF_ARC_NEH630_T10_1.json` (v1.0, `sha256_contenido` `29f5fa33…79a44c4`): 77 filas (CN II 100…30 de 1 en 1 y 25…0 de 5 en 5) con las columnas 1-3 de la tabla 10-1, fuente con documento, edición, tabla, páginas, SHA-256 del PDF y del manifiesto. Lo genera `build_arc_neh630.py` **leyendo el PDF** (pymupdf): comprueba el SHA-256 contra el manifiesto, el título y la edición, el encabezado de la tabla, la columna 1 completa y el ejemplo 10-2 (CN 74 → ARC I 55, ARC III 88).
+- Implementación única: `01_APP/HIDROFLOW/src/dominio/arcNeh630.js` (`convertirCNPorARC`). La usan `hidroEngine.js` (`cnIIaCNI`, `cnIIaCNIII` → motor y CLI) y `scsCn.ts` (app). Se eliminaron `4,2·CN/(10 + 0,058·CN)`, `23·CN/(10 + 0,13·CN)` y las aproximaciones de `scsCn.ts`. CN fuera de 0-100 → error.
+- `hf_hydro_cli.cjs` verifica en cada corrida (`proxy/arc_gobernado.cjs`) que la tabla del módulo es la del dato gobernado (hash válido, igual al declarado por el módulo, filas idénticas); si no, la corrida falla.
+- Con `--cn` y `--impermeable` se sigue convirtiendo solo la parte permeable (comportamiento anterior; ver §8.4, decisión pendiente sin número). El límite 30-98 posterior se mantiene, pero ya no es silencioso: `tormenta_diseno.json` lo marca (`recortado_a_30_98`) y emite una advertencia.
+- Conversiones: CN 88 → I 75 / III 95 (mezcla 15 % → 78,5 / 95,5); CN de C3 69,1476 → I 50,1476 / III 84,1476 (efectivo 50,1 / 84,1).
+
+**D y Δt (decisiones 34 y 35).** `proxy/tormenta_c4.cjs`:
+- Por defecto D = Tc (Tc del motor, promedio de los 7 métodos) y Δt0 = D / ceil(D / (0,133·Tc)); con D = Tc, Δt0 = Tc/8. Mitades mientras el cambio relativo de Qp100 entre pasos sucesivos (|ΔQ| / máx(Q)) supere el 1 %; se adopta el último Δt. D es múltiplo de Δt en todos los pasos. Piso declarado: **Δt mínimo 0,1 min** (`--dt-minimo` lo cambia); si se alcanza, `convergio: false` y advertencia.
+- Explícitos: `hidroflow_cli.py run --duracion <min> --dt <min>` (pasa `--duracion-min` y `--dt` a `hf_hydro_cli.cjs`; `--duracion` en horas se conserva en el motor por compatibilidad con `R4_C4/sensibilidad_c4.py`) y, en el servidor, `duracion` y `dt` (min) en `POST /api/caso/ejecutar`. Con los dos, D debe ser múltiplo de Δt (si no → código 2 / HTTP 400 que nombra la regla). Solo Δt → D = Tc redondeada al múltiplo superior de Δt (C4). Solo D → Δt por convergencia sobre esa D. Δt admite decimales (se quitó `parseInt`). Sin defaults de 3 h ni 5 min.
+- Δt > 0,133·Tc impuesto por el usuario → advertencia registrada (comportamiento provisional hasta la decisión 40).
+- Sensibilidad 0,5/1/2·Tc con el Δt de diseño (D redondeada al múltiplo superior de Δt), por Tr, con la advertencia del 5 % y la marca de D fuera del rango de la IDF.
+- Sensibilidad ARC I/II/III (decisión 37) con la D y el Δt de diseño: CN efectivo, P, Pe y Qp por Tr; II es el diseño.
+
+**Trazabilidad.** Archivo nuevo `hf_geo/tormenta_diseno.json`: D, Δt, origen de cada uno (`tc`, `usuario`, `convergencia`, `tc_redondeada_al_multiplo_de_dt`), Tc usado, cota 0,133·Tc y su verificación, D múltiplo de Δt, historial de convergencia, constantes (factor 0,133, umbral 1 %, Δt mínimo, factores y umbral de la sensibilidad), ARC de la corrida y de diseño, fuente de la conversión (id, `sha256_contenido`, PDF, página, tabla y la verificación del dato gobernado), sensibilidades y advertencias. `ContratoCuenca.json` no cambia de estructura (`hidrogramas.duracion_h` y `dt_min` llevan los valores resueltos) y `parametros.json` tampoco. El servidor copia el resumen a `caso_entrada.json → ejecucion.tormenta`.
+
+**Regresión** (`caso_real_001`, corrida completa de `hidroflow_cli.py run … --cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL" --duracion 180 --dt 5`):
+
+| Huella | Referencia (§5) | R4-C4-1 | |
+|---|---|---|---|
+| `parametros.json` normalizado | `09a1b921…5707ab` | `09a1b921…5707ab` | igual |
+| `ContratoCuenca.json` normalizado | `587e2824…432f38` | `587e2824…432f38` | igual |
+| Q2,33 / Q5 / Q10 / Q25 / Q50 / Q100 | 136,91 / 169,88 / 197,66 / 233,49 / 260,76 / 288,17 | 136,906781 / 169,884093 / 197,662301 / 233,493151 / 260,762517 / 288,16849 | iguales |
+
+**La Iguana con D = Tc (96,298 min) y Δt convergido** (Qp en m³/s; ARC II de diseño):
+
+| Caso | Δt final (min) | Q2,33 | Q5 | Q10 | Q25 | Q50 | Q100 |
+|---|---|---|---|---|---|---|---|
+| CN 88 / 15 %, SAN CRISTOBAL | 0,376164 | 171,68 | 215,68 | 252,67 | 300,58 | 336,83 | 373,31 |
+| CN 88 / 15 %, Thiessen | 0,376164 | 171,68 | 216,86 | 254,86 | 304,09 | 341,35 | 378,86 |
+| CN de C3 69,1476 (provisional, aceptado), Thiessen | 0,376164 | 33,47 | 52,86 | 70,90 | 96,23 | 116,65 | 138,16 |
+| CN de C3, SAN CRISTOBAL | 0,376164 | 33,48 | 52,33 | 69,82 | 94,35 | 114,12 | 134,93 |
+
+Historial de Δt (Qp100; entre paréntesis, cambio frente al paso anterior). Los cuatro casos convergen en el paso 5 (Δt = Tc/256):
+
+| Δt (min) | CN 88, SAN CRISTOBAL | CN 88, Thiessen | C3, Thiessen | C3, SAN CRISTOBAL |
+|---|---|---|---|---|
+| 12,037250 (Tc/8) | 329,37 | 334,32 | 123,00 | 120,08 |
+| 6,018625 | 344,17 (4,30 %) | 349,24 (4,27 %) | 127,60 (3,60 %) | 124,57 (3,61 %) |
+| 3,009313 | 355,41 (3,16 %) | 360,69 (3,18 %) | 131,64 (3,07 %) | 128,55 (3,10 %) |
+| 1,504656 | 364,41 (2,47 %) | 369,82 (2,47 %) | 134,91 (2,42 %) | 131,75 (2,42 %) |
+| 0,752328 | 369,90 (1,48 %) | 375,40 (1,49 %) | 136,91 (1,47 %) | 133,71 (1,47 %) |
+| **0,376164** | **373,31 (0,92 %)** | **378,86 (0,91 %)** | **138,16 (0,91 %)** | **134,93 (0,90 %)** |
+
+Sensibilidad a D (Q100; Δt de diseño). Ninguna advertencia del 5 % en los cuatro casos (mayor exceso: +1,34 %, CN 88 SAN CRISTOBAL, Tr 100, D = 0,5·Tc):
+
+| Caso | 0,5·Tc (48,149) | Tc (96,298) | 2·Tc (192,596) |
+|---|---|---|---|
+| CN 88, SAN CRISTOBAL | 378,30 | 373,31 | 300,75 |
+| CN 88, Thiessen | 381,64 | 378,86 | 307,61 |
+| C3, Thiessen | 110,58 | 138,16 | 116,11 |
+| C3, SAN CRISTOBAL | 108,84 | 134,93 | 112,17 |
+
+Sensibilidad ARC (Q2,33 / Q100; CN efectivo entre paréntesis):
+
+| Caso | ARC I | **ARC II (diseño)** | ARC III |
+|---|---|---|---|
+| CN 88, SAN CRISTOBAL | 78,69 / 224,26 (78,5) | **171,68 / 373,31 (89,5)** | 258,31 / 488,05 (95,5) |
+| CN 88, Thiessen | 78,69 / 228,57 (78,5) | **171,68 / 378,86 (89,5)** | 258,30 / 494,14 (95,5) |
+| C3, Thiessen | 0,00 / 23,96 (50,1) | **33,47 / 138,16 (69,1)** | 118,73 / 297,49 (84,1) |
+| C3, SAN CRISTOBAL | 0,00 / 22,70 (50,1) | **33,48 / 134,93 (69,1)** | 118,73 / 292,54 (84,1) |
+
+**Observaciones para C4-2.**
+1. La convergencia es lenta (el cambio se reduce entre un 20 % y un 40 % por mitad, no un 50 %), así que "cambio < 1 % entre pasos" no equivale a "a menos de un 1 % del límite": una extrapolación geométrica de los tres últimos pasos sitúa el límite de Qp100 alrededor de un 1,5 % por encima del Δt adoptado. La causa principal es el HU actual: tp = Δt/2 + 0,6·Tc y el recorte `ceil(2,67·tp/Δt) + 12` hacen que la forma del HU cambie con Δt (§4.5, C4-F7). Con el HU de la tabla 16-1 (decisión 36) la convergencia debería medirse otra vez.
+2. Con D = Tc y Δt convergido, Q100 con CN 88 / SAN CRISTOBAL pasa de 288,17 (3 h, 5 min) a 373,31 (+29,5 %): con D = 100 min y Δt = 5 da 344,34 (+19,5 % por la duración) y el Δt convergido añade un +8,4 %.
+
+**Pruebas.** `proxy/tests/arc_tormenta_c4.test.cjs` (16; una es HTTP: `duracion`/`dt` inválidos → 400): tabla contra valores del PDF (22 CN y el ejemplo 10-2), copia literal del dato gobernado y su alteración, interpolación (incluido el tramo de 5 en 5), ARC II sin cambio, misma conversión en el motor y en `scsCn.ts`, Δt0 y D múltiplo de Δt, convergencia que converge y que llega al mínimo, parámetros explícitos (incluido Δt fraccionario, D no múltiplo y Δt > 0,133·Tc), sensibilidad con y sin advertencia, y cuatro de integración con `hf_hydro_cli.cjs`. `hf_geo/tests/test_arc_neh630.py` (4): hash y fuente, valores del PDF, columna incompleta → error y, si `HIDROFLOW_DATA_ROOT` tiene el PDF, el builder reproduce el archivo del repo byte a byte.
+
+### 8.4 Decisiones abiertas (38-42) y propuesta
+
+| # | Decisión (de §6) | Propuesta |
+|---|---|---|
+| 38 | Polinomio EPM_Q1 (pierde el 0,49 % de P y se aparta hasta 2,28 puntos de su tabla) | Registrar GT-AS-004 con SHA-256 (como NEH-630) y sustituir el polinomio por la tabla 4 con interpolación lineal. Mientras no esté el documento, mantener el polinomio (C4 dice "sin cambio en R4") y declarar el defecto en la salida. Hacerlo en C4-2, junto con el HU, para fijar una sola huella nueva |
+| 39 | D fuera del rango IDF (15-360 min) en el diagnóstico 0,5/1/2·Tc | Advertir y extrapolar (lo que ya hace la salida: `fuera_rango_idf` por escenario), sin recortar ni omitir: el diagnóstico no cambia el diseño. Si la D de diseño (Tc) queda fuera del rango, advertencia en el resultado principal |
+| 40 | Δt > 0,133·Tc impuesto por el usuario | Advertencia registrada, no error (es lo que hace R4-C4-1 de forma provisional): los parámetros explícitos existen para reproducir configuraciones anteriores. Para el diseño, la regla de la decisión 35 siempre cumple la cota |
+| 41 | Alcance de la sensibilidad ARC que da por cumplida (b) | En cada corrida, con la D y el Δt de diseño y los 6 Tr (ya está en `tormenta_diseno.json → arc.sensibilidad`). Con la decisión 32, el motor marca (b) cumplida cuando ese bloque existe y su fuente de conversión verifica el dato gobernado |
+| 42 | Tc que define D | Mantener el promedio de los 7 métodos hasta que una unidad de Tc defina la regla de adopción (competencia por método y descarte de extremos). La Iguana va de 38,9 a 226,1 min: conviene que esa unidad vaya antes de la línea base R4 |
+
+**Pendiente sin número.** La antigua 35 de §6 (ARC con `--cn` manual y `--impermeable`: convertir solo la parte permeable o el CN compuesto) no quedó en la renumeración. R4-C4-1 conserva lo actual (parte permeable, y el 15 % impermeable sigue en 98). Con CN 88 / 15 %: ARC I 78,5 frente a 77,0 si se convierte el compuesto 89,5; ARC III 95,5 frente a 96,0. Propuesta: mantener lo actual, porque la superficie impermeable no cambia con la humedad antecedente.
+
+### 8.5 Estado del repositorio (R4-C4-1)
+
+- Sin commit. No se escribió en `D:\HidroFlow` ni en `01_DEM_HIDRO` (solo lectura de los PDF, el manifiesto, el DEM y las capas de C3). Las corridas quedaron en una carpeta temporal fuera del repo.

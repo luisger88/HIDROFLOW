@@ -5,6 +5,13 @@
  *   node hf_hydro_cli.cjs --entrada parametros.json --salida ContratoCuenca.json
  *     (--cn 88 --impermeable 15 | --cn-json cn.json [--aceptar-cn-provisional]) [--amc II]
  *     (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
+ *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min]
+ *
+ * R4-C4-1 (decisiones 33, 34, 35 y 37): sin D ni Δt por defecto ocultos. Por defecto D = Tc y Δt por
+ * convergencia (tormenta_c4.cjs); --duracion-min y --dt (minutos) los imponen para reproducir
+ * configuraciones anteriores (--duracion, en horas, se conserva por compatibilidad). La traza de D, Δt,
+ * convergencia, ARC (fuente de la conversión: NEH-630 cap. 10, tabla 10-1) y sensibilidades
+ * 0,5/1/2·Tc y ARC I/II/III va en tormenta_diseno.json; ContratoCuenca.json no cambia de estructura.
  *
  * R4-C3-5: el CN no tiene valor por defecto (cn_origen.cjs). --cn es una imposición del usuario;
  * --cn-json es el CN de C3 (hf_geo.producir_cn), sin mezcla con CN 98 y, si es provisional, solo con
@@ -20,6 +27,8 @@ const path = require('path');
 // ═══════════════════════════════════════════════════════
 const { resolverEstacion, validarPesos, cargarRed, mensajeEstacionRequerida, EstacionIDFError } = require('./idf_estaciones.cjs');
 const { CNError, resolverCN, registroOrigen } = require('./cn_origen.cjs');
+const tormenta = require('./tormenta_c4.cjs');
+const { verificarTablaARC, ARCGobernadoError } = require('./arc_gobernado.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
@@ -150,6 +159,24 @@ function calcHidroCompleto(lluvRows, uh_struct, dt_min) {
  * --pesos-idf F     → pesos_idf.json de hf_geo/thiessen_idf.py, criterio "thiessen".
  * Ninguno, o ambos  → error (EstacionIDFError).
  */
+function advertirRangoIdf(red, durH, advertencias) {
+  const [dMin, dMax] = red.rango_duraciones_h;
+  if (Number.isFinite(dMin) && (durH < dMin || durH > dMax)) {
+    advertencias.push(`Duración ${durH} h fuera del rango publicado de la curva IDF (${dMin}-${dMax} h): extrapolación.`);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// UN Tr: hietograma → lluvia efectiva → HU → hidrograma
+// ═══════════════════════════════════════════════════════
+function calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo) {
+  const hiet = calcHietograma(componentes, Tr, durH, dtMin, "EPM_Q1");
+  const lluvEfect = engine.calcLluviaEfectiva(hiet, cnEfectivo);
+  const hu = calcHUSCS(area, tcH, dtMin);
+  const hidro = calcHidroCompleto(lluvEfect, hu, dtMin);
+  return { hiet, lluvEfect, hu, hidro };
+}
+
 function resolverIdf(entradaEstacion, rutaPesos, durH) {
   const { red } = cargarRed();
   const hayEstacion = entradaEstacion != null && String(entradaEstacion).trim() !== '';
@@ -179,11 +206,11 @@ function resolverIdf(entradaEstacion, rutaPesos, durH) {
   } else {
     throw new EstacionIDFError('ESTACION_REQUERIDA', mensajeEstacionRequerida());
   }
-  const [dMin, dMax] = red.rango_duraciones_h;
-  if (Number.isFinite(dMin) && (durH < dMin || durH > dMax)) {
-    advertencias.push(`Duración ${durH} h fuera del rango publicado de la curva IDF (${dMin}-${dMax} h): extrapolación.`);
-  }
+  // R4-C4-1: la D de diseño se conoce después de Tc; sin durH la advertencia de rango la añade
+  // advertirRangoIdf() con el mismo texto.
+  if (durH != null) advertirRangoIdf(red, durH, advertencias);
   return {
+    rangoDuracionesH: red.rango_duraciones_h,
     componentes, criterioEstacion, estacionNombre, advertencias, fraccionFuera,
     red: { nombre: red.nombre, archivo: red.archivo, sha256: red.sha256 },
     estacionesRegistro: componentes.map(c => ({
@@ -216,14 +243,33 @@ async function main() {
   const amcInput = cnSel.amc;
   // Fracción impermeable de la mezcla: la del usuario con --cn; 0 con el CN de C3 (§6).
   const pctImpInput = esC3 ? 0 : cnSel.pctImpMezcla;
-  const dtMin = parseInt(getArg('dt', '5'));
-  const durH = parseFloat(getArg('duracion', '3'));
+  // ── D y Δt (R4-C4-1): sin valores por defecto ocultos (antes 3 h y 5 min con parseInt) ──
+  // Por defecto D = Tc y Δt por convergencia (se resuelven después de Tc). Explícitos en minutos:
+  // --duracion-min y --dt; --duracion (horas) se conserva por compatibilidad (no con --duracion-min).
+  const argDurMin = getArg('duracion-min', null);
+  const argDurH = getArg('duracion', null);
+  if (argDurMin != null && argDurH != null) {
+    throw new tormenta.TormentaError('Use --duracion-min (min) o --duracion (h), no ambos.');
+  }
+  let duracionUsrMin = argDurMin;
+  if (argDurH != null) {
+    const h = Number(argDurH);
+    if (String(argDurH).trim() === '' || !Number.isFinite(h) || h <= 0) {
+      throw new tormenta.TormentaError(`--duracion debe ser un número positivo (h); se recibió "${argDurH}"`);
+    }
+    duracionUsrMin = h * 60;
+  }
+  const dtUsr = getArg('dt', null);
+  const argDtMinimo = getArg('dt-minimo', null);
+  const dtMinimo = argDtMinimo == null ? undefined : Number(argDtMinimo);
+  if (dtMinimo !== undefined && !(Number.isFinite(dtMinimo) && dtMinimo > 0)) {
+    throw new tormenta.TormentaError(`--dt-minimo debe ser un número positivo (min); se recibió "${argDtMinimo}"`);
+  }
 
   // ── IDF (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen ──
   // Se resuelve antes de cualquier cálculo para fallar pronto.
-  const idf = resolverIdf(getArg('estacion', null), getArg('pesos-idf', null), durH);
+  const idf = resolverIdf(getArg('estacion', null), getArg('pesos-idf', null), null);
   const { componentes, criterioEstacion, estacionNombre } = idf;
-  for (const a of idf.advertencias) console.log(`  ADVERTENCIA IDF: ${a}`);
 
   // ── Cargar parametros HF-GEO ──
   const geoRaw = JSON.parse(fs.readFileSync(entradaPath, 'utf-8'));
@@ -234,6 +280,10 @@ async function main() {
   // ── Cargar hidroEngine ──
   const enginePath = path.resolve(__dirname, '..', 'src', 'services', 'hidroEngine.js');
   const engine = await import('file://' + enginePath);
+  // R4-C4-1 (decisión 33): la conversión ARC del motor es la del dato gobernado (tabla 10-1 de NEH-630
+  // cap. 10). Se verifica antes de calcular; si no coincide, error.
+  const modArc = await import('file://' + path.resolve(__dirname, '..', 'src', 'dominio', 'arcNeh630.js'));
+  const arcGobernado = verificarTablaARC(modArc);
 
   // ── Parametros ──
   const area = cu.area_km2 || 50.67;
@@ -279,17 +329,26 @@ async function main() {
   const metodosTc = {};
   for (const r of tcList) if (r.min != null) metodosTc[r.m] = +r.min.toFixed(3);
   const tcH = tcSummary.promedio_h;
+  const tcMin = tcSummary.promedio_min;
+
+  // ── Tormenta de diseño (R4-C4-1, decisiones 34 y 35) ──
+  const Trs = [2.33, 5, 10, 25, 50, 100];
+  const qpCon = (Tr, dMin, dt, cn) => calcularTr(engine, componentes, area, tcH, Tr, dMin / 60, dt, cn).hidro.Qpico;
+  const torm = tormenta.resolverTormenta({
+    tcMin, duracionMin: duracionUsrMin, dtMin: dtUsr, dtMinimo,
+    qp100: (dMin, dt) => qpCon(tormenta.TR_CONVERGENCIA, dMin, dt, cnEfectivo),
+  });
+  const dtMin = torm.dt_min;
+  const durH = torm.duracion_min / 60;
+  advertirRangoIdf(cargarRed().red, durH, idf.advertencias);
+  for (const a of idf.advertencias) console.log(`  ADVERTENCIA IDF: ${a}`);
 
   // ── Calcular hidrogramas por Tr ──
-  const Trs = [2.33, 5, 10, 25, 50, 100];
   const resumenHidrogramas = [];
   let hidrogramaPrincipal = null;
 
   for (const Tr of Trs) {
-    const hiet = calcHietograma(componentes, Tr, durH, dtMin, "EPM_Q1");
-    const lluvEfect = engine.calcLluviaEfectiva(hiet, cnEfectivo);
-    const hu = calcHUSCS(area, tcH, dtMin);
-    const hidro = calcHidroCompleto(lluvEfect, hu, dtMin);
+    const { hiet, lluvEfect, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo);
 
     resumenHidrogramas.push({
       Tr: Tr,
@@ -384,6 +443,98 @@ async function main() {
   fs.writeFileSync(salidaPath, JSON.stringify(contrato, null, 2), 'utf-8');
   const origenPath = path.join(path.dirname(salidaPath), 'cn_origen.json');
   fs.writeFileSync(origenPath, JSON.stringify(registroOrigen(cnSel, { cnEfectivo, retencion }), null, 2), 'utf-8');
+
+  // ── R4-C4-1: traza de la tormenta de diseño y sensibilidades (tormenta_diseno.json) ──
+  // Fuera de ContratoCuenca.json para no cambiar su huella; el diseño (Qp de resumen) no cambia.
+  const sensD = tormenta.sensibilidadDuracion({
+    tcMin, dtMin, trs: Trs,
+    rangoIdfMin: (idf.rangoDuracionesH || []).map(h => h * 60),
+    qp: (dMin, Tr) => (Math.abs(dMin - torm.duracion_min) <= 1e-9 * dMin
+      ? resumenHidrogramas.find(r => r.Tr === Tr).Qp_m3s
+      : qpCon(Tr, dMin, dtMin, cnEfectivo)),
+  });
+  const sensArc = ['I', 'II', 'III'].map(arc => {
+    const cnPerm = engine.limitarNumero(cnBaseInput, engine.CN_MIN, engine.CN_MAX);
+    const cnConv = engine.convertirCNPorARC(cnPerm, arc);
+    const cnSinLimite = esC3 ? cnConv : engine.mezclaImpermeable(cnConv, pctImpInput, 98);
+    const cnEf = esC3
+      ? engine.calcCNdinamico({ amcActual: arc, cnBase: cnBaseInput, origenCN: engine.ORIGEN_CN_C3 })
+      : engine.calcCNdinamico({ amcActual: arc, porcentajeImpermeable: pctImpInput, cnBase: cnBaseInput });
+    const porTr = Trs.map(Tr => {
+      if (cnEf === cnEfectivo) {
+        const r = resumenHidrogramas.find(x => x.Tr === Tr);
+        return { Tr, Ptotal_mm: r.Ptotal_mm, Pe_total_mm: r.Pe_total_mm, Qp_m3s: r.Qp_m3s };
+      }
+      const { hiet, lluvEfect, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEf);
+      return {
+        Tr, Ptotal_mm: hiet.Ptotal,
+        Pe_total_mm: +(lluvEfect.reduce((s, r) => s + (r.PeIncrem || 0), 0)).toFixed(2),
+        Qp_m3s: hidro.Qpico,
+      };
+    });
+    return {
+      arc, es_diseno: arc === 'II',
+      cn_permeable_convertido: +cnConv.toFixed(4),
+      cn_efectivo: cnEf,
+      cn_efectivo_sin_limite: +cnSinLimite.toFixed(4),
+      recortado_a_30_98: cnSinLimite < engine.CN_MIN || cnSinLimite > engine.CN_MAX,
+      por_tr: porTr,
+    };
+  });
+  const advertenciasTormenta = [...torm.advertencias, ...sensD.advertencias];
+  for (const s of sensArc) {
+    if (s.recortado_a_30_98) {
+      advertenciasTormenta.push(`ARC ${s.arc}: CN efectivo ${s.cn_efectivo_sin_limite} fuera de 30-98, `
+        + `recortado a ${s.cn_efectivo} (límites del motor).`);
+    }
+  }
+  if (amcInput !== 'II') {
+    advertenciasTormenta.push(`La corrida usa ARC ${amcInput}; el valor de diseño es ARC II (decisión 37).`);
+  }
+  const trazaTormenta = {
+    version: 'R4-C4-1',
+    descripcion: 'Tormenta de diseño (C4): D, Δt, convergencia, ARC y sensibilidades. Complementa ContratoCuenca.json (hidrogramas.duracion_h, dt_min, resumen).',
+    decisiones: {
+      33: 'Conversión ARC: NEH-630 cap. 10, tabla 10-1, interpolación lineal (dato gobernado HF_ARC_NEH630_T10_1). ARC II no se convierte.',
+      34: 'D = Tc; sensibilidad a 0,5/1/2·Tc con advertencia si el Qp máximo supera en más de 5 % al de D = Tc.',
+      35: 'Δt por convergencia: Δt0 = 0,133·Tc ajustado a D múltiplo de Δt; mitades mientras Qp100 cambie más de 1 %.',
+      37: 'ARC II es el valor de diseño; ARC I y III son sensibilidad.',
+    },
+    tc_min_usado: torm.tc_min_usado,
+    tc_fuente: `promedio de ${tcSummary.n} métodos (ContratoCuenca.tc)`,
+    duracion_min: torm.duracion_min,
+    duracion_h: durH,
+    duracion_origen: torm.duracion_origen,
+    dt_min: torm.dt_min,
+    dt_origen: torm.dt_origen,
+    n_bloques: torm.n_bloques,
+    d_multiplo_de_dt: torm.d_multiplo_de_dt,
+    cota_0133_tc_min: torm.cota_0133_tc_min,
+    dt_le_0133tc: torm.dt_le_0133tc,
+    convergencia: torm.convergencia,
+    constantes: {
+      factor_dt_tc: tormenta.FACTOR_DT_TC, umbral_convergencia: tormenta.UMBRAL_CONVERGENCIA,
+      dt_minimo_min: dtMinimo ?? tormenta.DT_MINIMO_MIN, dt_minimo_origen: dtMinimo != null ? 'usuario' : 'constante_declarada',
+      tr_convergencia: tormenta.TR_CONVERGENCIA,
+      factores_sensibilidad_d: tormenta.FACTORES_SENS_D, umbral_sensibilidad_d: tormenta.UMBRAL_SENS_D,
+    },
+    distribucion_temporal: 'EPM_Q1',
+    qp_diseno: resumenHidrogramas.map(r => ({ Tr: r.Tr, Qp_m3s: r.Qp_m3s })),
+    arc: {
+      arc_corrida: amcInput, amc_origen: cnSel.amcOrigen, arc_diseno: 'II',
+      conversion: { implementacion: 'src/dominio/arcNeh630.js (motor, CLI y app)', ...modArc.fuenteConversionARC(), verificacion_dato_gobernado: arcGobernado },
+      aplicacion: esC3
+        ? 'CN de C3: se convierte el CN completo (sin mezcla con CN 98)'
+        : `CN manual: se convierte la parte permeable y luego se mezcla con CN 98 al ${pctImpInput} %`,
+      cn_base: cnBaseInput,
+      sensibilidad: sensArc,
+    },
+    sensibilidad_duracion: sensD,
+    advertencias: advertenciasTormenta,
+  };
+  const tormentaPath = path.join(path.dirname(salidaPath), 'tormenta_diseno.json');
+  fs.writeFileSync(tormentaPath, JSON.stringify(trazaTormenta, null, 2), 'utf-8');
+
   console.log(`ContratoCuenca generado: ${salidaPath}`);
   console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo} · origen ${cnSel.origen} (${cnSel.estado}`
     + `${cnSel.aceptado ? ', aceptado' : ''}) · AMC ${amcInput} (${cnSel.amcOrigen}) · %imp mezcla ${pctImpInput}`);
@@ -391,6 +542,19 @@ async function main() {
   console.log(`  Tc: ${tcSummary.promedio_min} min (promedio de ${tcSummary.n} metodos)`);
   console.log(`  IDF: red ${idf.red.nombre} (sha256 ${idf.red.sha256.slice(0, 12)}…) · criterio: ${criterioEstacion} · `
     + idf.estacionesRegistro.map(e => `${e.nombre} ${e.peso.toFixed(4)}`).join(', '));
+  console.log(`  Tormenta (C4): D=${+torm.duracion_min.toFixed(4)} min (${torm.duracion_origen}) · `
+    + `Δt=${+torm.dt_min.toFixed(6)} min (${torm.dt_origen}) · ${torm.n_bloques} bloques · `
+    + `Δt ≤ 0,133·Tc: ${torm.dt_le_0133tc ? 'sí' : 'NO'}`);
+  if (torm.convergencia) {
+    console.log(`    Convergencia de Δt: ${torm.convergencia.convergio ? 'sí' : 'NO'} — ${torm.convergencia.motivo}`);
+    for (const h of torm.convergencia.historial) {
+      console.log(`      Δt=${h.dt_min.toFixed(6)} min  Qp100=${h.qp100_m3s.toFixed(2)}`
+        + `${h.cambio_rel == null ? '' : `  cambio=${(100 * h.cambio_rel).toFixed(3)} %`}`);
+    }
+  }
+  console.log(`  ARC: conversión ${arcGobernado.archivo} (sha256_contenido ${arcGobernado.sha256_contenido.slice(0, 12)}…)`);
+  for (const a of advertenciasTormenta) console.log(`  ADVERTENCIA C4: ${a}`);
+  console.log(`  Traza de la tormenta: ${tormentaPath}`);
   console.log(`  HU: SCS — Tp=${hidrogramaPrincipal.Tp_min} min`);
   console.log(`  Hidrogramas calculados para Tr = ${Trs.join(', ')}:`);
   for (const r of resumenHidrogramas) {
@@ -559,7 +723,7 @@ function construirDecisionTree(d) {
     unidad: 'adimensional',
     metodosConsiderados: [
       { id: 'scs_cn', nombre: 'SCS-CN', competencia: 'principal', estado: 'ejecutado', restricciones: ['Abstracción inicial Ia = 0.2·S; retención S = 25400/CN − 254'], evidencia: 'hidroEngine.calcRetencionSCS + calcCNdinamico' },
-      { id: 'amc_ajuste', nombre: 'Ajuste por AMC', competencia: 'principal', estado: 'ejecutado', restricciones: ['AMC I/II/III según humedad (dinámica SIATA pendiente)'], evidencia: 'hidroEngine.cnIIaCNI/III' },
+      { id: 'amc_ajuste', nombre: 'Ajuste por AMC', competencia: 'principal', estado: 'ejecutado', restricciones: ['AMC I/II/III según humedad (dinámica SIATA pendiente)', 'Conversión ARC: NEH-630 cap. 10, tabla 10-1, interpolación lineal (decisión 33); ARC II de diseño (decisión 37)'], evidencia: 'hidroEngine.cnIIaCNI/III → src/dominio/arcNeh630.js (HF_ARC_NEH630_T10_1); tormenta_diseno.json → arc' },
       cnC3
         ? { id: 'impermeable_mezcla', nombre: 'Mezcla por % impermeable', competencia: 'principal', estado: 'no_aplicado', restricciones: ['CN de C3: el % impermeable ya está en las filas urbanas de TR-55; no se mezcla con CN 98 (doble conteo, §6)'], evidencia: 'hidroEngine.calcCNdinamico (origenCN = c3)' }
         : { id: 'impermeable_mezcla', nombre: 'Mezcla por % impermeable', competencia: 'principal', estado: 'ejecutado', restricciones: ['CN_imperv = 98; mezcla por porcentaje impermeable'], evidencia: 'hidroEngine.calcCNdinamico' },
@@ -839,6 +1003,14 @@ main().catch(e => {
   if (e instanceof CNError) {
     console.error(`ERROR: CN: ${e.message}`);
     process.exit(2);
+  }
+  if (e instanceof tormenta.TormentaError) {
+    console.error(`ERROR: TORMENTA: ${e.message}`);
+    process.exit(2);
+  }
+  if (e instanceof ARCGobernadoError) {
+    console.error(`ERROR: ARC: ${e.message}`);
+    process.exit(1);
   }
   console.error('Error:', e.message);
   process.exit(e instanceof EstacionIDFError ? 2 : 1);

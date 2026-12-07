@@ -30,3 +30,4 @@ SHA-256 de `salidas/sensibilidad_c4.json` (2026-12-07): `3515f53c6d72d47a3564e36
 
 - Para ARC con la conversión de NEH-630 o la de Chow corregida, el CN convertido se pasa como `--cn` con ARC II: con `--impermeable 15` en el caso manual (reproduce la mezcla del motor) y con `--impermeable 0` en el de C3 (reproduce "sin mezcla").
 - La tabla 16-1 y las ecuaciones de la tabla 10-1 de NEH-630 están transcritas. El repo no tiene el documento: hay que cotejarlas con él antes de adoptarlas (decisiones 34 y 36).
+- **Desde R4-C4-1** (diagnóstico §8): la conversión ARC del motor es la tabla 10-1 cotejada con el PDF (dato gobernado `HF_ARC_NEH630_T10_1`), así que la columna "ARC I/III motor" de este script ya no se reproduce con el código actual (se reproduce con el de `aea1b6f`). El script sigue funcionando: `hf_hydro_cli.cjs` conserva `--duracion` en horas y `--dt`.

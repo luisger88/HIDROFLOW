@@ -13,6 +13,10 @@
  * hidroEngine.js debe calcular.
  */
 
+import { convertirCNPorARC, fuenteConversionARC } from "../dominio/arcNeh630.js";
+
+export { convertirCNPorARC, fuenteConversionARC };
+
 // ─────────────────────────────────────────────────────────────
 // Constantes SCS-CN
 // ─────────────────────────────────────────────────────────────
@@ -33,21 +37,22 @@ export function limitarNumero(valor, min, max) {
 // ─────────────────────────────────────────────────────────────
 
 /**
- * Conversión CNII → CNI.
+ * Conversión CNII → CNI (R4-C4-1, decisión 33).
  *
- * Nota:
- * Esta es la fórmula actualmente implementada en HidroFlowV5.
- * Se conserva para no cambiar resultados hidrológicos durante la modularización.
+ * Fuente única: NEH-630 cap. 10, tabla 10-1, con interpolación lineal (src/dominio/arcNeh630.js,
+ * dato gobernado HF_ARC_NEH630_T10_1). Sustituye a 4,2·CN/(10 + 0,058·CN), que tenía invertido el
+ * signo del denominador de Chow et al. (1988) y daba CN I ≈ 24 para CN II 88.
  */
 export function cnIIaCNI(cnII) {
-  return cnII > 0 ? (4.2 * cnII) / (10 + 0.058 * cnII) : cnII;
+  return convertirCNPorARC(cnII, "I");
 }
 
 /**
- * Conversión CNII → CNIII.
+ * Conversión CNII → CNIII (R4-C4-1, decisión 33): NEH-630 cap. 10, tabla 10-1 (arcNeh630.js).
+ * Sustituye a 23·CN/(10 + 0,13·CN) (Chow et al. 1988).
  */
 export function cnIIaCNIII(cnII) {
-  return cnII > 0 ? (23 * cnII) / (10 + 0.13 * cnII) : cnII;
+  return convertirCNPorARC(cnII, "III");
 }
 
 /**
