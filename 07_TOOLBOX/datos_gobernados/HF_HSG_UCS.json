@@ -1,10 +1,10 @@
 {
   "identificador": "HF_HSG_UCS",
-  "version": "1.1",
-  "unidad": "R4-C3-3; revisión R4-C3-3c (decisiones 22 y 24)",
+  "version": "1.3",
+  "unidad": "R4-C3-3; revisión R4-C3-3c (decisiones 22 y 24); revisión R4-C3-3d (decisiones 26-29); decisión 30",
   "fecha": "2026-12-07",
   "estado": "versionado; el motor todavía no lo usa (C3-5)",
-  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.2.2 (regla NEH-630 y tabla de UCS), §4.2.3 (perfiles), §4.2.4 (cifras), §7.5 (ficha de las unidades sin decisión) y decisiones 1-4, 6, 10, 11, 13, 22 y 24 de §7.1; v1.0 reproducía docs/hidrologia/R4_C3/calcular_c3_0b.py",
+  "base": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §4.2.2 (regla NEH-630 y tabla de UCS), §4.2.3 (perfiles), §4.2.4 (cifras), §7.5 (ficha de las unidades sin decisión) y decisiones 1-4, 6, 10, 11, 13, 22, 24 y 26-30 de §7.1; v1.0 reproducía docs/hidrologia/R4_C3/calcular_c3_0b.py",
   "referencias": {
     "NEH-630 cap. 7": "USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups, tabla 7-1",
     "TR-55 (1986)": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, apéndice A (suelos urbanos alterados)"
@@ -31,8 +31,9 @@
     "5b": "Andisol sin textura declarada, profundo o moderadamente profundo y bien drenado → B; sensibilidad C, B y D (decisión 10)",
     "6": "Profundidad ≥ 50 cm, bien drenado, texturas finas o medias y finas, óxico o ándico → C; sensibilidad D (decisión 9)",
     "7": "Profundidad ≥ 50 cm, bien drenado, textura no declarada o variadas, sin Andisol dominante → C salvo evidencia de perfiles; sensibilidad B y D (decisión 10)",
-    "7b": "Evidencia de perfiles hacia arriba: 2 o más perfiles DISTINTOS de la UCS, todos con drenaje moderado a excesivo y profundidad efectiva ≥ 75 cm → B; sensibilidad C (decisiones 4, 10 y 22)",
-    "7c": "Evidencia de perfiles hacia abajo: 2 o más perfiles DISTINTOS de la UCS, todos con profundidad efectiva < 50 cm o drenaje pobre o muy pobre → D (decisión 22)",
+    "7b": "Evidencia de perfiles hacia arriba: 2 o más perfiles DISTINTOS de la UCS, todos con drenaje moderado a excesivo (de moderadamente bien a excesivamente drenado, decisión 26) y profundidad efectiva ≥ 75 cm → B; sensibilidad C (decisiones 4, 10 y 22)",
+    "7c": "Evidencia de perfiles hacia abajo: 2 o más perfiles DISTINTOS de la UCS, todos con profundidad efectiva < 50 cm o drenaje pobre, muy pobre o pantanoso → D (decisión 22)",
+    "7d": "Evidencia de perfiles mixta (decisiones 27 y 30): 2 o más perfiles DISTINTOS de la UCS, al menos uno de subida (drenaje moderado a excesivo y ≥ 75 cm) y al menos uno de bajada, sin que todos cumplan la bajada de la 7c. Fracción f de perfiles distintos con profundidad efectiva < 50 cm o drenaje pobre: 1/3 ≤ f < 2/3 → C con sensibilidad B y D (caso dudoso, decisión 10); 2/3 ≤ f < 1 → D con sensibilidad C. Sin ningún perfil de subida la evidencia no contradice la descripción y rige la regla por descripción o componente (decisión 30)",
     "8": "Profundidad ≥ 50 cm, texturas gruesas → A (no aparece en las cuencas)"
   },
   "componentes": {
@@ -40,11 +41,14 @@
       "1",
       "11",
       "13",
-      "15"
+      "15",
+      "29",
+      "30"
     ],
-    "regla": "Cada UCS tiene un grupo por defecto (reglas 1-7b). Sus componentes taxonómicos lo heredan, salvo: pasan a D los que tienen capa restrictiva o nivel freático (Lithic, orgánicos -saprists/-fibrists/-hemists, afloramientos rocosos, Placudands, gran grupo ácuico Endoaquepts/Fluvaquents…); pasan a C como mínimo los subgrupos ácuicos (Aquic, Fluvaquentic, Aquentic, Oxyaquic). El aluminio no es capa restrictiva (decisión 13)",
+    "regla": "Cada UCS tiene un grupo por defecto (reglas 1-7d). Sus componentes taxonómicos lo heredan, salvo: pasan a D los que tienen capa restrictiva o nivel freático (Lithic, orgánicos -saprists/-fibrists/-hemists, afloramientos rocosos, Placudands, gran grupo ácuico Endoaquepts/Fluvaquents…); pasan a C como mínimo los subgrupos ácuicos (Aquic, Fluvaquentic, Aquentic, Oxyaquic). El aluminio no es capa restrictiva (decisión 13)",
     "sin_porcentaje": "El POMCA no trae PORCENTAJE: se usa el componente dominante (primer taxón de RES_TAX_UC) y la salida lleva una advertencia por cada UCS (decisión 11)",
-    "implementacion": "07_TOOLBOX/hf_geo/hsg_ucs.py (taxones, grupo_componente)"
+    "implementacion": "07_TOOLBOX/hf_geo/hsg_ucs.py (taxones, grupo_componente, grupo_por_perfiles, distribucion)",
+    "precedencia": "Decisión 29: evidencia de perfiles distintos (reglas 7b, 7c y 7d) > asignación por componente (decisión 11) > descripción de la UCS, cuando la evidencia contradice la descripción (decisión 30). Si el grupo de la unidad lo decide la evidencia de perfiles, el componente dominante no lo cambia (MKC: 'lithic hapludands' daría D, queda B); la advertencia de componente dominante lo dice"
   },
   "zona_urbana": {
     "grupo": "D",
@@ -60,12 +64,13 @@
   },
   "unidades": {
     "AKA": {
-      "grupo": "B",
-      "regla": "5b",
+      "grupo": "C",
+      "regla": "7d",
       "decisiones": [
         "10",
         "13",
-        "24"
+        "24",
+        "27"
       ],
       "atributos": {
         "taxonomia": {
@@ -79,19 +84,22 @@
         "profundidad": "moderadamente profundos",
         "drenaje": "no declarado; perfiles bien drenados o excesivos",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 4 filas → 3 perfiles distintos (FG2 excesivo 75-100; SA-04 bien drenado 50-75; SA-05 bien drenado < 25): no cumple 7b ni 7c"
+        "perfiles": "PuntoMuestreoSuelo: 4 filas → 3 perfiles distintos (FG2 excesivo 75-100; SA-04 bien drenado 50-75; SA-05 bien drenado < 25): bajada 1 de 3 → regla 7d (C)"
       },
       "dudoso": true,
       "sensibilidad": [
-        "C",
+        "B",
         "D"
       ],
-      "nota": "Andisol (Hapludands) sin textura declarada → B, como MQA (regla 5b). El alto aluminio no es capa restrictiva (decisión 13). Sensibilidad C y D (decisión 24)",
+      "nota": "Evidencia mixta (regla 7d, decisión 27): 1 de 3 perfiles distintos cumple la bajada (SA-05, < 25 cm), fracción 1/3 → C con sensibilidad B y D. Antes B (regla 5b, decisión 24: Andisol sin textura declarada). El alto aluminio no es capa restrictiva (decisión 13)",
       "perfiles_distintos": {
         "filas": 4,
         "n": 3,
+        "n_subida": 1,
+        "n_bajada": 1,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": "C",
         "lista": [
           {
             "id": "FG2",
@@ -136,12 +144,15 @@
         "C",
         "D"
       ],
-      "nota": "Andisol sin textura declarada → B; C como sensibilidad; todo dudoso reporta B y D (decisión 10)",
+      "nota": "Andisol sin textura declarada → B; C como sensibilidad; todo dudoso reporta B y D (decisión 10). Los 2 perfiles distintos cumplen la subida (7b) y ninguno la bajada",
       "perfiles_distintos": {
         "filas": 2,
         "n": 2,
+        "n_subida": 2,
+        "n_bajada": 0,
         "sube_B": true,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "LV-11",
@@ -186,8 +197,11 @@
       "perfiles_distintos": {
         "filas": 4,
         "n": 2,
+        "n_subida": 2,
+        "n_bajada": 0,
         "sube_B": true,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "FG1",
@@ -231,8 +245,11 @@
       "perfiles_distintos": {
         "filas": 2,
         "n": 2,
+        "n_subida": 0,
+        "n_bajada": 2,
         "sube_B": false,
         "baja_D": true,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "SA-11",
@@ -273,8 +290,11 @@
       "perfiles_distintos": {
         "filas": 4,
         "n": 4,
+        "n_subida": 4,
+        "n_bajada": 0,
         "sube_B": true,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "LV-05",
@@ -303,7 +323,8 @@
       "grupo": "D",
       "regla": "2",
       "decisiones": [
-        "11"
+        "11",
+        "30"
       ],
       "atributos": {
         "taxonomia": {
@@ -317,16 +338,21 @@
         "profundidad": "superficiales (contacto lítico)",
         "drenaje": "no declarado",
         "textura": "material orgánico",
-        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 25-75 cm (1 con < 50 cm): no cumple 7c"
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos (SA-14 50-75 cm; SA-15 25-50 cm), ambos bien drenados: bajada 1 de 2, subida 0 de 2 → no aplica 7d (decisión 30)"
       },
       "dudoso": false,
-      "sensibilidad": [],
-      "nota": "Lithic y orgánico sobre roca: capa restrictiva somera → D (NEH-630 criterio 1)",
+      "sensibilidad": [
+        "C"
+      ],
+      "nota": "Lithic y orgánico sobre roca: capa restrictiva somera → D (NEH-630 criterio 1, regla 2). Perfiles distintos: bajada 1 de 2 (SA-15, 25-50 cm), subida 0 de 2 (SA-14 tiene 50-75 cm): la evidencia no contradice la descripción, así que no aplica la regla 7d y rige la descripción (decisión 30). Sensibilidad C (la que daría la 7d). En C3-3d (v1.2) había pasado a C por la 7d",
       "perfiles_distintos": {
         "filas": 2,
         "n": 2,
+        "n_subida": 0,
+        "n_bajada": 1,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "SA-14",
@@ -346,7 +372,8 @@
       "regla": "7b",
       "decisiones": [
         "22",
-        "24"
+        "24",
+        "29"
       ],
       "atributos": {
         "taxonomia": {
@@ -367,12 +394,15 @@
         "C",
         "D"
       ],
-      "nota": "Regla 7b literal con perfiles distintos → B (decisión 24); los perfiles contradicen la descripción (Lithic, orgánicos, superficiales), por eso dudosa con sensibilidad C y D. OJO: con la asignación por componentes (decisión 11) el componente dominante 'lithic hapludands' pasa a D, así que en una cuenca la distribución efectiva sería D 100 %; queda señalado para Ingeniería BIAR (no toca La Iguana, V1 ni V2)",
+      "nota": "Regla 7b literal con perfiles distintos → B (decisión 24). Decisión 29: la evidencia medida de perfiles (decisiones 4 y 22) prevalece sobre la inferencia taxonómica del componente dominante 'lithic hapludands' (que daría D): la distribución efectiva es B 100 %. Los perfiles contradicen la descripción (Lithic, orgánicos, superficiales): dudosa con sensibilidad C y D",
       "perfiles_distintos": {
         "filas": 4,
         "n": 2,
+        "n_subida": 2,
+        "n_bajada": 0,
         "sube_B": true,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "FG3",
@@ -389,9 +419,10 @@
     },
     "MKD": {
       "grupo": "D",
-      "regla": "3",
+      "regla": "7d",
       "decisiones": [
-        "1"
+        "1",
+        "27"
       ],
       "atributos": {
         "taxonomia": {
@@ -405,16 +436,21 @@
         "profundidad": "superficiales",
         "drenaje": "mal drenados, nivel freático alto",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 5 perfiles distintos, 4 con < 50 cm: no cumple 7c (no todos); D por la regla 3"
+        "perfiles": "PuntoMuestreoSuelo: 5 perfiles distintos, 4 con < 50 cm: no cumple 7c (no todos); bajada 4 de 5 → regla 7d (D, sensibilidad C)"
       },
       "dudoso": false,
-      "sensibilidad": [],
-      "nota": "Nivel freático alto y gran grupo ácuico; dual → D (decisión 1; reglas 2 y 3)",
+      "sensibilidad": [
+        "C"
+      ],
+      "nota": "Evidencia mixta (regla 7d, decisión 27): 4 de 5 perfiles distintos con < 50 cm, fracción ≥ 2/3 → D con sensibilidad C. Coincide con la descripción: nivel freático alto, mal drenados y gran grupo ácuico (Endoaquepts); dual → D (decisión 1; reglas 2 y 3)",
       "perfiles_distintos": {
         "filas": 5,
         "n": 5,
+        "n_subida": 1,
+        "n_bajada": 4,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": "D",
         "lista": [
           {
             "id": "LV-01",
@@ -445,11 +481,12 @@
       }
     },
     "MLA": {
-      "grupo": "B",
-      "regla": "5b",
+      "grupo": "C",
+      "regla": "7d",
       "decisiones": [
         "10",
-        "24"
+        "24",
+        "27"
       ],
       "atributos": {
         "taxonomia": {
@@ -463,18 +500,22 @@
         "profundidad": "profundos",
         "drenaje": "no declarado; perfiles bien drenado y moderado",
         "textura": "no declarada (pedregosos)",
-        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos (LV-07 bien drenado 75-100; LV-03 moderado 25-50, pedregosidad 15-50 %): no cumple 7b ni 7c"
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos (LV-07 bien drenado 75-100; LV-03 moderado 25-50, pedregosidad 15-50 %): bajada 1 de 2 → regla 7d (C)"
       },
-      "dudoso": false,
+      "dudoso": true,
       "sensibilidad": [
-        "C"
+        "B",
+        "D"
       ],
-      "nota": "Andisol (Fulvudands) profundo sin textura declarada → B (regla 5b). La pedregosidad no es capa restrictiva: NEH-630 cap. 7 solo cuenta capas que impiden el paso del agua (decisión 24). Sensibilidad C",
+      "nota": "Evidencia mixta (regla 7d, decisión 27): 1 de 2 perfiles distintos cumple la bajada (LV-03, 25-50 cm), fracción 1/2 → C con sensibilidad B y D. Antes B (regla 5b, decisión 24: Andisol profundo sin textura declarada). La pedregosidad no es capa restrictiva: NEH-630 cap. 7 solo cuenta capas que impiden el paso del agua (decisión 24)",
       "perfiles_distintos": {
         "filas": 2,
         "n": 2,
+        "n_subida": 1,
+        "n_bajada": 1,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": "C",
         "lista": [
           {
             "id": "LV-03",
@@ -490,10 +531,11 @@
       }
     },
     "MQA": {
-      "grupo": "B",
-      "regla": "5b",
+      "grupo": "C",
+      "regla": "7d",
       "decisiones": [
-        "10"
+        "10",
+        "27"
       ],
       "atributos": {
         "taxonomia": {
@@ -507,19 +549,22 @@
         "profundidad": "moderadamente profundos",
         "drenaje": "no declarado",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 7 filas → 6 perfiles distintos, 3 de 6 con < 50 cm: no cumple 7b ni 7c"
+        "perfiles": "PuntoMuestreoSuelo: 7 filas → 6 perfiles distintos, 3 de 6 con < 50 cm: no cumple 7b ni 7c; bajada 3 de 6 → regla 7d (C)"
       },
       "dudoso": true,
       "sensibilidad": [
-        "C",
+        "B",
         "D"
       ],
-      "nota": "Andisol sin textura declarada → B; C como sensibilidad (decisión 10)",
+      "nota": "Evidencia mixta (regla 7d, decisión 27): 3 de 6 perfiles distintos cumplen la bajada (SA-02 y SA-07, 25-50 cm; SA-08, < 25 cm), fracción 1/2 → C con sensibilidad B y D. Antes B (regla 5b, decisión 10: Andisol sin textura declarada); B queda como sensibilidad (escenario MQA_B)",
       "perfiles_distintos": {
         "filas": 7,
         "n": 6,
+        "n_subida": 2,
+        "n_bajada": 3,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": "C",
         "lista": [
           {
             "id": "FG8",
@@ -559,7 +604,8 @@
       "regla": "7",
       "decisiones": [
         "10",
-        "22"
+        "22",
+        "28"
       ],
       "atributos": {
         "taxonomia": {
@@ -580,12 +626,15 @@
         "B",
         "D"
       ],
-      "nota": "Decisión 22 (revisa la 4): 1 perfil distinto (FG7, filas fid 45 y 82), no 2 → no cumple la regla 7b; sin Andisol dominante ni textura declarada → C (regla 7). B como sensibilidad (escenario MQB_B); como caso dudoso reporta también D (decisión 10)",
+      "nota": "Decisión 22 (revisa la 4): 1 perfil distinto (FG7, filas fid 45 y 82), no 2 → no cumple la regla 7b; sin Andisol dominante ni textura declarada → C (regla 7). B como sensibilidad (escenario MQB_B); como caso dudoso reporta también D (decisión 10). Decisión 28: queda dudosa con sensibilidad B y D (1 perfil distinto: la regla 7d pide 2 o más)",
       "perfiles_distintos": {
         "filas": 2,
         "n": 1,
+        "n_subida": 1,
+        "n_bajada": 0,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "FG7",
@@ -626,8 +675,11 @@
       "perfiles_distintos": {
         "filas": 3,
         "n": 3,
+        "n_subida": 2,
+        "n_bajada": 0,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "FG5",
@@ -649,9 +701,10 @@
     },
     "MQD": {
       "grupo": "C",
-      "regla": "7",
+      "regla": "7d",
       "decisiones": [
-        "10"
+        "10",
+        "27"
       ],
       "atributos": {
         "taxonomia": {
@@ -665,19 +718,22 @@
         "profundidad": "moderadamente profundos",
         "drenaje": "no declarado",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 1 con 25-50 cm: no cumple 7b ni 7c"
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 1 con 25-50 cm: no cumple 7b ni 7c; bajada 1 de 2 → regla 7d (C)"
       },
       "dudoso": true,
       "sensibilidad": [
         "B",
         "D"
       ],
-      "nota": "Sin evidencia de perfiles para B → C; sensibilidad B y D (decisión 10)",
+      "nota": "Evidencia mixta (regla 7d, decisión 27): 1 de 2 perfiles distintos cumple la bajada (LV-06, 25-50 cm), fracción 1/2 → C con sensibilidad B y D. Era C por la regla 7 (decisión 10), sin evidencia para B: el grupo no cambia",
       "perfiles_distintos": {
         "filas": 2,
         "n": 2,
+        "n_subida": 1,
+        "n_bajada": 1,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": "C",
         "lista": [
           {
             "id": "LV-06",
@@ -694,9 +750,10 @@
     },
     "MQE": {
       "grupo": "C",
-      "regla": "7",
+      "regla": "7d",
       "decisiones": [
-        "10"
+        "10",
+        "27"
       ],
       "atributos": {
         "taxonomia": {
@@ -710,19 +767,22 @@
         "profundidad": "moderadamente profundos",
         "drenaje": "no declarado",
         "textura": "no declarada",
-        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 1 con 25-50 cm: no cumple 7b ni 7c"
+        "perfiles": "PuntoMuestreoSuelo: 2 perfiles distintos, 1 con 25-50 cm: no cumple 7b ni 7c; bajada 1 de 2 → regla 7d (C)"
       },
       "dudoso": true,
       "sensibilidad": [
         "B",
         "D"
       ],
-      "nota": "Sin evidencia de perfiles para B → C; sensibilidad B y D (decisión 10)",
+      "nota": "Evidencia mixta (regla 7d, decisión 27): 1 de 2 perfiles distintos cumple la bajada (SA-10, 25-50 cm), fracción 1/2 → C con sensibilidad B y D. Era C por la regla 7 (decisión 10), sin evidencia para B: el grupo no cambia",
       "perfiles_distintos": {
         "filas": 2,
         "n": 2,
+        "n_subida": 1,
+        "n_bajada": 1,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": "C",
         "lista": [
           {
             "id": "SA-10",
@@ -764,8 +824,11 @@
       "perfiles_distintos": {
         "filas": 1,
         "n": 1,
+        "n_subida": 0,
+        "n_bajada": 1,
         "sube_B": false,
         "baja_D": false,
+        "bajada_mixta": null,
         "lista": [
           {
             "id": "SA-06",
@@ -795,20 +858,33 @@
       "decision": "22",
       "descripcion": "MQB = B (asignación de la decisión 4, revisada por la 22)"
     },
-    "AKB_MQA_C": {
+    "MQA_B": {
       "cambios": {
-        "AKB": "C",
-        "MQA": "C"
+        "MQA": "B"
+      },
+      "decision": "27",
+      "descripcion": "MQA = B (asignación de la decisión 10, revisada por la 27)"
+    },
+    "AKB_C": {
+      "cambios": {
+        "AKB": "C"
       },
       "decision": "10",
-      "descripcion": "AKB y MQA = C"
+      "descripcion": "AKB = C (sustituye a AKB_MQA_C: MQA ya es C por la decisión 27)"
+    },
+    "MKD_C": {
+      "cambios": {
+        "MKD": "C"
+      },
+      "decision": "27",
+      "descripcion": "MKD = C (sensibilidad de la regla 7d con fracción de bajada ≥ 2/3)"
     },
     "dudosos_B": {
       "cambios": {
         "dudosos": "B"
       },
       "decision": "10",
-      "descripcion": "Unidades dudosas (AKA, AKB, MKC, MQA, MQB, MQC, MQD, MQE) todas en B"
+      "descripcion": "Unidades dudosas (AKA, AKB, MKC, MLA, MQA, MQB, MQC, MQD, MQE) todas en B"
     },
     "dudosos_C": {
       "cambios": {
@@ -825,7 +901,7 @@
       "descripcion": "Unidades dudosas todas en D"
     }
   },
-  "sha256_contenido": "380754e72793902f102427294065cc4f2232dee500d4da8d6d54c7c79e3672db",
+  "sha256_contenido": "832f6b7098ca8805f1307ff1278f4f3e5b34a43955f3ae60d98af28a3282c1b7",
   "cambios": [
     {
       "version": "1.1",
@@ -838,6 +914,36 @@
       "unidad": "R4-C3-3c",
       "decision": "24",
       "cambio": "Asignadas las siete unidades que estaban en unidades_sin_asignar: AKA B, AKC B, AKD D (regla 7c), MKC B (regla 7b literal), MLA B, MQC C y MQF D"
+    },
+    {
+      "version": "1.2",
+      "unidad": "R4-C3-3d",
+      "decision": "26",
+      "cambio": "'Bien drenado' = de moderadamente bien a excesivamente drenado (M, B, mE, E), como se aplicó en C3-3c. El drenaje pobre de la bajada incluye muy pobre con el código real del dominio ('mP') y pantanoso ('Pa'); ningún perfil de la capa tiene esas clases, no cambia ninguna unidad"
+    },
+    {
+      "version": "1.2",
+      "unidad": "R4-C3-3d",
+      "decision": "27",
+      "cambio": "Regla 7d (evidencia mixta de bajada, 2 o más perfiles distintos): fracción en [1/3, 2/3) → C con sensibilidad B y D; en [2/3, 1) → D con sensibilidad C. Reevaluadas todas las unidades: MQA B → C (3 de 6), AKA B → C (1 de 3), MLA B → C (1 de 2), MKB D → C (1 de 2; prevalece sobre la regla 2 por la decisión 29); MQD y MQE siguen en C y MKD en D (4 de 5), ahora con regla 7d y MKD con sensibilidad C. AKA, MKB y MLA pasan a dudosas. Escenarios nuevos MQA_B, AKB_C (sustituye a AKB_MQA_C) y MKD_C"
+    },
+    {
+      "version": "1.2",
+      "unidad": "R4-C3-3d",
+      "decision": "28",
+      "cambio": "MQB queda dudosa con sensibilidad B y D (sin cambio de grupo)"
+    },
+    {
+      "version": "1.2",
+      "unidad": "R4-C3-3d",
+      "decision": "29",
+      "cambio": "MKC → B: la evidencia de perfiles prevalece sobre la inferencia taxonómica del componente dominante (lithic hapludands); sensibilidad C y D. Precedencia: evidencia de perfiles > asignación por componente > descripción (hsg_ucs.distribucion)"
+    },
+    {
+      "version": "1.3",
+      "unidad": "R4-C3-3d",
+      "decision": "30",
+      "cambio": "La regla 7d solo aplica si entre los perfiles distintos hay al menos uno de subida y uno de bajada; si ningún perfil cumple la subida, la evidencia no contradice la descripción y rige la regla por descripción o componente (la precedencia de la decisión 29 se aplica cuando la evidencia contradice). MKB vuelve a D (regla 2; bajada 1/2, subida 0/2), sensibilidad C, no dudosa. MQA, MQD, MQE, AKA y MLA siguen en C y MKD en D por la 7d"
     }
   ],
   "perfiles": {
@@ -875,9 +981,10 @@
         84
       ]
     },
-    "drenaje_moderado_a_excesivo": "Excesivo (E), moderado Excesivo (mE), Bien drenado (B), Moderado (M). Es la lectura de 'bien drenados' de la decisión 22, igual que la regla 7b de la decisión 4",
-    "drenaje_pobre": "Pobre (P), Muy pobre (MP)",
-    "orden": "Las reglas 7b y 7c se evalúan sobre todas las unidades y, si se cumplen, deciden el grupo por encima de la descripción de la UCS (decisiones 22 y 24); si no, decide la primera regla 1-7 que se cumple. La tabla guarda los perfiles distintos de cada unidad y hf_geo/hsg_ucs.py recalcula la evidencia al cargar",
-    "evidencia": "docs/hidrologia/R4_C3/salidas/c3_3b/ficha_unidades_pomca.json → recuento_por_unidad_todas (ficha_unidades_pomca.py, SHA-256 9c807b75…02c6ac77, igual en la corrida de C3-3c)"
+    "drenaje_moderado_a_excesivo": "Excesivo (E), moderado Excesivo (mE), Bien drenado (B), Moderado (M): de moderadamente bien a excesivamente drenado. Es la lectura de 'bien drenados' de la decisión 26 (la misma que se aplicó en C3-3c y en la regla 7b)",
+    "drenaje_pobre": "Pantanoso (Pa), muy pobre (mP), Pobre (P) (Dom_DreSuelo)",
+    "orden": "Las reglas 7b, 7c y 7d se evalúan sobre todas las unidades y, si se cumplen, deciden el grupo por encima de la descripción de la UCS y de la asignación por componente (decisiones 22, 24, 27 y 29). 7b y 7c exigen que cumplan todos los perfiles distintos (2 o más); 7d se aplica con 2 o más perfiles distintos cuando la fracción de bajada está en [1/3, 1) y hay al menos un perfil de subida (decisión 30). Si ninguna se cumple, decide la primera regla 1-7. La tabla guarda los perfiles distintos de cada unidad (n, n_subida, n_bajada, sube_B, baja_D, bajada_mixta) y hf_geo/hsg_ucs.py recalcula la evidencia al cargar",
+    "evidencia": "docs/hidrologia/R4_C3/salidas/c3_3b/ficha_unidades_pomca.json → recuento_por_unidad_todas (ficha_unidades_pomca.py, SHA-256 9c807b75…02c6ac77, igual en la corrida de C3-3c)",
+    "precedencia": "evidencia de perfiles > asignación por componente > descripción (decisión 29), cuando la evidencia contradice la descripción (decisión 30)"
   }
 }

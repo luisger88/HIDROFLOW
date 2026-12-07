@@ -4,13 +4,15 @@ Ejecutar desde 07_TOOLBOX:
   python -m pytest -p no:cacheprovider hf_geo/tests
 
 Datos de prueba: tests/datos/pomca_amva_piezas_cuencas.json (piezas del cruce AMVA × POMCA de La Iguana,
-V1 y V2, sin geometría; 20 KB) y tests/datos/hsg_cn_cuencas_c3_3c.json (cifras de producir_hsg con la tabla
-HF_HSG_UCS v1.1, decisiones 22-25). Las pruebas geométricas usan capas sintéticas en tmp_path. La GDB del
+V1 y V2, sin geometría; 20 KB) y tests/datos/hsg_cn_cuencas_c3_3d.json (cifras de producir_hsg con la tabla
+HF_HSG_UCS v1.3, decisiones 22-30). Las pruebas geométricas usan capas sintéticas en tmp_path. La GDB del
 POMCA no se copia al repo: la prueba que la lee se omite si no está en disco.
 
-C3-3c (decisión 22): MQB pasa a C (1 perfil distinto). La Iguana no cambia; V1 y V2 toman la cifra que en
-C3-0b era la sensibilidad MQB = C (resultados_c3_0b.json → cn_MQB_C), y la base de C3-0b queda como la
-sensibilidad MQB_B.
+C3-3c (decisión 22): MQB pasa a C (1 perfil distinto). V1 y V2 toman la cifra que en C3-0b era la
+sensibilidad MQB = C (resultados_c3_0b.json → cn_MQB_C), y la base de C3-0b queda como la sensibilidad MQB_B.
+C3-3d (decisiones 26-30): regla 7d de evidencia mixta (con al menos un perfil de subida, decisión 30). En La
+Iguana MQA (3 de 6) pasa a C: 68,82 → 69,15; MKB sigue en D. La base de C3-0b de La Iguana queda como la
+sensibilidad MQA_B. V1 y V2 no cambian.
 """
 import copy
 import json
@@ -66,8 +68,8 @@ def res_c3_0b():
 
 @pytest.fixture(scope="module")
 def ref():
-    """Cifras de R4-C3-3c (producir_hsg sobre las cuencas reales, dos corridas con el mismo SHA-256)."""
-    return json.loads((DATOS / "hsg_cn_cuencas_c3_3c.json").read_text(encoding="utf-8"))
+    """Cifras de R4-C3-3d (producir_hsg sobre las cuencas reales, dos corridas con el mismo SHA-256)."""
+    return json.loads((DATOS / "hsg_cn_cuencas_c3_3d.json").read_text(encoding="utf-8"))
 
 
 def _escribir(tmp_path, doc, nombre="tabla.json"):
@@ -79,29 +81,63 @@ def _escribir(tmp_path, doc, nombre="tabla.json"):
 # ---------------------------------------------------------------------------------------------
 # Tabla UCS → HSG (regla de §4.2.2 y decisiones de §7.1)
 
-@pytest.mark.parametrize("uni, grupo, regla, dudoso, sens, n_perfiles", [
-    ("MKA", "B", "5", False, [], 4),             # decisión 3
-    ("AKB", "B", "5b", True, ["C", "D"], 2),     # decisión 10
-    ("MQA", "B", "5b", True, ["C", "D"], 6),     # decisión 10 (7 filas → 6 perfiles)
-    ("MQB", "C", "7", True, ["B", "D"], 1),      # decisión 22 (revisa la 4): 2 filas → 1 perfil
-    ("MQD", "C", "7", True, ["B", "D"], 2),      # decisión 10
-    ("MQE", "C", "7", True, ["B", "D"], 2),      # decisión 10
-    ("MKB", "D", "2", False, [], 2),
-    ("MKD", "D", "3", False, [], 5),             # decisión 1
-    # decisión 24 (unidades que estaban sin asignar)
-    ("AKA", "B", "5b", True, ["C", "D"], 3),
-    ("AKC", "B", "5", False, ["C"], 2),
-    ("AKD", "D", "7c", False, ["C"], 2),
-    ("MKC", "B", "7b", True, ["C", "D"], 2),
-    ("MLA", "B", "5b", False, ["C"], 2),
-    ("MQC", "C", "7", True, ["B", "D"], 3),
-    ("MQF", "D", "3", False, [], 1),
+@pytest.mark.parametrize("uni, grupo, regla, dudoso, sens, n_perfiles, n_bajada, n_subida", [
+    ("MKA", "B", "5", False, [], 4, 0, 4),             # decisión 3
+    ("AKB", "B", "5b", True, ["C", "D"], 2, 0, 2),     # decisión 10
+    ("MQA", "C", "7d", True, ["B", "D"], 6, 3, 2),     # decisión 27 (antes B, regla 5b): 3 de 6 → C
+    ("MQB", "C", "7", True, ["B", "D"], 1, 0, 1),      # decisiones 22 y 28: 2 filas → 1 perfil
+    ("MQD", "C", "7d", True, ["B", "D"], 2, 1, 1),     # decisión 27 (era C por la regla 7)
+    ("MQE", "C", "7d", True, ["B", "D"], 2, 1, 1),     # decisión 27 (era C por la regla 7)
+    ("MKB", "D", "2", False, ["C"], 2, 1, 0),          # decisión 30: bajada 1/2 sin subida → no aplica 7d
+    ("MKD", "D", "7d", False, ["C"], 5, 4, 1),         # decisión 27: 4 de 5 → D con sensibilidad C
+    # decisión 24 (unidades que estaban sin asignar), revisada por la 27 y la 29
+    ("AKA", "C", "7d", True, ["B", "D"], 3, 1, 1),     # 1 de 3 → C (antes B, regla 5b)
+    ("AKC", "B", "5", False, ["C"], 2, 0, 2),
+    ("AKD", "D", "7c", False, ["C"], 2, 2, 0),
+    ("MKC", "B", "7b", True, ["C", "D"], 2, 0, 2),     # decisión 29
+    ("MLA", "C", "7d", True, ["B", "D"], 2, 1, 1),     # 1 de 2 → C (antes B, regla 5b)
+    ("MQC", "C", "7", True, ["B", "D"], 3, 0, 2),
+    ("MQF", "D", "3", False, [], 1, 1, 0),
 ])
-def test_regla_hsg_por_unidad(tabla, uni, grupo, regla, dudoso, sens, n_perfiles):
+def test_regla_hsg_por_unidad(tabla, uni, grupo, regla, dudoso, sens, n_perfiles, n_bajada, n_subida):
     x = hu.ficha_unidad(tabla, uni)
     assert (x["grupo"], x["regla"], x["dudoso"], x["sensibilidad"]) == (grupo, regla, dudoso, sens)
     assert x["decisiones"] and x["atributos"]["taxonomia"]["campo"] == "RES_TAX_UC"
-    assert x["perfiles_distintos"]["n"] == len(x["perfiles_distintos"]["lista"]) == n_perfiles
+    pe = x["perfiles_distintos"]
+    assert pe["n"] == len(pe["lista"]) == n_perfiles
+    assert (pe["n_bajada"], pe["n_subida"]) == (n_bajada, n_subida)
+
+
+def test_decisiones_26_a_30_registradas(tabla):
+    assert tabla["version"] == "1.3"
+    assert {c["decision"] for c in tabla["cambios"] if c["version"] == "1.2"} == {"26", "27", "28", "29"}
+    assert {c["decision"] for c in tabla["cambios"] if c["version"] == "1.3"} == {"30"}
+    assert "7d" in tabla["reglas"] and {"29", "30"} <= set(tabla["componentes"]["decisiones"])
+    assert "evidencia de perfiles > asignación por componente > descripción" in tabla["perfiles"]["precedencia"]
+    assert "28" in hu.ficha_unidad(tabla, "MQB")["decisiones"] and "29" in hu.ficha_unidad(tabla, "MKC")["decisiones"]
+    assert "30" in hu.ficha_unidad(tabla, "MKB")["decisiones"]
+    assert {u for u, x in tabla["unidades"].items() if x["regla"] == "7d"} == {"AKA", "MKD", "MLA", "MQA", "MQD", "MQE"}
+
+
+def test_decision_30_mkb_sin_subida_no_aplica_7d(tabla, tmp_path):
+    """MKB: bajada 1/2 (SA-15, 25-50 cm) y subida 0/2 (SA-14, 50-75 cm). La evidencia no contradice la descripción
+    (Lithic, orgánicos, superficiales): no aplica la regla 7d y rige la regla 2 → D, sensibilidad C, no dudosa."""
+    mkb = hu.ficha_unidad(tabla, "MKB")
+    pe = mkb["perfiles_distintos"]
+    assert (pe["n"], pe["n_bajada"], pe["n_subida"], pe["bajada_mixta"]) == (2, 1, 0, None)
+    assert hu.evidencia_perfiles(pe["lista"])["bajada_mixta"] is None
+    assert hu.bajada_mixta(2, 1, 0) is None and hu.bajada_mixta(2, 1, 1) == "C"    # misma fracción, con subida
+    assert hu.grupo_por_perfiles(mkb) is None
+    assert (mkb["grupo"], mkb["regla"], mkb["dudoso"], mkb["sensibilidad"]) == ("D", "2", False, ["C"])
+    # la tabla de C3-3d (v1.2), con MKB en C por la 7d, ya no carga
+    doc = copy.deepcopy(tabla)
+    doc["unidades"]["MKB"].update(grupo="C", regla="7d", dudoso=True, sensibilidad=["B", "D"])
+    with pytest.raises(hu.HSGUCSError, match=r"MKB.*sin ningún perfil distinto de subida.*decisión 30"):
+        hu.cargar_tabla(_escribir(tmp_path, doc))
+    # con un perfil de subida en lugar de SA-14, la misma fracción sí aplica la 7d → C
+    doc = copy.deepcopy(tabla)
+    doc["unidades"]["MKB"]["perfiles_distintos"]["lista"][0].update(profundidad="Profunda, 100-150 cm")
+    assert hu.evidencia_perfiles(doc["unidades"]["MKB"]["perfiles_distintos"]["lista"])["bajada_mixta"] == "C"
 
 
 def test_zona_urbana_d_con_sensibilidad_c(tabla):
@@ -109,19 +145,21 @@ def test_zona_urbana_d_con_sensibilidad_c(tabla):
     assert (zu["grupo"], zu["regla"], zu["decisiones"], zu["sensibilidad"]) == ("D", "1", ["2"], ["C"])
 
 
-def test_coincide_con_las_tablas_de_c3_0b_salvo_la_decision_22(tabla, res_c3_0b):
-    """Grupo y marca de duda de cada unidad = POMCA_UCS de calcular_c3_0b.py, salvo MQB (decisión 22: B → C).
-    Las unidades nuevas de la decisión 24 no estaban en C3-0b."""
+def test_coincide_con_las_tablas_de_c3_0b_salvo_las_decisiones_22_y_27(tabla, res_c3_0b):
+    """Grupo y marca de duda de cada unidad = POMCA_UCS de calcular_c3_0b.py, salvo MQB (decisión 22: B → C),
+    y MQA (decisión 27: B → C). MKB sigue en D (decisión 30). Las unidades nuevas de la decisión 24 no estaban
+    en C3-0b."""
+    cambios = {"MQB": ("C", True), "MQA": ("C", True)}
     for uni, (g, dudoso, _) in res_c3_0b["hsg_ucs_pomca"].items():
         x = hu.ficha_unidad(tabla, uni)
-        esperado = ("C", True) if uni == "MQB" else (g, dudoso)
-        assert (x["grupo"], x["dudoso"]) == esperado, uni
+        assert (x["grupo"], x["dudoso"]) == cambios.get(uni, (g, dudoso)), uni
     assert set(tabla["unidades"]) - set(res_c3_0b["hsg_ucs_pomca"]) == {"AKA", "AKC", "AKD", "MKC", "MLA", "MQC", "MQF"}
     assert tabla["unidades_sin_asignar"]["lista"] == []
     assert (tabla["zona_urbana"]["grupo"], tabla["zona_urbana"]["sensibilidad"]) == ("D", ["C"])
     esc = {k: v["cambios"] for k, v in tabla["escenarios"].items()}
-    viejos = {k: v for k, v in res_c3_0b["escenarios_suelo"].items() if k not in ("base", "YA_NQ_D", "MQB_C")}
-    assert esc == dict(viejos, MQB_B={"MQB": "B"})
+    viejos = {k: v for k, v in res_c3_0b["escenarios_suelo"].items()
+              if k not in ("base", "YA_NQ_D", "MQB_C", "AKB_MQA_C")}
+    assert esc == dict(viejos, MQB_B={"MQB": "B"}, MQA_B={"MQA": "B"}, AKB_C={"AKB": "C"}, MKD_C={"MKD": "C"})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -131,22 +169,48 @@ def _p(i, dren, prof):
     return {"id": i, "drenaje": dren, "profundidad": prof}
 
 
+def _ev(n, sub, baj, sube_B=False, baja_D=False, mixta=None):
+    return {"n": n, "n_subida": sub, "n_bajada": baj, "sube_B": sube_B, "baja_D": baja_D, "bajada_mixta": mixta}
+
+
+PROF = _p("x", "Bien drenado (B)", "Profunda, 100-150 cm")        # subida
+SUP = _p("y", "Bien drenado (B)", "Superficial, 25-50 cm")        # bajada
+MED = _p("z", "Bien drenado (B)", "Mod. superficial, 50-75 cm")   # ni subida ni bajada
+
+
+def _serie(*tipos):
+    return [dict(t, id=f"p{i}") for i, t in enumerate(tipos)]
+
+
 @pytest.mark.parametrize("perfiles, esperado", [
-    ([_p("a", "Excesivo (E)", "Profunda, 100-150 cm")], {"n": 1, "sube_B": False, "baja_D": False}),  # MQB
+    ([_p("a", "Excesivo (E)", "Profunda, 100-150 cm")], _ev(1, 1, 0)),                                    # MQB
     ([_p("a", "Moderado (M)", "Mod. profunda, 75-100 cm"), _p("b", "moderado Excesivo (mE)", "Profunda, 100-150 cm")],
-     {"n": 2, "sube_B": True, "baja_D": False}),
+     _ev(2, 2, 0, sube_B=True)),
     ([_p("a", "Bien drenado (B)", "Mod. profunda, 75-100 cm"), _p("b", "Bien drenado (B)", "Mod. superficial, 50-75 cm")],
-     {"n": 2, "sube_B": False, "baja_D": False}),                                                       # MQC/SA-09
+     _ev(2, 1, 0)),                                                                                       # MQC/SA-09
     ([_p("a", "Pobre (P)", "Muy superficial, <25cm"), _p("b", "Bien drenado (B)", "Muy superficial, <25cm")],
-     {"n": 2, "sube_B": False, "baja_D": True}),                                                        # AKD
+     _ev(2, 0, 2, baja_D=True)),                                                                          # AKD
     ([_p("a", "Pobre (P)", "Profunda, 100-150 cm"), _p("b", "Bien drenado (B)", "Superficial, 25-50 cm")],
-     {"n": 2, "sube_B": False, "baja_D": True}),                                                        # drenaje pobre
+     _ev(2, 0, 2, baja_D=True)),                                                                          # drenaje pobre
+    ([_p("a", "muy pobre (mP)", "Profunda, 100-150 cm"), _p("b", "Pantanoso (Pa)", "Profunda, 100-150 cm")],
+     _ev(2, 0, 2, baja_D=True)),                                       # códigos reales de Dom_DreSuelo (decisión 26)
+    ([_p("a", "Imperfecto (I)", "Profunda, 100-150 cm"), _p("b", "Imperfecto (I)", "Profunda, 100-150 cm")],
+     _ev(2, 0, 0)),                                                    # imperfecto: ni bien drenado ni pobre
     ([_p("a", "Bien drenado (B)", "Superficial, 25-50 cm"), _p("b", "Bien drenado (B)", "Mod. superficial, 50-75 cm")],
-     {"n": 2, "sube_B": False, "baja_D": False}),                                                       # MKB
-    ([_p("a", "Bien drenado (B)", "Muy superficial, <25cm"), _p("b", "Bien drenado (B)", "Profunda, 100-150 cm"),
-      _p("c", "Bien drenado (B)", "Superficial, 25-50 cm")], {"n": 3, "sube_B": False, "baja_D": False}),  # no todos
+     _ev(2, 0, 1)),                                                    # MKB: 1/2 sin subida → no aplica (decisión 30)
+    (_serie(SUP, SUP, MED), _ev(3, 0, 2)),                             # 2/3 sin subida → no aplica (decisión 30)
+    (_serie(SUP, PROF), _ev(2, 1, 1, mixta="C")),                      # 1/2 con subida → C
+    # regla 7d (decisión 27): fracción de bajada en [1/3, 2/3) → C; en [2/3, 1) → D; < 1/3 → nada
+    (_serie(SUP, PROF, SUP), _ev(3, 1, 2, mixta="D")),                                                    # 2/3 → D
+    (_serie(SUP, PROF, MED), _ev(3, 1, 1, mixta="C")),                                                    # 1/3 → C (AKA)
+    (_serie(SUP, SUP, SUP, PROF, PROF, MED), _ev(6, 2, 3, mixta="C")),                                    # 3/6 (MQA)
+    (_serie(SUP, SUP, SUP, SUP, PROF), _ev(5, 1, 4, mixta="D")),                                          # 4/5 (MKD)
+    (_serie(SUP, PROF, PROF, MED), _ev(4, 2, 1)),                                                         # 1/4 < 1/3
+    (_serie(SUP, SUP, PROF, PROF, MED, MED), _ev(6, 2, 2, mixta="C")),                                    # 2/6 = 1/3
+    (_serie(SUP, SUP, SUP, SUP, PROF, MED), _ev(6, 1, 4, mixta="D")),                                     # 4/6 = 2/3
+    (_serie(SUP), _ev(1, 0, 1)),                                                                          # 1 perfil: no
 ])
-def test_evidencia_de_perfiles_simetrica(perfiles, esperado):
+def test_evidencia_de_perfiles_simetrica_y_mixta(perfiles, esperado):
     assert hu.evidencia_perfiles(perfiles) == esperado
 
 
@@ -225,11 +289,29 @@ def test_escenarios_y_advertencia_de_componente_dominante(tabla):
     assert hu.distribucion(tabla, "MQB", "typic dystrudepts humic dystrudepts")[0] == {"C": 1.0}
     assert hu.distribucion(tabla, "MQB", "typic dystrudepts humic dystrudepts",
                            hu.escenario(tabla, "MQB_B"))[0] == {"B": 1.0}
-    # decisión 24: AKD (aquentic → C como mínimo) queda en D; MKC: el componente dominante lítico pasa a D
+    # decisión 27: MQA pasa a C; MQA_B recupera la asignación anterior
+    assert hu.distribucion(tabla, "MQA", "typic hapludands tipic dystrudepts")[0] == {"C": 1.0}
+    assert hu.distribucion(tabla, "MQA", "typic hapludands tipic dystrudepts",
+                           hu.escenario(tabla, "MQA_B"))[0] == {"B": 1.0}
+    # decisión 24: AKD (aquentic → C como mínimo) queda en D
     assert hu.distribucion(tabla, "AKD", "aquentic dystrudepts")[0] == {"D": 1.0}
-    assert hu.distribucion(tabla, "MKC", "lithic hapludands tipic haplfibrist")[0] == {"D": 1.0}
+    # decisión 29: la evidencia de perfiles prevalece sobre el componente dominante lítico (MKC)
+    lit = "lithic hapludands tipic haplfibrist"
+    assert hu.distribucion(tabla, "MKC", lit) == (
+        {"B": 1.0}, "POMCA MKC: sin PORCENTAJE; componente dominante 'lithic hapludands' → D; "
+                    "prevalece la evidencia de perfiles distintos → B (decisión 29)")
+    # decisión 30: en MKB la evidencia no contradice la descripción; rige el componente lítico (D) y no es dudosa
+    assert hu.distribucion(tabla, "MKB", lit) == (
+        {"D": 1.0}, "POMCA MKB: sin PORCENTAJE; componente dominante 'lithic hapludands' → D")
+    assert hu.distribucion(tabla, "MKB", lit, hu.escenario(tabla, "dudosos_B"))[0] == {"D": 1.0}
+    # sin evidencia de perfiles que decida, el componente sigue mandando (decisión 11)
+    sin_ev = copy.deepcopy(tabla)
+    sin_ev["unidades"]["MKC"]["perfiles_distintos"].update(sube_B=False)
+    assert hu.distribucion(sin_ev, "MKC", lit)[0] == {"D": 1.0}
     with pytest.raises(hu.HSGUCSError, match="escenario de sensibilidad desconocido"):
         hu.escenario(tabla, "MQB_C")         # sustituido por MQB_B (decisión 22)
+    with pytest.raises(hu.HSGUCSError, match="escenario de sensibilidad desconocido"):
+        hu.escenario(tabla, "AKB_MQA_C")     # sustituido por AKB_C y MQA_B (decisión 27)
     with pytest.raises(hu.HSGUCSError, match="escenario de sensibilidad desconocido"):
         hu.escenario(tabla, "YA_NQ_D")       # IGAC: no es fuente dentro del POMCA
 
@@ -263,6 +345,17 @@ def test_tabla_editada_sin_hash_se_rechaza(tabla, tmp_path):
     (lambda d: d["unidades"]["AKC"].update(grupo="C", regla="7", dudoso=True, sensibilidad=["B", "D"]),
      "cumple la regla 7b"),
     (lambda d: d["unidades"]["MKA"].pop("perfiles_distintos"), "faltan perfiles_distintos"),
+    # decisión 27: regla 7d recalculada al cargar
+    (lambda d: d["unidades"]["MQA"].update(grupo="B", regla="5b", sensibilidad=["C", "D"]), "cumple la regla 7d"),
+    (lambda d: d["unidades"]["MQD"].update(regla="7"), "cumple la regla 7d"),
+    (lambda d: d["unidades"]["MKD"].update(sensibilidad=[]), "exige sensibilidad C"),
+    (lambda d: d["unidades"]["MQC"].update(regla="7d"), "regla 7d sin 2"),
+    (lambda d: d["unidades"]["MQA"]["perfiles_distintos"].update(n_bajada=2), "evidencia de perfiles declarada"),
+    (lambda d: d["unidades"]["MQA"]["perfiles_distintos"].update(bajada_mixta=None), "evidencia de perfiles declarada"),
+    # decisión 30: 7d sin perfiles de subida
+    (lambda d: d["unidades"]["MKB"].update(grupo="C", regla="7d", dudoso=True, sensibilidad=["B", "D"]),
+     "sin ningún perfil distinto de subida"),
+    (lambda d: d["unidades"]["MKB"]["perfiles_distintos"].update(bajada_mixta="C"), "evidencia de perfiles declarada"),
 ])
 def test_tabla_invalida_se_rechaza(tabla, tmp_path, mutar, mensaje):
     doc = copy.deepcopy(tabla)
@@ -290,7 +383,7 @@ def test_fixture_de_cuencas_es_la_linea_base(piezas):
     assert piezas["suelo_sha256"]["tabla_gdb"] == "a0000023e"
 
 
-def test_cifras_de_referencia_c3_3c(ref, tabla, piezas):
+def test_cifras_de_referencia_c3_3d(ref, tabla, piezas):
     """El archivo de referencia es de la tabla vigente y de las mismas cuencas que el fixture de piezas."""
     assert ref["tablas"]["HF_HSG_UCS"] == {"version": tabla["version"], "sha256_contenido": tabla["sha256_contenido"]}
     for k in CUENCAS:
@@ -298,21 +391,26 @@ def test_cifras_de_referencia_c3_3c(ref, tabla, piezas):
         assert ref["cuencas"][k]["estado"] == "provisional"
 
 
-@pytest.mark.parametrize("cuenca, cn", [("IGUANA", 68.82), ("V1", 67.39), ("V2", 68.11)])
-def test_reproduce_cn_vigente(piezas, tabla, cat, mapeo, res_c3_0b, ref, cuenca, cn):
-    """CN vigente de C3-3c (decisión 22). La Iguana no cambia; V1 y V2 = la sensibilidad MQB = C de C3-0b."""
-    r = ph.calcular_cn(piezas[cuenca]["piezas"], tabla, cat, mapeo)
+@pytest.mark.parametrize("cuenca, cn, cn_c3_3c", [("IGUANA", 69.15, 68.82), ("V1", 67.39, 67.39), ("V2", 68.11, 68.11)])
+def test_reproduce_cn_vigente(piezas, tabla, cat, mapeo, res_c3_0b, ref, cuenca, cn, cn_c3_3c):
+    """CN vigente de C3-3d (decisiones 22-30). La Iguana sube por MQA en C (decisión 27; MKB sigue en D por la
+    30); V1 y V2 no cambian frente a C3-3c (= la sensibilidad MQB = C de C3-0b)."""
+    p = piezas[cuenca]["piezas"]
+    r = ph.calcular_cn(p, tabla, cat, mapeo)
     assert ph._r(r["cn"]) == cn == ref["cuencas"][cuenca]["cn"]
     assert ph._r(r["cn"], 4) == ref["cuencas"][cuenca]["cn_4d"]
-    assert cn == (res_c3_0b[cuenca]["POMCA"]["cn_base"] if cuenca == "IGUANA" else res_c3_0b[cuenca]["POMCA"]["cn_MQB_C"])
+    # antes de la decisión 27 (MQA = B) = la cifra de C3-3c
+    assert ph._r(ph.calcular_cn(p, tabla, cat, mapeo, {"MQA": "B"})["cn"]) == cn_c3_3c
+    assert cn_c3_3c == (res_c3_0b[cuenca]["POMCA"]["cn_base"] if cuenca == "IGUANA"
+                        else res_c3_0b[cuenca]["POMCA"]["cn_MQB_C"])
     assert {g: ph._r(v) for g, v in r["hsg_pct"].items()} == ref["cuencas"][cuenca]["hsg_pct_area_cruzada"]
     cruce = r["area_m2"] / piezas[cuenca]["area_cuenca_m2"] * 100
     assert ph._r(cruce) == res_c3_0b[cuenca]["POMCA"]["cruce_cubre_pct"]
 
 
-def test_distribucion_de_grupos_c3_3c(piezas, tabla, cat, mapeo):
-    """POMCA, grupo B: La Iguana 90,0 % (sin cambio); V1 45,4 % y V2 75,5 % (MQB pasa a C, decisión 22)."""
-    for k, b in zip(CUENCAS, (90.0, 45.4, 75.5)):
+def test_distribucion_de_grupos_c3_3d(piezas, tabla, cat, mapeo):
+    """POMCA, grupo B: La Iguana 86,6 % (MQA pasa a C, decisión 27); V1 45,4 % y V2 75,5 % (sin cambio)."""
+    for k, b in zip(CUENCAS, (86.6, 45.4, 75.5)):
         assert ph.calcular_cn(piezas[k]["piezas"], tabla, cat, mapeo)["hsg_pct"]["B"] == pytest.approx(b, abs=0.1)
 
 
@@ -322,9 +420,10 @@ def test_reproduce_sensibilidades(piezas, tabla, cat, mapeo, res_c3_0b, ref, cue
     base = ph.calcular_cn(p, tabla, cat, mapeo)["cn"]
     obtenido = {s["id"]: s["cn"] for s in ph.sensibilidades(p, tabla, cat, mapeo, base)}
     assert obtenido == ref["cuencas"][cuenca]["sensibilidades"]
-    # MQB = B reproduce la base de C3-0b; los escenarios de dudosos no cambian (MQB era y sigue siendo dudosa)
     c3_0b = res_c3_0b[cuenca]["POMCA"]
-    assert obtenido["MQB_B"] == c3_0b["cn_base"]
+    # La base de C3-0b: en La Iguana es MQA = B; en V1 y V2, MQB = B
+    assert obtenido["MQA_B" if cuenca == "IGUANA" else "MQB_B"] == c3_0b["cn_base"]
+    # los escenarios de dudosos no cambian (MQA y MQB eran y siguen siendo dudosas; MKB no lo es, decisión 30)
     for k in ("dudosos_B", "dudosos_C", "dudosos_D"):
         assert obtenido[k] == c3_0b["cn_" + k], k
 
@@ -333,16 +432,22 @@ def test_advertencias_de_componente_dominante(piezas, tabla, cat, mapeo, res_c3_
     adv = set()
     for k in CUENCAS:
         adv |= set(ph.calcular_cn(piezas[k]["piezas"], tabla, cat, mapeo)["advertencias"])
-    # las de C3-0b, con MQB en C (decisión 22)
-    esperado = {a.replace("'typic dystrudepts' → B", "'typic dystrudepts' → C") if a.startswith("POMCA MQB:") else a
-                for a in res_c3_0b["advertencias"]}
-    assert "POMCA MQB: sin PORCENTAJE; componente dominante 'typic dystrudepts' → C" in esperado
+    # las de C3-0b, con MQB en C (decisión 22) y MQA en C (decisión 27); MKB igual (decisión 30)
+    cambio = {
+        "POMCA MQB:": ("'typic dystrudepts' → B", "'typic dystrudepts' → C"),
+        "POMCA MQA:": ("'typic hapludands' → B", "'typic hapludands' → C"),
+    }
+    esperado = set()
+    for a in res_c3_0b["advertencias"]:
+        viejo, nuevo = cambio.get(a[:len("POMCA MQB:")], ("", ""))
+        esperado.add(a.replace(viejo, nuevo) if viejo else a)
+    assert "POMCA MQA: sin PORCENTAJE; componente dominante 'typic hapludands' → C" in esperado
     assert adv == esperado
 
 
 def test_cifras_del_documento_con_un_decimal(piezas, tabla, cat, mapeo):
-    """Diagnóstico §4.2.4: dudosos todo B / C / D, tal como están escritas (no cambian con la decisión 22:
-    MQB era y sigue siendo dudosa)."""
+    """Diagnóstico §4.2.4: dudosos todo B / C / D, tal como están escritas (no cambian: MQA y MQB eran y siguen
+    siendo dudosas, y MKB no es dudosa, decisión 30)."""
     esperado = {"IGUANA": (68.82, 70.82, 71.77), "V1": (61.28, 67.39, 70.26), "V2": (66.31, 68.11, 68.95)}
     for k, v in esperado.items():
         p = piezas[k]["piezas"]
@@ -485,7 +590,8 @@ def test_producir_y_escribir_reproducible(tmp_path, tabla, cat, mapeo, fuentes):
     assert out["fuentes"]["suelo"]["campos_no_leidos"] == ["CL_HIDROL"]
     assert out["fuentes"]["suelo"]["etiqueta"] == "POMCA 1:25.000"
     assert set(out["tablas"]) == {"HF_CN_CATALOGO_TR55", "HF_CN_MAPEO_CORINE_N3", "HF_HSG_UCS"}
-    assert {s["id"] for s in out["sensibilidades"]} >= {"ZU_C", "MQB_B", "dudosos_B", "dudosos_C", "dudosos_D",
+    assert {s["id"] for s in out["sensibilidades"]} >= {"ZU_C", "MQB_B", "MQA_B", "AKB_C", "MKD_C",
+                                                       "dudosos_B", "dudosos_C", "dudosos_D",
                                                        "mosaicos_primero70", "mosaicos_ultimo70",
                                                        "afloramientos_suelo_desnudo"}
     assert any("decisión 7" in a for a in out["advertencias"])

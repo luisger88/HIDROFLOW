@@ -1,7 +1,9 @@
 """producir_hsg.py — HSG por polígono del POMCA y CN ponderado por cuenca (R4-C3-3).
 
-Unidad C3-3 de docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §8 (con 8a-8d) y decisiones 1-25 de §7.1
-(C3-3c: tabla HF_HSG_UCS v1.1, decisiones 22 y 24; admisibilidad documental, decisión 23).
+Unidad C3-3 de docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §8 (con 8a-8d) y decisiones 1-30 de §7.1
+(C3-3c: tabla HF_HSG_UCS v1.1, decisiones 22 y 24; admisibilidad documental, decisión 23. C3-3d: tabla
+HF_HSG_UCS v1.3, decisiones 26-30: regla 7d de evidencia mixta y precedencia de los perfiles sobre los
+componentes, en hsg_ucs; la lógica de este módulo no cambia).
 Sustituye, para C3, al script SoilGrids de §2.2 (D:\\HidroFlow\\…\\producir_hsg.py, sin versionar).
 
 Para una cuenca (cuenca.geojson de HF-GEO):

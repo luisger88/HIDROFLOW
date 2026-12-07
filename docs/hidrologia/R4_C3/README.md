@@ -90,8 +90,8 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\v
 
 | Cifra (C3-0b) | Clave en `resultados_c3_0b.json` |
 |---|---|
-| CN AMVA × POMCA 68,82 / 61,75 / 66,56 (C3-0b, con `MQB` = B; **ya no es la vigente**: desde C3-3c es la sensibilidad `MQB` = B) | `<cuenca>.POMCA.cn_base` |
-| CN AMVA × POMCA **68,82 / 67,39 / 68,11** (vigente desde C3-3c, decisión 22: `MQB` = C; provisional, decisión 7) | `<cuenca>.POMCA.cn_MQB_C` (las cifras de C3-3c salen de `hf_geo.producir_hsg`, ver abajo) |
+| CN AMVA × POMCA 68,82 / 61,75 / 66,56 (C3-0b, con `MQB` = B; **ya no es la vigente**: en V1 y V2 es la sensibilidad `MQB` = B desde C3-3c, y en La Iguana la sensibilidad `MQA` = B desde C3-3d) | `<cuenca>.POMCA.cn_base` |
+| CN AMVA × POMCA 68,82 / 67,39 / 68,11 (C3-3c, decisión 22: `MQB` = C; **ya no es la vigente en La Iguana**: desde C3-3d es 69,15) | `<cuenca>.POMCA.cn_MQB_C` (las cifras de C3-3c y C3-3d salen de `hf_geo.producir_hsg`, ver abajo) |
 | CN AMVA × IGAC 73,21 / 71,90 / 69,42 (contraste) | `<cuenca>.IGAC.cn_base` |
 | Sensibilidades de suelo | `cn_ZU_C`, `cn_MQB_C`, `cn_AKB_MQA_C`, `cn_YA_NQ_D`, `cn_dudosos_B`, `cn_dudosos_C`, `cn_dudosos_D` |
 | Sensibilidades de cobertura | `cn_mosaicos_primero70`, `cn_mosaicos_ultimo70`, `cn_afloramientos_suelo_desnudo` |
@@ -101,7 +101,7 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; python -I "$t\v
 | Catálogo, mapeo N3, tablas UCS y escenarios | `catalogo`, `n3_a_filas`, `hsg_ucs_pomca`, `hsg_ucs_igac`, `escenarios_suelo` |
 | % del dominio IDF cubierto (POMCA 80,4 %, IGAC 100 %) | `unidades_suelo.json` → `<fuente>.dominio_idf_cubierto_pct` |
 
-### C3-3c (decisiones 22-25: HSG con perfiles distintos y CN provisional)
+### C3-3c y C3-3d (decisiones 22-30: HSG con perfiles distintos, evidencia mixta y CN provisional)
 
 Con las cuencas del paso 1 en `$t\cuencas`, desde `07_TOOLBOX` (la GDB y la capa AMVA se verifican por SHA-256 antes de leerlas):
 
@@ -109,7 +109,17 @@ Con las cuencas del paso 1 en `$t\cuencas`, desde `07_TOOLBOX` (la GDB y la capa
 Set-Location D:\HidroFlow-R0\07_TOOLBOX; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; $env:HIDROFLOW_DATA_ROOT='D:\HidroFlow\01_DEM_HIDRO'; foreach ($c in 'IGUANA','V1','V2') { python -m hf_geo.producir_hsg --cuenca "$t\cuencas\$c\geojson\cuenca.geojson" --out "$t\hsg\$c" }
 ```
 
-Comparar con `07_TOOLBOX/hf_geo/tests/datos/hsg_cn_cuencas_c3_3c.json` (CN, grupos, unidades, sensibilidades y SHA-256 de `hsg_cn.json` y `hsg_cuenca.geojson`; iguales en dos corridas). CN **68,82 / 67,39 / 68,11**. La tabla `HF_HSG_UCS` v1.1 trae el recuento de perfiles distintos de cada unidad (`perfiles_distintos`), tomado de `salidas/c3_3b/ficha_unidades_pomca.json` → `recuento_por_unidad_todas`; `python -m hf_geo.hsg_ucs` lo imprime.
+Comparar con `07_TOOLBOX/hf_geo/tests/datos/hsg_cn_cuencas_c3_3d.json` (CN, grupos, unidades, sensibilidades y SHA-256 de `hsg_cn.json` y `hsg_cuenca.geojson`; iguales en dos corridas). CN vigente (C3-3d, `HF_HSG_UCS` v1.3) **69,15 / 67,39 / 68,11**; con la v1.1 (C3-3c) era 68,82 / 67,39 / 68,11. SHA-256 de `hsg_cn.json`: `b6a0c852…ccc203be` / `1295946e…a34a26f8` / `c2d05cee…4e2ef3ce`.
+
+La tabla `HF_HSG_UCS` v1.3 trae, por unidad, los perfiles distintos (`perfiles_distintos`, tomados de `salidas/c3_3b/ficha_unidades_pomca.json` → `recuento_por_unidad_todas`) y la evidencia que el validador recalcula al cargar: `n`, `n_subida`, `n_bajada`, `sube_B` (regla 7b), `baja_D` (regla 7c) y `bajada_mixta` (regla 7d, decisión 27; solo con al menos un perfil de subida y uno de bajada, decisión 30). `python -m hf_geo.hsg_ucs` imprime el grupo, la regla y la fracción de bajada y subida de cada unidad.
+
+| Cifra (C3-3d) | Clave |
+|---|---|
+| CN por cuenca (2 y 4 decimales) | `hsg_cn.json` → `cn`, `cn_4d` |
+| Grupos (% del área cruzada) | `hsg_pct_area_cruzada` |
+| Unidades de suelo con grupo, regla, decisiones, dudoso y sensibilidad | `unidades_suelo` |
+| Sensibilidades (ZU = C, `MQB` = B, `MQA` = B, `AKB` = C, `MKD` = C, dudosos B / C / D, mosaicos, afloramientos, industriales) | `sensibilidades` |
+| Advertencia de componente dominante (con la precedencia de la decisión 29 cuando la evidencia de perfiles decide) | `advertencias` |
 
 ### C3-3b (unidades POMCA sin decisión y SIATA)
 
