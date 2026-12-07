@@ -21,6 +21,7 @@ PROJECT_ROOT = Path(os.environ.get('HIDROFLOW_ROOT') or Path(__file__).resolve()
 EVIDENCE_ROOT = Path(os.environ.get('HIDROFLOW_EVIDENCE_ROOT') or PROJECT_ROOT / '10_LOGS' / 'HF_EVIDENCE')
 HF_GEO_DIR = PROJECT_ROOT / '07_TOOLBOX' / 'hf_geo'
 HF_HYDRO_CLI = PROJECT_ROOT / '01_APP' / 'HIDROFLOW' / 'proxy' / 'hf_hydro_cli.cjs'
+IDF_ESTACIONES = PROJECT_ROOT / '01_APP' / 'HIDROFLOW' / 'proxy' / 'idf_estaciones.cjs'
 EXPEDIENTE_BUILDER = PROJECT_ROOT / '07_TOOLBOX' / 'HF_EXPEDIENTE_BUILDER_V1.py'
 PYTHON_EXE = sys.executable
 NODE_EXE = 'node'
@@ -274,8 +275,32 @@ def _run(cmd, cwd=None, description=''):
         return False, duration
 
 
+class EstacionIDFError(Exception):
+    """Estación IDF ausente o desconocida (R4-C2a)."""
+
+
+def validar_estacion(estacion):
+    """R4-C2a: la estación IDF es obligatoria y debe existir (sin default ni herencia).
+
+    Delega en idf_estaciones.cjs (misma tabla, procedencia y mensaje que HF-HYDRO y
+    el proxy). Devuelve el dict de la estación resuelta; lanza EstacionIDFError con
+    la lista de estaciones disponibles si falta o es desconocida.
+    """
+    r = subprocess.run([NODE_EXE, str(IDF_ESTACIONES), '--validar', estacion or ''],
+                       capture_output=True, text=True, encoding='utf-8', timeout=60)
+    if r.returncode != 0:
+        raise EstacionIDFError((r.stderr or r.stdout).strip())
+    return json.loads(r.stdout)
+
+
 def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estacion=None, pdf=False):
     """Pipeline completo: HF-GEO → HF-HYDRO → HF-INTEGRATION."""
+    # R4-C2a: validar la estación antes de HF-GEO para fallar pronto.
+    est_info = validar_estacion(estacion)
+    print(f'  Estación IDF (usuario): {est_info["nombre"]} · procedencia {est_info["procedencia"]}')
+    for adv in est_info.get('advertencias', []):
+        print(f'  ADVERTENCIA IDF: {adv}')
+
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
@@ -361,19 +386,8 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
     if not parametros_json.exists():
         print('  [HF-HYDRO] SKIP — parametros.json no encontrado')
     else:
-        # HF-ESTACION-IMPL-001 (TAREA 2/3): propagación de la estación adoptada.
-        # Precedencia: (1) --estacion explícito → (2) ContratoCuenca del caso de salida
-        # (estación adoptada gobierna) → (3) fallback: HF-HYDRO usa su default SAN CRISTOBAL.
-        estacion_efectiva = estacion
-        if not estacion_efectiva and contrato_json.exists():
-            try:
-                previo = json.loads(contrato_json.read_text(encoding='utf-8'))
-                est_prev = previo.get('hidrogramas', {}).get('estacion_idf')
-                if est_prev:
-                    estacion_efectiva = est_prev
-                    print(f'  Estación IDF adoptada (ContratoCuenca previo): {est_prev}')
-            except Exception:
-                pass
+        # R4-C2a: la estación es la que impuso el usuario en ESTA corrida
+        # (validada al inicio); no se hereda del ContratoCuenca previo.
         cmd_hydro = [
             NODE_EXE, str(HF_HYDRO_CLI),
             '--entrada', str(parametros_json),
@@ -381,11 +395,8 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=88, amc='II', impermeable=15, estac
             '--cn', str(cn),
             '--amc', amc,
             '--impermeable', str(impermeable),
+            '--estacion', str(estacion),
         ]
-        if estacion_efectiva:
-            cmd_hydro += ['--estacion', str(estacion_efectiva)]
-        else:
-            print('  [HF-HYDRO] Sin estación adoptada: usará su fallback default (SAN CRISTOBAL)')
         ok2, d2 = _run(cmd_hydro, description='HF-HYDRO')
         ok_all = ok_all and ok2
 
@@ -457,7 +468,9 @@ def main():
     cmd_run.add_argument('--cn', type=float, default=88, help='CN base (default: 88)')
     cmd_run.add_argument('--amc', default='II', choices=['I', 'II', 'III'], help='AMC (default: II)')
     cmd_run.add_argument('--impermeable', type=float, default=15, help='% impermeable (default: 15)')
-    cmd_run.add_argument('--estacion', default=None, help='Estación IDF (default: HF-HYDRO usa SAN CRISTOBAL)')
+    cmd_run.add_argument('--estacion', default=None,
+                         help='Estación IDF (obligatoria, R4-C2a: sin valor por defecto; '
+                              'sin ella el CLI termina con error y la lista de estaciones)')
     cmd_run.add_argument('--pdf', action='store_true', help='Generar PDF del expediente')
 
     cmd_pdf = sub.add_parser('pdf', help='Convertir expediente.md a PDF')
@@ -477,8 +490,12 @@ def main():
         sys.exit(0 if ok else 1)
 
     if args.comando == 'run':
-        ok = run_hidroflow(args.dem, args.lon, args.lat, args.out,
-                           args.cn, args.amc, args.impermeable, args.estacion, args.pdf)
+        try:
+            ok = run_hidroflow(args.dem, args.lon, args.lat, args.out,
+                               args.cn, args.amc, args.impermeable, args.estacion, args.pdf)
+        except EstacionIDFError as e:
+            print(f'ERROR: {e}', file=sys.stderr)
+            sys.exit(2)
         sys.exit(0 if ok else 1)
 
 

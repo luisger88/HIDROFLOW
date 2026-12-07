@@ -113,8 +113,10 @@ Notas:
 
 Comando de la línea base (de `R2_M0_LINEA_BASE.md`, con las variables anteriores):
 ```powershell
-& $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\R2_M5\run" --cn 88 --amc II --impermeable 15
+& $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\R2_M5\run" --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL"
 ```
+
+> **Estación IDF obligatoria desde R4-C2a:** sin `--estacion` el CLI termina con código 2 y la lista de estaciones. La red oficial (fuente EPM 2025 cotejada) y la ponderación por Thiessen quedan pendientes en R4-C2b.
 
 ---
 
@@ -155,12 +157,13 @@ $dataRoot = if ($env:HIDROFLOW_DATA_ROOT) { $env:HIDROFLOW_DATA_ROOT } else { Jo
 
 ## 5. Huellas de referencia que deben conservarse
 
-Cualquier cambio de variables o de valores por defecto debe reproducir exactamente estas huellas (entradas de `caso_real_001`: lon −75.5852, lat 6.2624, DEM Copernicus GLO30, CN 88, AMC II, 15 % impermeable). Hashes normalizados con `docs/reproducibilidad/R2_M0/r2_hash.py`.
+Cualquier cambio de variables o de valores por defecto debe reproducir exactamente estas huellas (entradas de `caso_real_001`: lon −75.5852, lat 6.2624, DEM Copernicus GLO30, CN 88, AMC II, 15 % impermeable, estación SAN CRISTOBAL). Hashes normalizados con `docs/reproducibilidad/R2_M0/r2_hash.py`.
 
 | Huella | Valor de referencia | Origen |
 |---|---|---|
 | `parametros.json` (SHA-256 normalizado, sin `geojson`) | `09a1b921…5707ab` (`09a1b921269b82d11d5c6f07e87253485f5f7e02cbfa2d99b379c9a5fd5707ab`) | `R2_M0_LINEA_BASE.md` §3 |
-| `ContratoCuenca.json` (SHA-256 normalizado, sin `fecha` ni `entrada_hf_geo`) | `5b69104a…72ceab` (`5b69104a6bf33d7b07431df19a943369a848e676ec55230417750ac20772ceab`) | `HITO_H1_RECUPERACION_MOTOR.md` |
+| `ContratoCuenca.json` (SHA-256 normalizado, sin `fecha` ni `entrada_hf_geo`), desde R4-C2a | `aa41ff62…1ffb17` (`aa41ff62405cf7ffe51e752e6c766ff891a447a6a2621b3e8ec46b3c861ffb17`) | R4-C2a (`10_LOGS\R4_C2a`): añade `hidrogramas.criterio_estacion`, `estacion`, `procedencia_estacion`, `advertencias_estacion` |
+| `ContratoCuenca.json` normalizado y además sin esos 4 campos de R4-C2a | `5b69104a…72ceab` (`5b69104a6bf33d7b07431df19a943369a848e676ec55230417750ac20772ceab`) | `HITO_H1_RECUPERACION_MOTOR.md` (referencia histórica) |
 | Lcp_div | **15,6665 km** | `HITO_H1…` / `D1_D2_DIAGNOSTICO.md` |
 | Tc | **96,3 min** (promedio de 7 métodos) | ídem |
 | Q2.33 | **136,9 m³/s** | ídem |

@@ -111,8 +111,10 @@ Esperado:
 ## 5. Caso de control `caso_real_001` por CLI (≈ 50 s la primera vez, ≈ 30 s después)
 
 ```powershell
-& $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\control\run_cli" --cn 88 --amc II --impermeable 15
+& $env:HIDROFLOW_PYTHON "$env:HIDROFLOW_ROOT\07_TOOLBOX\hidroflow_cli.py" run --dem "$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif" --lon -75.5852 --lat 6.2624 --out "$env:HIDROFLOW_ROOT\10_LOGS\control\run_cli" --cn 88 --amc II --impermeable 15 --estacion "SAN CRISTOBAL"
 ```
+
+> **Estación IDF obligatoria desde R4-C2a.** Sin `--estacion` (o con un nombre desconocido) el CLI termina con código 2 y la lista de estaciones con su procedencia. La red oficial de estaciones (fuente EPM 2025 cotejada) y la ponderación por Thiessen quedan pendientes en R4-C2b.
 
 Debe terminar con `HIDROFLOW COMPLETADO` y código 0. La consola imprime `Lcp: 16.61 km`: es la Lcp de la cuenca, **no** Lcp_div.
 
@@ -135,7 +137,8 @@ Si la carpeta no tiene `ContratoCuenca.json`, el script imprime el hash de `para
 | Huella | Valor |
 |---|---|
 | `parametros.json` normalizado | `09a1b921269b82d11d5c6f07e87253485f5f7e02cbfa2d99b379c9a5fd5707ab` |
-| `ContratoCuenca.json` normalizado | `5b69104a6bf33d7b07431df19a943369a848e676ec55230417750ac20772ceab` |
+| `ContratoCuenca.json` normalizado (desde R4-C2a) | `aa41ff62405cf7ffe51e752e6c766ff891a447a6a2621b3e8ec46b3c861ffb17` |
+| `ContratoCuenca.json` normalizado sin los campos de R4-C2a (`hidrogramas.criterio_estacion`, `estacion`, `procedencia_estacion`, `advertencias_estacion`) | `5b69104a6bf33d7b07431df19a943369a848e676ec55230417750ac20772ceab` (referencia histórica H1) |
 | `geojson/cuenca.geojson` (SHA-256, 16 primeros) | `61E290D6CA6B2707` |
 | `geojson/cauce_ppal.geojson` (SHA-256, 16 primeros) | `3223BA08FF7CC18E` |
 | Lcp_div (`hf_geo/lcp_div.json` → `valor_km`) | 15.6665 km |
@@ -163,11 +166,13 @@ node proxy/express-server.js
 En otra consola, con las mismas variables:
 
 ```powershell
-$body = @{lon=-75.5852;lat=6.2624;mdt="$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif";out="$env:HIDROFLOW_ROOT\10_LOGS\control\run_proxy";cn=88;amc='II';impermeable=15} | ConvertTo-Json
+$body = @{lon=-75.5852;lat=6.2624;mdt="$env:HIDROFLOW_DATA_ROOT\00_BASE\DEM_Copernicus_GLO30_Aburra.tif";out="$env:HIDROFLOW_ROOT\10_LOGS\control\run_proxy";cn=88;amc='II';impermeable=15;estacion='SAN CRISTOBAL'} | ConvertTo-Json
 Invoke-RestMethod http://localhost:4000/api/caso/ejecutar -Method Post -ContentType 'application/json' -Body $body -TimeoutSec 400
 ```
 
 Esperado: `ok: true`, `status: completado` (≈ 30 s) y las huellas de §5.2 sobre `run_proxy\hf_geo`. El aviso "PDF físico no generado" es normal sin wkhtmltopdf ni LaTeX. Detenga el servidor con Ctrl+C.
+
+> **Estación IDF obligatoria desde R4-C2a.** Sin `estacion` en la petición (o con un nombre desconocido) el proxy responde **HTTP 400** (`status: entrada_invalida`) con la lista de estaciones y su procedencia. La red oficial y Thiessen quedan pendientes en R4-C2b.
 
 ## 7. Auditoría M7 (opcional)
 

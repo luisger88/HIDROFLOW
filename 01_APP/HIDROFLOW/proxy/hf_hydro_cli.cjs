@@ -10,28 +10,10 @@ const fs = require('fs');
 const path = require('path');
 
 // ═══════════════════════════════════════════════════════
-// IDF — ESTACIONES EPM (19 estaciones, Valle de Aburra)
+// IDF — ESTACIONES EPM: tabla, procedencia y regla de selección en
+// idf_estaciones.cjs (R4-C2a: estación explícita, sin valor por defecto).
 // ═══════════════════════════════════════════════════════
-const ESTACIONES_EPM = {
-  "SAN CRISTOBAL": {codigo:"2701046",lat:6.2814,lon:-75.6363,alt:1890,fuente:"PDF",
-    params:{"2.33":{k:53.8109,n:0.9272,c:0.4},"5":{k:62.6125,n:0.9396,c:0.4},"10":{k:69.7680,n:0.9476,c:0.4},"25":{k:78.7968,n:0.9556,c:0.4},"50":{k:85.4885,n:0.9606,c:0.4},"100":{k:92.1268,n:0.9648,c:0.4}}},
-  "SAN ANTONIO DE PRADO":{codigo:"2701038",lat:6.1851,lon:-75.6600,alt:2000,fuente:"PDF",
-    params:{"2.33":{k:54.0898,n:0.9012,c:0.4},"5":{k:63.3234,n:0.8946,c:0.4},"10":{k:70.8343,n:0.8905,c:0.4},"25":{k:80.3161,n:0.8864,c:0.4},"50":{k:87.3459,n:0.8840,c:0.4},"100":{k:94.3211,n:0.8819,c:0.4}}},
-  "MEDELLIN":{codigo:"2701517",lat:6.2530,lon:-75.5686,alt:1491,fuente:"PDF",
-    params:{"2.33":{k:46.4859,n:0.9644,c:0.4},"5":{k:55.1623,n:0.9767,c:0.4},"10":{k:62.2186,n:0.9843,c:0.4},"25":{k:71.1259,n:0.9918,c:0.4},"50":{k:77.7297,n:0.9962,c:0.4},"100":{k:84.2820,n:1.0000,c:0.4}}},
-  "AYURA":{codigo:"2701093",lat:6.1657,lon:-75.5659,alt:1750,fuente:"PDF",
-    params:{"2.33":{k:45.2947,n:0.9370,c:0.4},"5":{k:54.8433,n:0.9612,c:0.4},"10":{k:62.6277,n:0.9763,c:0.4},"25":{k:72.4701,n:0.9914,c:0.4},"50":{k:79.7758,n:1.0005,c:0.4},"100":{k:87.0304,n:1.0082,c:0.4}}},
-  "CALDAS":{codigo:"2701036",lat:6.0530,lon:-75.6278,alt:1930,fuente:"PDF",
-    params:{"2.33":{k:55.1908,n:0.9454,c:0.4},"5":{k:63.5724,n:0.9302,c:0.4},"10":{k:70.3848,n:0.9207,c:0.4},"25":{k:78.9803,n:0.9113,c:0.4},"50":{k:85.3502,n:0.9056,c:0.4},"100":{k:91.6695,n:0.9007,c:0.4}}},
-  "CHORRILLOS":{codigo:"--",lat:6.270,lon:-75.590,alt:1900,fuente:"PDF",
-    params:{"2.33":{k:51.4450,n:0.9544,c:0.4},"5":{k:59.8108,n:0.9572,c:0.4},"10":{k:66.6249,n:0.9591,c:0.4},"25":{k:75.2346,n:0.9611,c:0.4},"50":{k:81.6221,n:0.9624,c:0.4},"100":{k:87.9625,n:0.9634,c:0.4}}},
-  "VILLA HERMOSA":{codigo:"2701045",lat:6.2570,lon:-75.5475,alt:1690,fuente:"PDF",
-    params:{"2.33":{k:44.7082,n:0.9447,c:0.4},"5":{k:51.3948,n:0.9485,c:0.4},"10":{k:56.8290,n:0.9509,c:0.4},"25":{k:63.6847,n:0.9533,c:0.4},"50":{k:68.7650,n:0.9548,c:0.4},"100":{k:73.8041,n:0.9560,c:0.4}}},
-  "CUCARACHO":{codigo:"2701114",lat:6.2838,lon:-75.6079,alt:1830,fuente:"REF",
-    params:{"2.33":{k:53.17,n:0.938,c:0.4},"5":{k:62.57,n:0.947,c:0.4},"10":{k:70.20,n:0.953,c:0.4},"25":{k:79.82,n:0.959,c:0.4},"50":{k:86.95,n:0.963,c:0.4},"100":{k:94.01,n:0.965,c:0.4}}},
-  "NIQUIA":{codigo:"2701076",lat:6.3463,lon:-75.5459,alt:1439,fuente:"REF",
-    params:{"2.33":{k:52.08,n:0.938,c:0.4},"5":{k:60.70,n:0.948,c:0.4},"10":{k:67.74,n:0.955,c:0.4},"25":{k:76.62,n:0.961,c:0.4},"50":{k:83.22,n:0.966,c:0.4},"100":{k:89.77,n:0.969,c:0.4}}},
-};
+const { resolverEstacion, EstacionIDFError } = require('./idf_estaciones.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
@@ -157,9 +139,15 @@ async function main() {
   const cnBaseInput = parseFloat(getArg('cn', '88'));
   const amcInput = getArg('amc', 'II');
   const pctImpInput = parseFloat(getArg('impermeable', '15'));
-  const estacionNombre = getArg('estacion', 'SAN CRISTOBAL');
   const dtMin = parseInt(getArg('dt', '5'));
   const durH = parseFloat(getArg('duracion', '3'));
+
+  // ── Estacion IDF (R4-C2a): explícita; sin estación o nombre desconocido → error ──
+  // Se resuelve antes de cualquier cálculo para fallar pronto.
+  const estacion = resolverEstacion(getArg('estacion', null));
+  const estacionNombre = estacion.nombre;
+  const est = estacion.est;
+  for (const a of estacion.advertencias) console.log(`  ADVERTENCIA IDF: ${a}`);
 
   // ── Cargar parametros HF-GEO ──
   const geoRaw = JSON.parse(fs.readFileSync(entradaPath, 'utf-8'));
@@ -213,12 +201,6 @@ async function main() {
   const metodosTc = {};
   for (const r of tcList) if (r.min != null) metodosTc[r.m] = +r.min.toFixed(3);
   const tcH = tcSummary.promedio_h;
-
-  // ── Estacion IDF ──
-  const est = ESTACIONES_EPM[estacionNombre] || ESTACIONES_EPM["SAN CRISTOBAL"];
-  if (!ESTACIONES_EPM[estacionNombre]) {
-    console.log(`  Estacion '${estacionNombre}' no encontrada. Usando SAN CRISTOBAL.`);
-  }
 
   // ── Calcular hidrogramas por Tr ──
   const Trs = [2.33, 5, 10, 25, 50, 100];
@@ -290,6 +272,11 @@ async function main() {
     hidrogramas: {
       distribucion_temporal: 'EPM_Q1',
       duracion_h: durH, dt_min: dtMin, estacion_idf: estacionNombre,
+      // R4-C2a: trazabilidad de la estación (impuesta por el usuario).
+      criterio_estacion: 'usuario',
+      estacion: { nombre: estacionNombre, entrada: estacion.entrada, codigo: estacion.codigo, nota: estacion.nota },
+      procedencia_estacion: estacion.procedencia,
+      advertencias_estacion: estacion.advertencias,
       principal: hidrogramaPrincipal,
       resumen: resumenHidrogramas,
     },
@@ -300,7 +287,7 @@ async function main() {
   console.log(`ContratoCuenca generado: ${salidaPath}`);
   console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo}`);
   console.log(`  Tc: ${tcSummary.promedio_min} min (promedio de ${tcSummary.n} metodos)`);
-  console.log(`  IDF: ${estacionNombre} (${est.fuente})`);
+  console.log(`  IDF: ${estacionNombre} (${est.fuente}) · procedencia ${estacion.procedencia} · criterio: usuario`);
   console.log(`  HU: SCS — Tp=${hidrogramaPrincipal.Tp_min} min`);
   console.log(`  Hidrogramas calculados para Tr = ${Trs.join(', ')}:`);
   for (const r of resumenHidrogramas) {
@@ -332,7 +319,7 @@ async function main() {
     cnBase: cnBaseInput, cnAjustado: cnBaseInput, cnEfectivo,
     amc: amcInput, pctImp: pctImpInput, retencion,
     tcList, tcSummary, metodosTc,
-    estacionNombre, est, dtMin, durH,
+    estacionNombre, est, procedenciaEstacion: estacion.procedencia, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
     geoRaw, salidaPath,
   });
@@ -392,7 +379,7 @@ function construirDecisionTree(d) {
     area, lcp, hmax, hmin, cotaMayor, cotaMenor, pendCuencaPct,
     cnBase, cnAjustado, cnEfectivo, amc, pctImp, retencion,
     tcList, tcSummary, metodosTc,
-    estacionNombre, est, dtMin, durH,
+    estacionNombre, est, procedenciaEstacion, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
     geoRaw, salidaPath,
   } = d;
@@ -483,21 +470,21 @@ function construirDecisionTree(d) {
   resultados.push({
     resultado: 'IDF',
     descripcion: 'Intensidad de lluvia de diseño (k/(c+d)^n)',
-    valor: { estacion: estacionNombre, fuente: est?.fuente ?? null, codigo: est?.codigo ?? null },
+    valor: { estacion: estacionNombre, fuente: est?.fuente ?? null, codigo: est?.codigo ?? null, procedencia: procedenciaEstacion ?? null },
     unidad: 'mm/h',
     metodosConsiderados: [
-      { id: 'idf_epm', nombre: 'IDF EPM (k-n-c por Tr)', competencia: 'principal', estado: 'ejecutado', restricciones: ['Solo estaciones con parámetros k/n/c'], evidencia: 'ESTACIONES_EPM + idfI' },
+      { id: 'idf_epm', nombre: 'IDF EPM (k-n-c por Tr)', competencia: 'principal', estado: 'ejecutado', restricciones: ['Solo estaciones con parámetros k/n/c'], evidencia: 'idf_estaciones.cjs (ESTACIONES_EPM) + idfI' },
       { id: 'idf_ponderada', nombre: 'IDF Ponderada (IDW/Thiessen/Altitudinal)', competencia: 'condicionada', estado: 'considerado_no_ejecutado_en_caso', restricciones: ['Ponderación formal pendiente (ModInfluencia); no alimenta el cálculo oficial'], evidencia: 'ModInfluencia (HidroFlow.jsx) — no ligado al caso' },
     ],
-    criterioAdopcion: `Estación adoptada por precedencia (--estacion → ContratoCuenca previo → SAN CRISTOBAL). Adoptada: ${estacionNombre}`,
+    criterioAdopcion: `Estación impuesta por el usuario (--estacion; R4-C2a, sin valor por defecto ni herencia). Adoptada: ${estacionNombre} (procedencia ${procedenciaEstacion})`,
     metodoAdoptado: `IDF EPM · ${estacionNombre}`,
     porQueEste: `La estación ${estacionNombre} se adoptó como fuente IDF del caso (curva k-n-c EPM).`,
     porQueNoOtros: 'La IDF ponderada (IDW/Thiessen/Altitudinal) no se adoptó porque la ponderación multi-estación formal está pendiente (ponderacion_formal_pendiente) y no alimenta el cálculo oficial del caso.',
     competencia: 'IDF EPM (principal)',
     restricciones: ['Solo estaciones parametrizadas con k-n-c participan', 'Estaciones REF son estimadas'],
     justificacion: `IDF de ${estacionNombre} (fuente ${est?.fuente ?? 'desconocida'})`,
-    evidencia: 'ContratoCuenca.json → hidrogramas.estacion_idf',
-    fuentes: ['hf_hydro_cli.cjs → --estacion + ESTACIONES_EPM', 'ContratoCuenca.json (hidrogramas.estacion_idf)'],
+    evidencia: 'ContratoCuenca.json → hidrogramas.estacion_idf, criterio_estacion, procedencia_estacion',
+    fuentes: ['hf_hydro_cli.cjs → --estacion + idf_estaciones.cjs', 'ContratoCuenca.json (hidrogramas.estacion_idf)'],
   });
 
   // 4. Distribución temporal
@@ -716,4 +703,7 @@ function construirDecisionTree(d) {
   };
 }
 
-main().catch(e => { console.error('Error:', e.message); process.exit(1); });
+main().catch(e => {
+  console.error('Error:', e.message);
+  process.exit(e instanceof EstacionIDFError ? 2 : 1);
+});

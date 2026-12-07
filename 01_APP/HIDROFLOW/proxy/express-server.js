@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 import { createRequire } from 'module'
 const require = createRequire(import.meta.url)
 const geo = require('./hf_geo_bridge.cjs')
+const idfEstaciones = require('./idf_estaciones.cjs')
 const app = express()
 app.use(cors())
 app.use(express.json())
@@ -495,11 +496,18 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       return tryRespond({ ok: false, status: 'entrada_invalida', artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [`amc inválido: ${amcVal} (permitido I|II|III)`] });
     }
 
-    // HF-STATE-003 / HF-ESTACION-IMPL-001: estación IDF.
-    // Precedencia: (1) estación explícita de la UI → (2) ContratoCuenca del CASO de salida
-    // (estación adoptada gobierna HF-HYDRO) → (3) fallback: HF-HYDRO default (SAN CRISTOBAL).
+    // R4-C2a: estación IDF obligatoria en la petición (sin default ni herencia del
+    // ContratoCuenca previo). Ausente o desconocida → 400 con la lista de estaciones.
+    let estacionInfo;
+    try {
+      estacionInfo = idfEstaciones.resolverEstacion(estacion);
+    } catch (e) {
+      const esEntrada = e instanceof idfEstaciones.EstacionIDFError && e.codigo !== 'IDF_GOBERNADA_INCONSISTENTE';
+      const status = esEntrada ? 'entrada_invalida' : 'idf_gobernada_inconsistente';
+      return res.status(esEntrada ? 400 : 500).json({ ok: false, status, codigo: e.codigo ?? null, artifacts: [], report: null, outputDir: null, durationMs: 0, messages: [], warnings: [], errors: [e.message] });
+    }
     const casoActivoEjec = leerCasoActivo();
-    let estacionVal = String(estacion ?? '').trim() || null;
+    const estacionVal = estacionInfo.nombre;
 
     // Directorio de salida aislado, reutilizando la convención existente salida_<caso>.
     // Sin execution_id formal (decisión congelada): se usa el patrón de directorio ya usado por HidroFlow.
@@ -514,18 +522,8 @@ app.post('/api/caso/ejecutar', async (req, res) => {
         ? path.resolve(baseToolbox, normalizarOut(casoActivoEjec.out))
         : `${baseToolbox}/salida_caso_ejecutar_${Date.now()}`);
 
-    // HF-ESTACION-IMPL-001 (TAREA 2): si no vino estación explícita, resolverla desde el
-    // ContratoCuenca del CASO de salida (estación adoptada gobierna HF-HYDRO).
-    if (!estacionVal) {
-      const contratoCasoPath = path.join(outDir, 'hf_geo', 'ContratoCuenca.json');
-      try {
-        if (fs.existsSync(contratoCasoPath)) {
-          const contratoCaso = JSON.parse(fs.readFileSync(contratoCasoPath, 'utf8'));
-          estacionVal = contratoCaso?.hidrogramas?.estacion_idf ?? null;
-        }
-      } catch (_) { estacionVal = null; }
-    }
-    if (estacionVal) messages.push(`Estación IDF: ${estacionVal} (gobernada por el CASO ACTIVO / ContratoCuenca)`);
+    messages.push(`Estación IDF: ${estacionVal} (impuesta por el usuario · procedencia ${estacionInfo.procedencia})`);
+    for (const a of estacionInfo.advertencias) warnings.push(`ADVERTENCIA IDF: ${a}`);
 
     // HF-OUTLET-CABLEADO-001: heredar el DRENAJE ADOPTADO al caso de ejecución.
     // El `run` escribe en <out>/hf_geo; si el caso raíz tiene outlet_adoptado.shp,
@@ -576,7 +574,9 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       },
       ejecucion: {
         outputDir: outDir,
-        estacion_idf: estacionVal ?? null,
+        estacion_idf: estacionVal,
+        criterio_estacion: 'usuario',
+        procedencia_estacion: estacionInfo.procedencia,
       },
     };
     try {
@@ -599,7 +599,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       '--amc', amcVal,
       '--impermeable', String(impermeableVal),
     ];
-    if (estacionVal) args.push('--estacion', estacionVal);
+    args.push('--estacion', estacionVal);
     if (pdf === true) args.push('--pdf');
 
     messages.push('Ejecutando hidroflow_cli.py run (FASES: HF-GEO → HF-HYDRO → HF-EXPEDIENTE)...');
