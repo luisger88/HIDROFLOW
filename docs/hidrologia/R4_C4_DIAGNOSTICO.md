@@ -310,7 +310,7 @@ Propuesta de numeración continua con R4-C3 (decisiones 1-31).
 | # | Decisión | Implementación |
 |---|---|---|
 | 36 | **HU adimensional curvilíneo de NEH-630 cap. 16** (`NEH630_cap16_Hydrographs.pdf`, SHA-256 verificado contra el manifiesto), transcrito desde el PDF a una tabla gobernada versionada (`sha256_contenido`, tabla y página citadas, SHA-256 del PDF, script `build_*` que la regenera byte a byte), con el factor de pico y la relación Tp/Tc del documento (ecuación y página citadas). Una sola implementación, la que usa el motor | R4-C4-2 (§8.6) |
-| 38 | **Distribución temporal EPM:** tabla de GT-AS-004 con interpolación lineal en lugar del polinomio ajustado, **solo si el documento está en disco con SHA-256**; si no, se mantiene el polinomio y queda pendiente | R4-C4-2: **pendiente** (el documento no está; §8.6) |
+| 38 | **Distribución temporal EPM:** tabla de GT-AS-004 con interpolación lineal en lugar del polinomio ajustado, **solo si el documento está en disco con SHA-256**; si no, se mantiene el polinomio y queda pendiente | R4-C4-2: pendiente (el documento no estaba; §8.6). **R4-C4-3: implementada** (§8.7) |
 | 39 | **D fuera del rango de duraciones de la IDF:** en la sensibilidad se advierte, se extrapola y se marca el resultado; en el diseño (D = Tc fuera de rango), advertencia fuerte en las salidas y en `ContratoCuenca` | R4-C4-2 |
 | 40 | **Δt > 0,133·Tc impuesto por el usuario:** advertencia, no error | R4-C4-2 (ya era el comportamiento provisional de R4-C4-1) |
 | 41 | **Sensibilidad ARC en cada corrida**, con la D y el Δt de diseño, para los 6 Tr | Ya en R4-C4-1 (`tormenta_diseno.json → arc.sensibilidad`) |
@@ -510,3 +510,60 @@ Con el HU de NEH-630, D = Tc es el máximo en los 12 casos de CN 88 (2 estacione
 **Pruebas.** `proxy/tests/hu_richardson_c4_2.test.cjs` (16; una es HTTP): tabla HU contra 18 filas del PDF y columna t/Tp completa, copia literal del dato gobernado y su alteración, área bajo el HU (tabla: factor 483,4 ± 0,5; HU discreto: 1 mm exacto con factor de normalización a ±0,5 % de 1), factor de pico (ec. 16A-6) y Tp (ec. 16A-7/16A-9), Richardson (orden 2 exacto, orden 3 limitado a 2, oscilación, divergencia), convergencia que converge antes que el criterio entre pasos y que llega al piso (`no_convergido` con error estimado; caso oscilante), decisiones 39 y 40, y seis de integración con `hf_hydro_cli.cjs` (`--hu legado --hietograma polinomio` reproduce los Q de control con el contrato sin campos nuevos; HU por defecto con origen declarado; `--hietograma tabla` y `--hu` inválido → código 2; D = 400 min → advertencia fuerte en `ContratoCuenca`; Richardson por defecto; dato HU alterado → falla, salvo con `--hu legado`) y HTTP (`hu`/`hietograma` inválidos o no disponibles → 400). `hf_geo/tests/test_hu_neh630.py` (5): hash y fuente, valores del PDF, área de la tabla, tabla incompleta → error y el builder reproduce el archivo desde el PDF byte a byte.
 
 **Estado del repositorio.** Sin commit. Solo lectura en `D:\HidroFlow` y `01_DEM_HIDRO` (PDF del cap. 16, manifiesto, DEM y capas de C3). Las corridas quedaron en una carpeta temporal fuera del repo (`HIDROFLOW_EVIDENCE_ROOT` también allí).
+
+### 8.7 R4-C4-3 (implementación de la decisión 38)
+
+**Documento fuente.** `D:\HidroFlow\01_DEM_HIDRO\NORMAS_EPM_GT_AS_004\GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf` (solo lectura; 1 473 211 bytes; 19 páginas). Identidad: **EPM GT-AS-004, Versión 1, Revisión 0 (2026-01-07, Creación), según el cuadro «Control de cambios» de la portada (página 1 del PDF); SHA-256 `2da7006cdb192201267e8eec8acbefb3c2b78994fc95a2d8a2006def27b66eb1`**, igual al de `MANIFIESTO_SHA256.csv` de la misma carpeta. Observación: el nombre del archivo dice «RevA»; la identidad del documento la fija el SHA-256, no el nombre. (El manifiesto está en `01_DEM_HIDRO`, de solo lectura: no se modificó. En el repo no hay otro manifiesto de fuentes; la identidad queda en el dato gobernado con el mismo texto.)
+
+| Elemento | Cita |
+|---|---|
+| "Tabla 4. Distribución temporal adimensional para lluvias – Primer Cuartil" (Tiempo (%), Precipitación Acumulada (%); 21 filas, T = 0…100 de 5 en 5) | Numeral 3.3 "Distribución temporal de la lluvia", página 7 de 19 (página 7 del PDF); las filas T = 45, 50 y 100 % siguen en la página 8 |
+| Ecuación 2: P = 3.820399E−8·T⁵ − 1.104784E−5·T⁴ + 1.278006E−3·T³ − 7.958462E−2·T² + 3.400981·T | Misma página 7. El texto dice que la distribución "se puede estimar con la Ecuación 2": es el ajuste polinómico de la misma tabla |
+
+**Origen de los valores en el código antes de esta unidad.** La tabla 4 ya estaba copiada a mano, sin trazabilidad: `01_APP/HIDROFLOW/proxy/hf_hydro_cli.cjs:72-77` (`DIST_TEMPORAL_Q1`, sin uso con EPM_Q1), `src/HidroFlow.jsx:120-125` (app) y `src/services/hietogramaMotor.ts:5-8` (`EPM_Q1_CUM`, usada por `src/dominio/calcHietograma.ts`). El polinomio `distPolyQ1` (`hf_hydro_cli.cjs:79-81`; `HidroFlow.jsx:127`) es la Ecuación 2 del documento, coeficiente por coeficiente: un ajuste de esa misma tabla. Los 21 valores del PDF coinciden con `DIST_TEMPORAL_Q1`.
+
+**Polinomio frente a tabla** (tabla con interpolación lineal; malla de 0,0001·D y los 21 nodos): error máximo **2,2817 puntos porcentuales en 0,05·D** (tabla 17,45 %, polinomio 15,17 %; es también el peor nodo). En T = D el polinomio acumula 99,5138 %: la tormenta pierde el 0,49 % de P. Se registra en cada corrida (`tormenta_diseno.json → hietograma.decision_38.polinomio_frente_a_tabla`).
+
+**Implementación.**
+- Dato gobernado `07_TOOLBOX/datos_gobernados/HF_DIST_EPM_GT_AS_004_T4.json` (v1.0, `sha256_contenido` `76418252…12f428d`): las 21 filas (P en centésimas de punto porcentual enteras), los coeficientes de la Ecuación 2 como texto, fuente (documento, control de cambios y su página, identidad, observación del nombre, numeral, tabla, páginas, SHA-256 del PDF y del manifiesto). Lo genera `build_dist_epm_gt_as_004.py` **leyendo el PDF** (pymupdf, palabras con coordenadas): comprueba SHA-256, código y título, autoría EPM, control de cambios (Versión 1, Revisión 0, 2026-01-07), numeral 3.3 y título de la tabla; extrae las dos columnas de las páginas 7 y 8 y comprueba T = 0…100, P(0) = 0, P(100) = 100,00, P creciente y dos decimales.
+- Implementación única: `01_APP/HIDROFLOW/src/dominio/distEpmGtAs004.js` (`porcentajeAcumuladoTabla`, interpolación lineal, P(T ≤ 0) = 0, P(T ≥ 100) = 100; `porcentajeAcumuladoPolinomio`, la misma expresión que el antiguo `distPolyQ1`; `fraccionesBloque`; `compararPolinomioTabla`). La usan `hf_hydro_cli.cjs` (se eliminaron `DIST_TEMPORAL_Q1`, `distPolyQ1` e `interpDist`), `calcHietograma.ts` (EPM_Q1 = tabla con interpolación lineal) y `hietogramaMotor.ts` (`EPM_Q1_CUM` derivada del módulo). `proxy/dist_gobernado.cjs` verifica en cada corrida que tabla y coeficientes del módulo son los del dato gobernado; si no, la corrida falla (`ERROR: DISTRIBUCION:`, código 1), con cualquiera de los dos métodos.
+- **Método por defecto: `--hietograma tabla`** (`origen: "por_defecto_decision_38"`; `ContratoCuenca.hidrogramas.distribucion_temporal = "EPM_GT_AS_004_T4"`). **`--hietograma polinomio` solo explícito** (`distribucion_temporal = "EPM_Q1"`, como antes, y advertencia "Hietograma por polinomio impuesto"). Igual en `hidroflow_cli.py run --hietograma tabla|polinomio` y en `POST /api/caso/ejecutar` (`hietograma`; otro valor → 400 `HIETOGRAMA_INVALIDO`). Desaparece `HIETOGRAMA_NO_DISPONIBLE`.
+- Pendiente fuera del alcance: `src/HidroFlow.jsx:120-127` (app) conserva su propia copia de la tabla y del polinomio y usa el polinomio para EPM_Q1.
+
+**Regresión** (`caso_real_001`, corrida completa: `hidroflow_cli.py run … --cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL" --duracion 180 --dt 5 --hu legado --hietograma polinomio`):
+
+| Huella | Referencia (VARIABLES §5) | R4-C4-3 | |
+|---|---|---|---|
+| `parametros.json` normalizado | `09a1b921…5707ab` | `09a1b921…5707ab` | igual |
+| `ContratoCuenca.json` normalizado | `587e2824…432f38` | `587e2824…432f38` | igual |
+| Q2,33 / Q5 / Q10 / Q25 / Q50 / Q100 | 136,91 / 169,88 / 197,66 / 233,49 / 260,76 / 288,17 | 136,906781 / 169,884093 / 197,662301 / 233,493151 / 260,762517 / 288,16849 | iguales |
+
+Además, `--hietograma polinomio` con los demás métodos de diseño reproduce la huella informativa de R4-C4-2 (`5659ce8a…82dba8`) y sus Q.
+
+**La Iguana con los métodos de diseño** (D = Tc = 96,298 min; Δt por Richardson; HU NEH-630; hietograma tabla; ARC II; Qp en m³/s):
+
+| Caso | Δt final (min) | Q2,33 | Q5 | Q10 | Q25 | Q50 | Q100 | Error Richardson |
+|---|---|---|---|---|---|---|---|---|
+| CN 88 / 15 %, SAN CRISTOBAL | 1,504656 | 168,72 | 211,90 | 248,16 | 295,11 | 330,62 | 366,30 | 0,56 % |
+| CN 88 / 15 %, Thiessen | 1,504656 | 168,71 | 213,05 | 250,30 | 298,55 | 335,05 | 371,72 | 0,54 % |
+| CN de C3 69,1476 (provisional, aceptado), Thiessen | 1,504656 | 32,69 | 51,84 | 69,59 | 94,46 | 114,50 | 135,60 | 0,57 % |
+| CN de C3, SAN CRISTOBAL | 1,504656 | 32,70 | 51,32 | 68,53 | 92,62 | 112,02 | 132,43 | 0,67 % |
+
+Historial de Δt (Qp100; p observado y error de Richardson): CN 88 SAN CRISTOBAL 351,01 → 359,31 → 364,04 (p 0,81; 1,69 %) → **366,30 (p 1,07; 0,56 %)**; CN 88 Thiessen 356,25 → 364,66 → 369,46 (1,70 %) → **371,72 (0,54 %)**; C3 Thiessen 131,46 → 133,44 → 134,87 (2,60 %) → **135,60 (0,57 %)**; C3 SAN CRISTOBAL 128,39 → 130,34 → 131,69 (2,29 %) → **132,43 (0,67 %)**. Converge en el mismo paso que con el polinomio (Δt = Tc/64).
+
+**Tabla frente a polinomio con todo lo demás igual** (tabla − polinomio, m³/s y %):
+
+| Caso | Q2,33 | Q5 | Q10 | Q25 | Q50 | Q100 |
+|---|---|---|---|---|---|---|
+| CN 88, SAN CRISTOBAL | +0,35 (+0,21 %) | +0,29 (+0,14 %) | +0,23 (+0,09 %) | +0,14 (+0,05 %) | +0,07 (+0,02 %) | −0,01 (−0,00 %) |
+| CN 88, Thiessen | +0,35 (+0,21 %) | +0,28 (+0,13 %) | +0,22 (+0,09 %) | +0,12 (+0,04 %) | +0,07 (+0,02 %) | −0,04 (−0,01 %) |
+| C3, Thiessen | +0,42 (+1,29 %) | +0,47 (+0,92 %) | +0,50 (+0,72 %) | +0,54 (+0,57 %) | +0,59 (+0,52 %) | +0,65 (+0,48 %) |
+| C3, SAN CRISTOBAL | +0,42 (+1,29 %) | +0,47 (+0,92 %) | +0,50 (+0,74 %) | +0,53 (+0,58 %) | +0,58 (+0,52 %) | +0,64 (+0,48 %) |
+
+La tabla reparte el 100 % de P (Pe100 CN 88 SAN CRISTOBAL: 48,75 frente a 48,41 mm) y concentra más lluvia al principio (17,45 % frente a 15,17 % en 0,05·D). Con CN 88 el efecto en Qp es pequeño y en Q100 se compensa (≤ 0,01 %); con el CN de C3, más sensible a P, sube entre 0,5 % y 1,3 %.
+
+**Huella informativa de diseño (no de control).** `caso_real_001` con `--cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL"` y los métodos por defecto: `ContratoCuenca.json` normalizado `8da55daf…17e8a8` (`8da55daf660cf2945cae9e5b35568556f837b964f20d9a07c316a664f217e8a8`). Sustituye a `5659ce8a…` (R4-C4-2). La de control sigue siendo la de §5. La de diseño definitiva queda pendiente de la regla de Tc (decisión 42).
+
+**Pruebas.** `proxy/tests/dist_epm_c4_3.test.cjs` (8): tabla contra los 21 valores del PDF y la Ecuación 2, copia literal del dato gobernado (hash, filas, identidad) y su alteración, interpolación lineal y recorte, suma de las fracciones de bloque = 1 (n = 1…1000), polinomio idéntico al antiguo `distPolyQ1` y comparación (2,2817 en 0,05·D), y dos de integración con `hf_hydro_cli.cjs` (tabla por defecto con origen y fuente; polinomio explícito; misma P total; `huff` → código 2; dato alterado → código 1). `proxy/tests/hu_richardson_c4_2.test.cjs` actualizado (decisión 38 `implementada`; el contraste del HU fija `--hietograma polinomio`; ya no existe `HIETOGRAMA_NO_DISPONIBLE`). `hf_geo/tests/test_dist_epm_gt_as_004.py` (5): hash, fuente e identidad, valores del PDF y Ecuación 2, suma = 1 (y el polinomio no), extracción incompleta → error, y el builder reproduce el archivo desde el PDF byte a byte.
+
+**Estado del repositorio.** Sin commit. Solo lectura en `D:\HidroFlow` y `01_DEM_HIDRO`. Corridas en una carpeta temporal fuera del repo.

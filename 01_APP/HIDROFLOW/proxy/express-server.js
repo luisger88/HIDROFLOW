@@ -546,20 +546,16 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     if (duracionVal !== null && dtVal !== null && !tormentaC4.esMultiplo(duracionVal, dtVal)) {
       return errorTormenta(`D = ${duracionVal} min no es múltiplo de Δt = ${dtVal} min (C4: D múltiplo de Δt)`, 'D_NO_MULTIPLO_DT');
     }
-    // R4-C4-2: HU e hietograma, opcionales y explícitos. Sin hu → NEH-630 cap. 16 (decisión 36); "legado"
-    // reproduce el HU anterior. Hietograma: solo "polinomio" (decisión 38 pendiente: la tabla de GT-AS-004
-    // exige el documento en disco con SHA-256). La regla completa la aplica hf_hydro_cli.cjs.
+    // R4-C4-2/3: HU e hietograma, opcionales y explícitos. Sin hu → NEH-630 cap. 16 (decisión 36); "legado"
+    // reproduce el HU anterior. Sin hietograma → tabla 4 de EPM GT-AS-004 (decisión 38); "polinomio" reproduce
+    // la distribución anterior (EPM_Q1). La regla completa la aplica hf_hydro_cli.cjs.
     const huVal = hay(hu) ? String(hu).trim().toLowerCase() : null;
     const hietVal = hay(hietograma) ? String(hietograma).trim().toLowerCase() : null;
     if (huVal !== null && !['neh630', 'legado'].includes(huVal)) {
       return errorTormenta(`hu inválido: ${hu} (permitido neh630 | legado)`, 'HU_INVALIDO');
     }
-    if (hietVal === 'tabla') {
-      return errorTormenta('hietograma "tabla" no está disponible: la decisión 38 exige el documento GT-AS-004 (tabla 4) en disco '
-        + 'y registrado con SHA-256, y no está. Use "polinomio".', 'HIETOGRAMA_NO_DISPONIBLE');
-    }
-    if (hietVal !== null && hietVal !== 'polinomio') {
-      return errorTormenta(`hietograma inválido: ${hietograma} (permitido polinomio)`, 'HIETOGRAMA_INVALIDO');
+    if (hietVal !== null && !['tabla', 'polinomio'].includes(hietVal)) {
+      return errorTormenta(`hietograma inválido: ${hietograma} (permitido tabla | polinomio)`, 'HIETOGRAMA_INVALIDO');
     }
 
     // R4-C2b-2: estación IDF opcional (sin herencia del ContratoCuenca previo).

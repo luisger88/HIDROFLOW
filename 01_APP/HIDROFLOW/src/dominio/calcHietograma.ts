@@ -8,6 +8,9 @@ import {
   HUFF_Q3_CUM,
   HUFF_Q4_CUM
 } from "../services/hietogramaMotor"; // ya lo creaste
+// R4-C4-3 (decisión 38): EPM_Q1 = tabla 4 de EPM GT-AS-004 (Versión 1, Revisión 0; SHA-256 2da7006c…27b66eb1)
+// con interpolación lineal, la misma implementación que usa el motor (hf_hydro_cli.cjs).
+import { porcentajeAcumuladoTabla } from "./distEpmGtAs004.js";
 
 function assertDtDivide(d_min: number, dt_min: number) {
   if (d_min % dt_min !== 0) {
@@ -94,7 +97,9 @@ export function calcHietograma(
 
   // 3) Interpolación acumulada a nSteps
   const nSteps = Math.round(d_min / dt_min);
-  const Pacum_pct = interpAcumPercent(pickCurve(distribucion), nSteps);
+  const Pacum_pct = (distribucion ?? "EPM_Q1") === "EPM_Q1"
+    ? Array.from({ length: nSteps + 1 }, (_, i) => porcentajeAcumuladoTabla((100 * i) / nSteps))
+    : interpAcumPercent(pickCurve(distribucion), nSteps);
 
   // 4) Serie por bloques + normalización
   const serie = construirSerie(Pacum_pct, P_total, dt_min);

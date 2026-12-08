@@ -5,12 +5,15 @@
  *   node hf_hydro_cli.cjs --entrada parametros.json --salida ContratoCuenca.json
  *     (--cn 88 --impermeable 15 | --cn-json cn.json [--aceptar-cn-provisional]) [--amc II]
  *     (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
- *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min] [--hu neh630|legado] [--hietograma polinomio]
+ *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min] [--hu neh630|legado] [--hietograma tabla|polinomio]
  *
- * R4-C4-2 (decisiones 36, 38, 39, 40 y 43): HU adimensional de NEH-630 cap. 16 (tabla 16-1, dato
- * gobernado HF_HU_NEH630_T16_1) por defecto; el HU anterior solo con --hu legado. Hietograma: solo el
- * polinomio EPM_Q1 (la tabla de GT-AS-004 no está en disco: decisión 38 pendiente); --hietograma
- * polinomio lo pide de forma explícita. Convergencia de Δt por extrapolación de Richardson (≤ 1 %).
+ * R4-C4-3 (decisión 38): hietograma por defecto = tabla 4 de EPM GT-AS-004 con interpolación lineal (dato
+ * gobernado HF_DIST_EPM_GT_AS_004_T4, src/dominio/distEpmGtAs004.js); el polinomio EPM_Q1 (Ecuación 2 del
+ * mismo documento) solo con --hietograma polinomio.
+ *
+ * R4-C4-2 (decisiones 36, 39, 40 y 43): HU adimensional de NEH-630 cap. 16 (tabla 16-1, dato
+ * gobernado HF_HU_NEH630_T16_1) por defecto; el HU anterior solo con --hu legado. Convergencia de Δt por
+ * extrapolación de Richardson (≤ 1 %).
  * D de diseño fuera del rango de la IDF → advertencia fuerte (también en ContratoCuenca).
  *
  * R4-C4-1 (decisiones 33, 34, 35 y 37): sin D ni Δt por defecto ocultos. Por defecto D = Tc y Δt por
@@ -36,6 +39,7 @@ const { CNError, resolverCN, registroOrigen } = require('./cn_origen.cjs');
 const tormenta = require('./tormenta_c4.cjs');
 const { verificarTablaARC, ARCGobernadoError } = require('./arc_gobernado.cjs');
 const { verificarTablaHU, HUGobernadoError } = require('./hu_gobernado.cjs');
+const { verificarTablaDist, DistGobernadoError } = require('./dist_gobernado.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
@@ -67,38 +71,19 @@ function idfPonderada(componentes, d_min, Tr) {
 }
 
 // ═══════════════════════════════════════════════════════
-// DISTRIBUCION TEMPORAL EPM_Q1
-// ═══════════════════════════════════════════════════════
-const DIST_TEMPORAL_Q1 = [
-  {T:0,P:0},{T:5,P:17.45},{T:10,P:26.64},{T:15,P:35.74},{T:20,P:44.18},
-  {T:25,P:51.62},{T:30,P:57.39},{T:35,P:62.21},{T:40,P:66.35},{T:45,P:70.09},
-  {T:50,P:73.57},{T:55,P:76.79},{T:60,P:79.86},{T:65,P:82.70},{T:70,P:85.36},
-  {T:75,P:87.84},{T:80,P:90.11},{T:85,P:92.16},{T:90,P:93.90},{T:95,P:95.32},{T:100,P:100},
-];
-
-function distPolyQ1(T) {
-  return 3.820399e-8*T**5 - 1.104784e-5*T**4 + 1.278006e-3*T**3 - 7.958462e-2*T**2 + 3.400981*T;
-}
-
-function interpDist(table, tPct) {
-  if (tPct <= 0) return 0; if (tPct >= 100) return 100;
-  const lo = table.filter(r => r.T <= tPct).pop() || table[0];
-  const hi = table.filter(r => r.T >= tPct)[0] || table[table.length - 1];
-  if (lo.T === hi.T) return lo.P;
-  return lo.P + (hi.P - lo.P) * (tPct - lo.T) / (hi.T - lo.T);
-}
-
-// ═══════════════════════════════════════════════════════
 // HIETOGRAMA
 // ═══════════════════════════════════════════════════════
-function calcHietograma(componentes, Tr, dur_h, dt_min, distType) {
-  distType = distType || "EPM_Q1";
+// R4-C4-3 (decisión 38): la distribución temporal (tabla 4 de EPM GT-AS-004 con interpolación lineal, o la
+// Ecuación 2 del mismo documento, el polinomio que antes era distPolyQ1) sale de una sola implementación,
+// src/dominio/distEpmGtAs004.js. Antes la tabla estaba copiada aquí como DIST_TEMPORAL_Q1 (sin uso).
+// pAcumPct: T (%) → P acumulada (%).
+function calcHietograma(componentes, Tr, dur_h, dt_min, distType, pAcumPct) {
   const Ptotal = idfPonderada(componentes, dur_h * 60, Tr) * dur_h;
   const steps = Math.round(dur_h * 60 / dt_min);
   const data = [];
   for (let i = 0; i <= steps; i++) {
     const tPct = (i / steps) * 100;
-    const pPct = distType === "EPM_Q1" ? distPolyQ1(tPct) : interpDist(DIST_TEMPORAL_Q1, tPct);
+    const pPct = pAcumPct(tPct);
     data.push({ t: +(i * dt_min).toFixed(1), tPct: +tPct.toFixed(1), pAcum: +(pPct / 100 * Ptotal).toFixed(3) });
   }
   for (let i = 1; i < data.length; i++) {
@@ -183,20 +168,21 @@ const METODOS_HU = {
   neh630: { metodo_hu: 'SCS_NEH630_T16_1', descripcion: 'HU adimensional curvilíneo de NEH-630 cap. 16, tabla 16-1 (decisión 36)' },
   legado: { metodo_hu: 'SCS', descripcion: 'HU anterior a R4-C4-2: forma analítica (t/tp)^2,208 · exp(−1,3·(t/tp − 1)), ceil(2,67·tp/Δt) + 12 ordenadas, normalizado a 1 mm' },
 };
+// Decisión 38 (R4-C4-3): tabla 4 de GT-AS-004 con interpolación lineal por defecto; el polinomio
+// (Ecuación 2 del mismo documento) solo explícito. distType 'EPM_Q1' se conserva para el polinomio
+// (ContratoCuenca.hidrogramas.distribucion_temporal y huella de control).
 const METODOS_HIETOGRAMA = {
-  polinomio: { distType: 'EPM_Q1', descripcion: 'Distribución EPM_Q1 por el polinomio de 5.º grado distPolyQ1 (suma 99,51 % en T = 100 %)' },
+  tabla: { distType: 'EPM_GT_AS_004_T4', funcion: 'porcentajeAcumuladoTabla',
+    descripcion: 'EPM GT-AS-004, tabla 4 (primer cuartil), interpolación lineal en T (dato gobernado HF_DIST_EPM_GT_AS_004_T4; P(100) = 100 %)' },
+  polinomio: { distType: 'EPM_Q1', funcion: 'porcentajeAcumuladoPolinomio',
+    descripcion: 'EPM GT-AS-004, Ecuación 2: polinomio de 5.º grado ajustado a la tabla 4 (antes distPolyQ1; suma 99,51 % en T = 100 %)' },
 };
-// Decisión 38: la tabla de GT-AS-004 solo con el documento en disco y registrado con SHA-256.
-const DOCUMENTO_GT_AS_004 = 'GT-AS-004 "Guía Sistemas de Almacenamiento y Regulación de Aguas Lluvias" Rev. A '
-  + '(GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf), tabla 4 (distribución temporal EPM)';
+const DOCUMENTO_GT_AS_004 = 'EPM GT-AS-004 "Guía de Diseño de Sistemas de Almacenamiento y Regulación de Aguas Lluvias", '
+  + 'Versión 1, Revisión 0 (SHA-256 2da7006c…27b66eb1), tabla 4';
 
 function resolverMetodo(valor, opciones, nombre, porDefecto, origenDefecto) {
   if (valor == null) return { id: porDefecto, origen: origenDefecto };
   const v = String(valor).trim().toLowerCase();
-  if (v === 'tabla' && nombre === '--hietograma') {
-    throw new tormenta.TormentaError(`--hietograma tabla no está disponible: la decisión 38 exige el documento ${DOCUMENTO_GT_AS_004} `
-      + 'en disco y registrado con SHA-256, y no está. Use --hietograma polinomio.');
-  }
   if (!Object.prototype.hasOwnProperty.call(opciones, v)) {
     throw new tormenta.TormentaError(`${nombre} inválido: "${valor}" (permitido: ${Object.keys(opciones).join(' | ')})`);
   }
@@ -204,7 +190,8 @@ function resolverMetodo(valor, opciones, nombre, porDefecto, origenDefecto) {
 }
 
 function calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo, metodos) {
-  const hiet = calcHietograma(componentes, Tr, durH, dtMin, METODOS_HIETOGRAMA[metodos.hietograma].distType);
+  const mh = METODOS_HIETOGRAMA[metodos.hietograma];
+  const hiet = calcHietograma(componentes, Tr, durH, dtMin, mh.distType, metodos.modDist[mh.funcion]);
   const lluvEfect = engine.calcLluviaEfectiva(hiet, cnEfectivo);
   const hu = metodos.hu === 'legado' ? calcHUSCS(area, tcH, dtMin) : metodos.modHu.construirHUNeh630(area, tcH, dtMin);
   const hidro = calcHidroCompleto(lluvEfect, hu, dtMin);
@@ -299,12 +286,12 @@ async function main() {
   if (dtMinimo !== undefined && !(Number.isFinite(dtMinimo) && dtMinimo > 0)) {
     throw new tormenta.TormentaError(`--dt-minimo debe ser un número positivo (min); se recibió "${argDtMinimo}"`);
   }
-  // ── HU e hietograma (R4-C4-2): HU de NEH-630 cap. 16 por defecto (decisión 36); el anterior solo con
-  // --hu legado. Hietograma: solo existe el polinomio EPM_Q1 (la tabla de GT-AS-004 de la decisión 38 no
-  // está en disco); se registra como único disponible, y --hietograma polinomio lo pide de forma explícita.
+  // ── HU e hietograma (R4-C4-2/3): HU de NEH-630 cap. 16 por defecto (decisión 36); el anterior solo con
+  // --hu legado. Hietograma: tabla 4 de GT-AS-004 por defecto (decisión 38); el polinomio solo con
+  // --hietograma polinomio.
   const selHu = resolverMetodo(getArg('hu', null), METODOS_HU, '--hu', 'neh630', 'por_defecto_decision_36');
-  const selHiet = resolverMetodo(getArg('hietograma', null), METODOS_HIETOGRAMA, '--hietograma', 'polinomio',
-    'unico_disponible_decision_38_pendiente');
+  const selHiet = resolverMetodo(getArg('hietograma', null), METODOS_HIETOGRAMA, '--hietograma', 'tabla',
+    'por_defecto_decision_38');
 
   // ── IDF (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen ──
   // Se resuelve antes de cualquier cálculo para fallar pronto.
@@ -327,7 +314,11 @@ async function main() {
   // R4-C4-2 (decisión 36): HU de NEH-630 cap. 16 verificado contra su dato gobernado antes de calcular.
   const modHu = await import('file://' + path.resolve(__dirname, '..', 'src', 'dominio', 'huNeh630.js'));
   const huGobernado = selHu.id === 'neh630' ? verificarTablaHU(modHu) : null;
-  const metodos = { hu: selHu.id, hietograma: selHiet.id, modHu };
+  // R4-C4-3 (decisión 38): distribución temporal de GT-AS-004 verificada contra su dato gobernado (tabla y
+  // coeficientes de la Ecuación 2) antes de calcular, con cualquiera de los dos métodos.
+  const modDist = await import('file://' + path.resolve(__dirname, '..', 'src', 'dominio', 'distEpmGtAs004.js'));
+  const distGobernado = verificarTablaDist(modDist);
+  const metodos = { hu: selHu.id, hietograma: selHiet.id, modHu, modDist };
 
   // ── Parametros ──
   const area = cu.area_km2 || 50.67;
@@ -477,7 +468,7 @@ async function main() {
     },
 
     hidrogramas: {
-      distribucion_temporal: 'EPM_Q1',
+      distribucion_temporal: METODOS_HIETOGRAMA[selHiet.id].distType,
       duracion_h: durH, dt_min: dtMin, estacion_idf: estacionNombre,
       // R4-C2b-2: trazabilidad IDF (red oficial, criterio y pesos).
       criterio_estacion: criterioEstacion,
@@ -552,6 +543,11 @@ async function main() {
   if (selHu.id === 'legado') {
     advertenciasTormenta.push('HU legado impuesto (--hu legado): no es el HU de diseño (decisión 36, NEH-630 cap. 16).');
   }
+  const compDist = modDist.compararPolinomioTabla(0.01);
+  if (selHiet.id === 'polinomio') {
+    advertenciasTormenta.push('Hietograma por polinomio impuesto (--hietograma polinomio): no es el de diseño (decisión 38, '
+      + `tabla 4 de GT-AS-004); acumula ${+compDist.p_polinomio_en_100.toFixed(2)} % de P en T = D.`);
+  }
   for (const s of sensArc) {
     if (s.recortado_a_30_98) {
       advertenciasTormenta.push(`ARC ${s.arc}: CN efectivo ${s.cn_efectivo_sin_limite} fuera de 30-98, `
@@ -562,7 +558,7 @@ async function main() {
     advertenciasTormenta.push(`La corrida usa ARC ${amcInput}; el valor de diseño es ARC II (decisión 37).`);
   }
   const trazaTormenta = {
-    version: 'R4-C4-2',
+    version: 'R4-C4-3',
     descripcion: 'Tormenta de diseño (C4): D, Δt, convergencia, HU, hietograma, ARC y sensibilidades. Complementa ContratoCuenca.json (hidrogramas.duracion_h, dt_min, resumen).',
     decisiones: {
       33: 'Conversión ARC: NEH-630 cap. 10, tabla 10-1, interpolación lineal (dato gobernado HF_ARC_NEH630_T10_1). ARC II no se convierte.',
@@ -570,7 +566,7 @@ async function main() {
       35: 'Δt por convergencia: Δt0 = 0,133·Tc ajustado a D múltiplo de Δt; mitades hasta converger (criterio de la decisión 43).',
       36: 'HU adimensional curvilíneo de NEH-630 cap. 16, tabla 16-1 (dato gobernado HF_HU_NEH630_T16_1); el anterior solo con --hu legado.',
       37: 'ARC II es el valor de diseño; ARC I y III son sensibilidad.',
-      38: 'Distribución temporal EPM: tabla de GT-AS-004 con interpolación lineal solo con el documento en disco y SHA-256. PENDIENTE: el documento no está; se mantiene el polinomio.',
+      38: 'Distribución temporal EPM: tabla 4 de GT-AS-004 (Versión 1, Revisión 0; SHA-256 2da7006c…27b66eb1) con interpolación lineal (dato gobernado HF_DIST_EPM_GT_AS_004_T4); el polinomio (Ecuación 2) solo con --hietograma polinomio.',
       39: 'D fuera del rango de la IDF: en la sensibilidad se extrapola y se marca; en el diseño, advertencia fuerte en las salidas y en ContratoCuenca.',
       40: 'Δt > 0,133·Tc impuesto por el usuario: advertencia, no error.',
       41: 'Sensibilidad ARC I/II/III en cada corrida, con la D y el Δt de diseño, para los 6 Tr.',
@@ -622,13 +618,23 @@ async function main() {
     hietograma: {
       metodo: selHiet.id, origen: selHiet.origen, distribucion_temporal: METODOS_HIETOGRAMA[selHiet.id].distType,
       descripcion: METODOS_HIETOGRAMA[selHiet.id].descripcion,
+      fuente: { implementacion: 'src/dominio/distEpmGtAs004.js (motor y app)', ...modDist.fuenteDistribucion(),
+        verificacion_dato_gobernado: distGobernado },
       decision_38: {
-        estado: 'pendiente',
-        motivo: 'El documento GT-AS-004 no está en disco con SHA-256 (búsqueda: git grep en el repo y listado de '
-          + 'D:\\HidroFlow\\01_DEM_HIDRO, 2026-12-07). Solo aparece citado por nombre en src/dominio/calcHietograma.ts.',
-        documento_requerido: DOCUMENTO_GT_AS_004,
-        defecto_declarado: 'El polinomio acumula 99,51 % de P en T = 100 % (pierde el 0,49 %) y se aparta hasta 2,28 puntos '
-          + 'de la tabla DIST_TEMPORAL_Q1 (T = 5 %). R4_C4_DIAGNOSTICO.md §1.3 (C4-F4).',
+        estado: 'implementada',
+        regla: 'Tabla 4 de GT-AS-004 con interpolación lineal por defecto; el polinomio (Ecuación 2) solo con --hietograma polinomio.',
+        polinomio_frente_a_tabla: {
+          error_max_pp: +compDist.malla.max_abs_pp.toFixed(4),
+          en_fraccion_d: +compDist.malla.fraccion_d.toFixed(4),
+          tabla_pct: +compDist.malla.tabla_pct.toFixed(4), polinomio_pct: +compDist.malla.polinomio_pct.toFixed(4),
+          malla_paso_fraccion_d: compDist.paso_malla_pct / 100,
+          p_polinomio_en_d_pct: +compDist.p_polinomio_en_100.toFixed(4),
+        },
+        ...(selHiet.id === 'polinomio' ? {
+          defecto_del_polinomio: `El polinomio acumula ${+compDist.p_polinomio_en_100.toFixed(2)} % de P en T = D (pierde `
+            + `el ${+(100 - compDist.p_polinomio_en_100).toFixed(2)} %) y se aparta hasta ${+compDist.malla.max_abs_pp.toFixed(2)} puntos `
+            + `de la tabla 4 (en ${+compDist.malla.fraccion_d.toFixed(4)}·D).`,
+        } : {}),
       },
     },
     distribucion_temporal: METODOS_HIETOGRAMA[selHiet.id].distType,
@@ -673,7 +679,8 @@ async function main() {
   console.log(`  Traza de la tormenta: ${tormentaPath}`);
   console.log(`  HU: ${metodoHu} (${selHu.origen})${huGobernado ? ` · ${huGobernado.archivo} (sha256_contenido ${huGobernado.sha256_contenido.slice(0, 12)}…)` : ''}`
     + ` · Tp HU=${+(huDiseno.tp * 60).toFixed(3)} min · Tp hidrograma Tr100=${hidrogramaPrincipal.Tp_min} min`);
-  console.log(`  Hietograma: ${selHiet.id} (${selHiet.origen}); decisión 38 pendiente: falta ${DOCUMENTO_GT_AS_004}`);
+  console.log(`  Hietograma: ${selHiet.id} (${selHiet.origen}) · ${METODOS_HIETOGRAMA[selHiet.id].distType} · `
+    + `${distGobernado.archivo} (sha256_contenido ${distGobernado.sha256_contenido.slice(0, 12)}…) · ${DOCUMENTO_GT_AS_004}`);
   console.log(`  Hidrogramas calculados para Tr = ${Trs.join(', ')}:`);
   for (const r of resumenHidrogramas) {
     console.log(`    Tr=${r.Tr}: Qp=${r.Qp_m3s.toFixed(2)} m3/s  Tp=${r.Tp_min.toFixed(1)} min  Vol=${(r.Vol_m3/1000).toFixed(0)} m3`);
@@ -768,6 +775,7 @@ function construirDecisionTree(d) {
     resumenHidrogramas, hidrogramaPrincipal, Trs,
     geoRaw, salidaPath, metodoHu, selHu, selHiet,
   } = d;
+  const distTypeAdoptado = METODOS_HIETOGRAMA[selHiet.id].distType;
   const cnC3 = cnSel?.origen === 'c3';
   const docC3 = cnC3 ? cnSel.c3.doc : null;
   const textoEstadoC3 = cnC3 ? `${cnSel.estado}${cnSel.aceptado ? ', aceptado con --aceptar-cn-provisional' : ''}` : null;
@@ -899,21 +907,24 @@ function construirDecisionTree(d) {
   resultados.push({
     resultado: 'Distribución temporal',
     descripcion: 'Distribución temporal de la lluvia en el hietograma',
-    valor: 'EPM_Q1',
+    valor: distTypeAdoptado,
     unidad: 'adimensional',
     metodosConsiderados: [
-      { id: 'dt_epm_q1', nombre: 'EPM_Q1 (distribución EPM, polinomio)', competencia: 'principal', estado: 'ejecutado', restricciones: ['Curva oficial EPM GT-AS-004 Tabla 4 + polinomio'], evidencia: 'calcHietograma distPolyQ1' },
+      { id: 'dt_epm_gt_as_004_t4', nombre: 'EPM GT-AS-004 tabla 4 (primer cuartil), interpolación lineal', competencia: 'principal', estado: selHiet.id === 'tabla' ? 'ejecutado' : 'considerado_no_ejecutado', restricciones: ['Decisión 38: método de diseño; dato gobernado HF_DIST_EPM_GT_AS_004_T4'], evidencia: 'distEpmGtAs004.porcentajeAcumuladoTabla' },
+      { id: 'dt_epm_q1', nombre: 'EPM_Q1 (Ecuación 2 de GT-AS-004, polinomio)', competencia: 'referencial', estado: selHiet.id === 'polinomio' ? 'ejecutado' : 'considerado_no_ejecutado', restricciones: ['Solo explícito (--hietograma polinomio): acumula 99,51 % de P en T = D'], evidencia: 'distEpmGtAs004.porcentajeAcumuladoPolinomio' },
       { id: 'dt_huff_q1_q4', nombre: 'Huff Q1–Q4 (Illinois, p=50%)', competencia: 'condicionada', estado: 'considerado_no_ejecutado', restricciones: ['Adaptación de Illinois, no derivada de datos locales'], evidencia: 'ModHietogramas (app) — selección manual, no usada en el CLI' },
     ],
-    criterioAdopcion: `EPM_Q1 por polinomio (${selHiet.origen}): la tabla de GT-AS-004 (decisión 38) requiere el documento con SHA-256, que no está en disco`,
-    metodoAdoptado: 'EPM_Q1',
-    porQueEste: 'El CLI usa EPM_Q1 como distribución temporal por defecto (default del generador de hietograma).',
-    porQueNoOtros: 'Huff Q1–Q4 no se usó porque la selección es manual en la app y no hay regla técnica de aplicabilidad; el CLI fija EPM_Q1.',
-    competencia: 'EPM_Q1 (principal)',
+    criterioAdopcion: `${selHiet.id} (${selHiet.origen}); decisión 38: tabla 4 de GT-AS-004 con interpolación lineal por defecto`,
+    metodoAdoptado: distTypeAdoptado,
+    porQueEste: selHiet.id === 'tabla'
+      ? 'Decisión 38: la tabla 4 de GT-AS-004 (documento con SHA-256) es la distribución de diseño; conserva P total.'
+      : 'El usuario impuso --hietograma polinomio (reproducir configuraciones anteriores).',
+    porQueNoOtros: 'El polinomio es un ajuste de la misma tabla y pierde el 0,49 % de P; Huff Q1–Q4 es una adaptación de Illinois sin regla de aplicabilidad local.',
+    competencia: `${distTypeAdoptado} (principal)`,
     restricciones: ['Huff es adaptación de Illinois, no derivada de datos locales'],
-    justificacion: 'EPM_Q1 (distribución oficial EPM) por defecto del flujo del caso',
-    evidencia: 'ContratoCuenca.json → hidrogramas.distribucion_temporal',
-    fuentes: ['hf_hydro_cli.cjs → calcHietograma (EPM_Q1)', 'ContratoCuenca.json (hidrogramas.distribucion_temporal)'],
+    justificacion: 'Distribución oficial EPM (GT-AS-004, numeral 3.3, tabla 4)',
+    evidencia: 'ContratoCuenca.json → hidrogramas.distribucion_temporal; tormenta_diseno.json → hietograma',
+    fuentes: ['hf_hydro_cli.cjs → calcHietograma', 'src/dominio/distEpmGtAs004.js', 'HF_DIST_EPM_GT_AS_004_T4.json'],
   });
 
   // 5. Lluvia efectiva
@@ -925,9 +936,9 @@ function construirDecisionTree(d) {
     metodosConsiderados: [
       { id: 'scs_cn_pe', nombre: 'SCS-CN lluvia efectiva', competencia: 'principal', estado: 'ejecutado', restricciones: ['Pe = (P − Ia)² / (P − Ia + S); usa CN efectivo'], evidencia: 'hidroEngine.calcLluviaEfectiva' },
     ],
-    criterioAdopcion: 'Pe total del hietograma EPM_Q1 aplicando SCS-CN con CN efectivo',
+    criterioAdopcion: `Pe total del hietograma ${distTypeAdoptado} aplicando SCS-CN con CN efectivo`,
     metodoAdoptado: 'SCS-CN (Pe)',
-    porQueEste: 'La lluvia efectiva se deriva del hietograma (EPM_Q1) aplicando pérdidas SCS-CN con el CN efectivo del caso.',
+    porQueEste: `La lluvia efectiva se deriva del hietograma (${distTypeAdoptado}) aplicando pérdidas SCS-CN con el CN efectivo del caso.`,
     porQueNoOtros: 'No hay método alternativo de pérdidas ejecutado en el caso (solo SCS-CN).',
     competencia: 'SCS-CN (principal)',
     restricciones: ['Depende de CN efectivo y de la distribución temporal'],
@@ -1132,6 +1143,10 @@ main().catch(e => {
   }
   if (e instanceof HUGobernadoError) {
     console.error(`ERROR: HU: ${e.message}`);
+    process.exit(1);
+  }
+  if (e instanceof DistGobernadoError) {
+    console.error(`ERROR: DISTRIBUCION: ${e.message}`);
     process.exit(1);
   }
   console.error('Error:', e.message);

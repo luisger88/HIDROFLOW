@@ -417,21 +417,18 @@ def validar_tormenta(duracion=None, dt=None):
 
 
 METODOS_HU = ('neh630', 'legado')
-METODOS_HIETOGRAMA = ('polinomio',)
-DOCUMENTO_GT_AS_004 = ('GT-AS-004 "Guía Sistemas de Almacenamiento y Regulación de Aguas Lluvias" Rev. A '
-                       '(GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf), tabla 4')
+METODOS_HIETOGRAMA = ('tabla', 'polinomio')
+DOCUMENTO_GT_AS_004 = ('EPM GT-AS-004 "Guía de Diseño de Sistemas de Almacenamiento y Regulación de Aguas Lluvias", '
+                       'Versión 1, Revisión 0 (SHA-256 2da7006c…27b66eb1), tabla 4')
 
 
 def validar_metodos(hu=None, hietograma=None):
-    """R4-C4-2: HU e hietograma explícitos. Sin --hu, HF-HYDRO usa el HU de NEH-630 cap. 16 (decisión 36);
-    el anterior solo con --hu legado. Hietograma: solo el polinomio EPM_Q1 (decisión 38 pendiente: la tabla
-    de GT-AS-004 exige el documento en disco con SHA-256, y no está). La misma regla la aplica
+    """R4-C4-2/3: HU e hietograma explícitos. Sin --hu, HF-HYDRO usa el HU de NEH-630 cap. 16 (decisión 36);
+    el anterior solo con --hu legado. Sin --hietograma, la tabla 4 de GT-AS-004 con interpolación lineal
+    (decisión 38); el polinomio EPM_Q1 solo con --hietograma polinomio. La misma regla la aplica
     hf_hydro_cli.cjs; aquí solo se falla pronto."""
     if hu is not None and hu not in METODOS_HU:
         raise TormentaError(f'--hu inválido: {hu} (permitido: {" | ".join(METODOS_HU)})')
-    if hietograma == 'tabla':
-        raise TormentaError(f'--hietograma tabla no está disponible: la decisión 38 exige el documento {DOCUMENTO_GT_AS_004} '
-                            'en disco y registrado con SHA-256, y no está. Use --hietograma polinomio.')
     if hietograma is not None and hietograma not in METODOS_HIETOGRAMA:
         raise TormentaError(f'--hietograma inválido: {hietograma} (permitido: {" | ".join(METODOS_HIETOGRAMA)})')
 
@@ -443,7 +440,7 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, e
     R4-C3-5: CN impuesto (cn + impermeable) o CN de C3 (cn_c3, con aceptar_cn_provisional si es
     provisional). Sin CN → CNError. AMC: II si no se pasa (HF-HYDRO lo declara "por_defecto").
     R4-C4-1: duracion y dt (min) opcionales; sin ellos D = Tc y Δt por convergencia.
-    R4-C4-2: hu (neh630 | legado) e hietograma (polinomio) opcionales; se pasan solo si se piden."""
+    R4-C4-2/3: hu (neh630 | legado) e hietograma (tabla | polinomio) opcionales; se pasan solo si se piden."""
     estado_cn = validar_cn(cn, impermeable, cn_c3, aceptar_cn_provisional)
     validar_tormenta(duracion, dt)
     validar_metodos(hu, hietograma)
@@ -451,7 +448,7 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, e
           + ' · ' + (f'Δt = {dt} min (usuario)' if dt is not None else 'Δt por convergencia (decisiones 35 y 43)'))
     print('  HU: ' + (f'{hu} (usuario)' if hu is not None else 'NEH-630 cap. 16, tabla 16-1 (decisión 36)')
           + ' · Hietograma: ' + (f'{hietograma} (usuario)' if hietograma is not None
-                                 else 'polinomio EPM_Q1 (único disponible; decisión 38 pendiente)'))
+                                 else f'tabla 4 de {DOCUMENTO_GT_AS_004.split(",")[0]} (decisión 38)'))
     print(f'  CN: {"C3 (coberturas × HSG), " + estado_cn if cn_c3 else f"impuesto por el usuario {cn} (%imp {impermeable})"}')
     # R4-C2b-2: con --estacion se valida antes de HF-GEO (fallar pronto);
     # sin ella, la IDF se pondera por Thiessen tras delimitar la cuenca.
@@ -689,9 +686,10 @@ def main():
     cmd_run.add_argument('--hu', default=None, choices=list(METODOS_HU),
                          help='Hidrograma unitario. Sin él: NEH-630 cap. 16, tabla 16-1 (decisión 36). '
                               '"legado": el HU anterior a R4-C4-2 (reproducir configuraciones anteriores)')
-    cmd_run.add_argument('--hietograma', default=None, choices=[*METODOS_HIETOGRAMA, 'tabla'],
-                         help='Distribución temporal. Solo "polinomio" (EPM_Q1); "tabla" (GT-AS-004, decisión 38) '
-                              'no está disponible mientras el documento no esté en disco con SHA-256')
+    cmd_run.add_argument('--hietograma', default=None, choices=list(METODOS_HIETOGRAMA),
+                         help='Distribución temporal. Sin él: tabla 4 de EPM GT-AS-004 con interpolación lineal '
+                              '(decisión 38). "polinomio": Ecuación 2 del mismo documento (EPM_Q1, reproducir '
+                              'configuraciones anteriores)')
     cmd_run.add_argument('--pdf', action='store_true', help='Generar PDF del expediente')
 
     cmd_pdf = sub.add_parser('pdf', help='Convertir expediente.md a PDF')

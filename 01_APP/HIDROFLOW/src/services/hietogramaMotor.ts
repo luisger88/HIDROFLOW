@@ -1,11 +1,12 @@
 // src/services/hietogramaMotor.ts
 // Curva adimensional acumulada (0..100 %) por tiempo (%)
 
-// EPM · Primer Cuartil (acumulada 0..100 %)
-export const EPM_Q1_CUM: number[] = [
-  0.00, 17.45, 26.64, 35.74, 44.18, 51.62, 57.39, 62.21, 66.35, 70.09,
-  73.57, 76.79, 79.86, 82.70, 85.36, 87.84, 90.11, 92.16, 93.90, 95.32, 100.00
-];
+import { TABLA_DIST_EPM } from "../dominio/distEpmGtAs004.js";
+
+// EPM · Primer Cuartil (acumulada 0..100 %, T = 0, 5, …, 100 %). R4-C4-3 (decisión 38): ya no es una copia;
+// se deriva de la tabla 4 de GT-AS-004 del módulo único src/dominio/distEpmGtAs004.js (dato gobernado
+// HF_DIST_EPM_GT_AS_004_T4).
+export const EPM_Q1_CUM: number[] = TABLA_DIST_EPM.map(([, c]) => c / 100);
 
 // Huff (genéricas) por cuartil
 export const HUFF_Q1_CUM = [0, 5, 12, 20, 30, 41, 53, 66, 79, 90, 100];

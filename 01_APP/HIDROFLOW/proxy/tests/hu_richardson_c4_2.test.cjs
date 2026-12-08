@@ -1,6 +1,6 @@
 /**
  * Pruebas R4-C4-2 (node:test, sin dependencias): HU de NEH-630 cap. 16 (decisión 36), métodos
- * explícitos (--hu legado, --hietograma polinomio; decisión 38 pendiente), D de diseño fuera del rango de
+ * explícitos (--hu legado, --hietograma polinomio; la tabla de la decisión 38 está en dist_epm_c4_3), D de diseño fuera del rango de
  * la IDF (39), Δt > 0,133·Tc impuesto (40) y convergencia de Δt por Richardson (43).
  *
  *   node --test proxy/tests/hu_richardson_c4_2.test.cjs        (desde 01_APP/HIDROFLOW)
@@ -232,12 +232,13 @@ test('CLI: --hu legado --hietograma polinomio --duracion-min 180 --dt 5 → Q de
   assert.equal(r.torm.hidrograma_unitario.origen, 'usuario');
   assert.equal(r.torm.hietograma.metodo, 'polinomio');
   assert.equal(r.torm.hietograma.origen, 'usuario');
-  assert.equal(r.torm.hietograma.decision_38.estado, 'pendiente');
+  assert.equal(r.torm.hietograma.decision_38.estado, 'implementada');   // R4-C4-3
   assert.match(r.torm.advertencias.join(' '), /HU legado impuesto/);
 });
 
 test('CLI: sin --hu → HU de NEH-630 (origen declarado) y misma D/Δt da otro Qp que el legado', () => {
-  const nuevo = correr(caso(), '--duracion-min', '180', '--dt', '5');
+  // R4-C4-3: --hietograma polinomio fija la distribución para aislar el efecto del HU.
+  const nuevo = correr(caso(), '--duracion-min', '180', '--dt', '5', '--hietograma', 'polinomio');
   assert.equal(nuevo.status, 0, nuevo.stderr);
   const hu = nuevo.torm.hidrograma_unitario;
   assert.equal(hu.metodo, 'neh630');
@@ -248,7 +249,7 @@ test('CLI: sin --hu → HU de NEH-630 (origen declarado) y misma D/Δt da otro Q
   // El HU usa Tc en horas (resumirTc.promedio_h) y la traza Tc en minutos (promedio_min), redondeados
   // por separado en hidroEngine: difieren en menos de 0,001 min.
   cerca(hu.tp_min, 2.5 + 0.6 * nuevo.torm.tc_min_usado, 1e-3, 'Tp');
-  assert.equal(nuevo.torm.hietograma.origen, 'unico_disponible_decision_38_pendiente');
+  assert.equal(nuevo.torm.hietograma.origen, 'usuario');
   assert.equal(nuevo.torm.tc_estado, 'provisional');
   assert.ok(nuevo.contrato.hidrogramas.resumen.every((x) => x.metodo_hu === 'SCS_NEH630_T16_1'));
   const q100 = nuevo.contrato.hidrogramas.resumen.find((x) => x.Tr === 100).Qp_m3s;
@@ -257,10 +258,11 @@ test('CLI: sin --hu → HU de NEH-630 (origen declarado) y misma D/Δt da otro Q
   assert.ok(q100 / Q_CONTROL[5] > 1.01 && q100 / Q_CONTROL[5] < 1.06, `${q100}`);
 });
 
-test('CLI: métodos inválidos o no disponibles → código 2 que nombra el motivo', () => {
-  let r = correr(caso(), '--hietograma', 'tabla');
+test('CLI: métodos inválidos → código 2 que nombra el motivo', () => {
+  // R4-C4-3: "tabla" ya está disponible (decisión 38); un método desconocido sigue siendo error.
+  let r = correr(caso(), '--hietograma', 'huff');
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /ERROR: TORMENTA: --hietograma tabla no está disponible: la decisión 38 exige el documento GT-AS-004/);
+  assert.match(r.stderr, /ERROR: TORMENTA: --hietograma inválido: "huff" \(permitido: tabla \| polinomio\)/);
   r = correr(caso(), '--hu', 'snyder');
   assert.equal(r.status, 2);
   assert.match(r.stderr, /--hu inválido: "snyder" \(permitido: neh630 \| legado\)/);
@@ -324,8 +326,7 @@ test('POST /api/caso/ejecutar: hu y hietograma inválidos → 400 antes de corre
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'hf_c4_2_http_'));
   const casos = [
     [{ hu: 'snyder' }, 'HU_INVALIDO', /neh630 \| legado/],
-    [{ hietograma: 'tabla' }, 'HIETOGRAMA_NO_DISPONIBLE', /GT-AS-004/],
-    [{ hietograma: 'huff' }, 'HIETOGRAMA_INVALIDO', /polinomio/],
+    [{ hietograma: 'huff' }, 'HIETOGRAMA_INVALIDO', /tabla \| polinomio/],
   ];
   for (const [body, codigo, rx] of casos) {
     const r = await fetch(`http://127.0.0.1:${port}/api/caso/ejecutar`, {

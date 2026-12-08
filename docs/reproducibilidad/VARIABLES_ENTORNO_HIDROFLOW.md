@@ -193,6 +193,14 @@ La huella de diseño con D = Tc se fijará cuando cambie el hidrograma unitario 
 
 La de R4-C4-1 (`effa8609…`, HU legado con convergencia entre pasos) queda como histórica. La huella de diseño definitiva se fijará cuando se resuelvan la decisión 38 (GT-AS-004) y la regla de Tc (decisión 42).
 
+**Desde R4-C4-3 (2026-12-07) el hietograma por defecto es la tabla 4 de EPM GT-AS-004** (decisión 38; documento EPM GT-AS-004, Versión 1, Revisión 0 (2026-01-07, Creación), según el cuadro «Control de cambios» de la portada (página 1 del PDF); SHA-256 `2da7006cdb192201267e8eec8acbefb3c2b78994fc95a2d8a2006def27b66eb1`; el nombre del archivo dice «RevA», pero la identidad la fija el SHA-256, no el nombre). Dato gobernado `HF_DIST_EPM_GT_AS_004_T4`, interpolación lineal. El comando de control **no cambia** (ya pasa `--hietograma polinomio`) y reproduce sin cambios `parametros.json` `09a1b921…`, `ContratoCuenca.json` `587e2824…` y Q2.33…Q100 = 136,91…288,17 (corrida completa, R4-C4-3). Con `tabla`, `ContratoCuenca.hidrogramas.distribucion_temporal` vale `EPM_GT_AS_004_T4`; con `polinomio`, `EPM_Q1` como antes.
+
+| Corrida de `caso_real_001` **sin** `--duracion`/`--dt`/`--hu`/`--hietograma` (R4-C4-3, informativa: **no** es huella de control) | `ContratoCuenca.json` normalizado | Q2.33 … Q100 (m³/s) |
+|---|---|---|
+| `--cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL"` (D = 96,298 min, Δt = 1,504656 min, HU NEH-630, hietograma tabla, error de Richardson 0,56 %) | `8da55daf…17e8a8` (`8da55daf660cf2945cae9e5b35568556f837b964f20d9a07c316a664f217e8a8`) | 168,72 · 211,90 · 248,16 · 295,11 · 330,62 · 366,30 |
+
+La de R4-C4-2 (`5659ce8a…`) queda como histórica y se reproduce añadiendo `--hietograma polinomio`. La huella de diseño definitiva queda pendiente de la regla de Tc (decisión 42).
+
 No se comparan por hash `fill`, `flowdir`, `flowacc` ni `streams`: WhiteboxTools `fill_depressions` no es determinista (observación O1 de M0).
 
 ---

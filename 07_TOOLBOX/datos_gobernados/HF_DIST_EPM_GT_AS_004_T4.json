@@ -1,0 +1,164 @@
+{
+  "columnas_tabla": [
+    "t_pct",
+    "p_acum_centesimas_pct"
+  ],
+  "decision": {
+    "documento": "docs/hidrologia/R4_C4_DIAGNOSTICO.md §8 (decisión 38)",
+    "fecha": "2026-12-07",
+    "numero": 38,
+    "responsable": "Ingeniería BIAR"
+  },
+  "descripcion": "Distribución temporal adimensional de la lluvia de diseño (primer cuartil, Valle de Aburrá), tabla 4 de EPM GT-AS-004. Hietograma por defecto del motor con interpolación lineal (01_APP/HIDROFLOW/src/dominio/distEpmGtAs004.js → hf_hydro_cli.cjs y calcHietograma.ts).",
+  "ecuacion_2": {
+    "descripcion": "P = Σ a_k·T^k (P y T en %), polinomio de 5.º grado del documento; misma página 7. Es el que el motor usaba como EPM_Q1 (--hietograma polinomio)",
+    "pagina_pdf": 7,
+    "terminos": [
+      {
+        "coeficiente": "+3.820399E-8",
+        "grado": 5
+      },
+      {
+        "coeficiente": "-1.104784E-5",
+        "grado": 4
+      },
+      {
+        "coeficiente": "+1.278006E-3",
+        "grado": 3
+      },
+      {
+        "coeficiente": "-7.958462E-2",
+        "grado": 2
+      },
+      {
+        "coeficiente": "+3.400981",
+        "grado": 1
+      }
+    ]
+  },
+  "fecha": "2026-12-07",
+  "fuente": {
+    "archivo": "NORMAS_EPM_GT_AS_004/GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf",
+    "bytes": 1473211,
+    "columnas": "Tiempo (%); Precipitación Acumulada (%)",
+    "control_de_cambios": {
+      "fecha": "2026-01-07",
+      "naturaleza": "Creación",
+      "revision": 0,
+      "version": 1
+    },
+    "control_de_cambios_pagina_pdf": 1,
+    "documento": "EPM, Guía Técnica GT-AS-004: Guía de Diseño de Sistemas de Almacenamiento y Regulación de Aguas Lluvias",
+    "entidad": "Grupo EPM (Departamento Gestión Contractual Acueducto y Alcantarillado)",
+    "extraccion": "07_TOOLBOX/datos_gobernados/build_dist_epm_gt_as_004.py (palabras con coordenadas del PDF con pymupdf)",
+    "identidad": "EPM GT-AS-004, Versión 1, Revisión 0 (2026-01-07, Creación), según el cuadro «Control de cambios» de la portada (página 1 del PDF); SHA-256 2da7006cdb192201267e8eec8acbefb3c2b78994fc95a2d8a2006def27b66eb1.",
+    "manifiesto": {
+      "archivo": "NORMAS_EPM_GT_AS_004/MANIFIESTO_SHA256.csv",
+      "sha256": "292dd8a979dea935c7a0071705a063d73ccbc17242dec4cc3c5cf2de29999ee9"
+    },
+    "numeral": "3.3. Distribución temporal de la lluvia",
+    "observacion_nombre_archivo": "El nombre del archivo dice «RevA»; la identidad del documento la fija el SHA-256, no el nombre.",
+    "paginas_impresas": "7 y 8 de 19 (la tabla empieza en la 7; T = 45, 50 y 100 % están en la 8)",
+    "paginas_pdf": [
+      7,
+      8
+    ],
+    "referencia_de_la_tabla": "Gallego, De Villeros, Cárdenas-Quintero, Jaramillo y Urán (2024), Distribución temporal y curvas de recurrencia de las lluvias en el Valle de Aburrá, XXXI Congreso Latinoamericano de Hidráulica, págs. 458-466",
+    "sha256": "2da7006cdb192201267e8eec8acbefb3c2b78994fc95a2d8a2006def27b66eb1",
+    "tabla": "Tabla 4. Distribución temporal adimensional para lluvias – Primer Cuartil"
+  },
+  "identificador": "HF_DIST_EPM_GT_AS_004_T4",
+  "metodo": {
+    "hietograma": "con n bloques de Δt (D = n·Δt): P acumulada en T = 100·i/n, i = 0…n; las fracciones de bloque suman 1 porque P(100) = 100",
+    "interpolacion": "lineal en T entre filas adyacentes de la tabla (paso de 5 %); P(T ≤ 0) = 0 y P(T ≥ 100) = 100"
+  },
+  "sha256_contenido": "7641825225576428e5d14abe78fbd067630065f34d04eec5ae49a692212f428d",
+  "tabla": [
+    [
+      0,
+      0
+    ],
+    [
+      5,
+      1745
+    ],
+    [
+      10,
+      2664
+    ],
+    [
+      15,
+      3574
+    ],
+    [
+      20,
+      4418
+    ],
+    [
+      25,
+      5162
+    ],
+    [
+      30,
+      5739
+    ],
+    [
+      35,
+      6221
+    ],
+    [
+      40,
+      6635
+    ],
+    [
+      45,
+      7009
+    ],
+    [
+      50,
+      7357
+    ],
+    [
+      55,
+      7679
+    ],
+    [
+      60,
+      7986
+    ],
+    [
+      65,
+      8270
+    ],
+    [
+      70,
+      8536
+    ],
+    [
+      75,
+      8784
+    ],
+    [
+      80,
+      9011
+    ],
+    [
+      85,
+      9216
+    ],
+    [
+      90,
+      9390
+    ],
+    [
+      95,
+      9532
+    ],
+    [
+      100,
+      10000
+    ]
+  ],
+  "unidad": "R4-C4-3",
+  "version": "1.0"
+}
