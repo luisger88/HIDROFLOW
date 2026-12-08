@@ -456,6 +456,8 @@ app.post('/api/caso/ejecutar', async (req, res) => {
       estacion,
       duracion,
       dt,
+      hu,
+      hietograma,
       pdf,
       nombreCaso,
       nombreCuenca,
@@ -543,6 +545,21 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     }
     if (duracionVal !== null && dtVal !== null && !tormentaC4.esMultiplo(duracionVal, dtVal)) {
       return errorTormenta(`D = ${duracionVal} min no es múltiplo de Δt = ${dtVal} min (C4: D múltiplo de Δt)`, 'D_NO_MULTIPLO_DT');
+    }
+    // R4-C4-2: HU e hietograma, opcionales y explícitos. Sin hu → NEH-630 cap. 16 (decisión 36); "legado"
+    // reproduce el HU anterior. Hietograma: solo "polinomio" (decisión 38 pendiente: la tabla de GT-AS-004
+    // exige el documento en disco con SHA-256). La regla completa la aplica hf_hydro_cli.cjs.
+    const huVal = hay(hu) ? String(hu).trim().toLowerCase() : null;
+    const hietVal = hay(hietograma) ? String(hietograma).trim().toLowerCase() : null;
+    if (huVal !== null && !['neh630', 'legado'].includes(huVal)) {
+      return errorTormenta(`hu inválido: ${hu} (permitido neh630 | legado)`, 'HU_INVALIDO');
+    }
+    if (hietVal === 'tabla') {
+      return errorTormenta('hietograma "tabla" no está disponible: la decisión 38 exige el documento GT-AS-004 (tabla 4) en disco '
+        + 'y registrado con SHA-256, y no está. Use "polinomio".', 'HIETOGRAMA_NO_DISPONIBLE');
+    }
+    if (hietVal !== null && hietVal !== 'polinomio') {
+      return errorTormenta(`hietograma inválido: ${hietograma} (permitido polinomio)`, 'HIETOGRAMA_INVALIDO');
     }
 
     // R4-C2b-2: estación IDF opcional (sin herencia del ContratoCuenca previo).
@@ -643,7 +660,7 @@ app.post('/api/caso/ejecutar', async (req, res) => {
         cn_origen: null,
         // R4-C4-1: D y Δt tal como se pidieron (null = regla de las decisiones 34 y 35); la tormenta
         // resuelta (tormenta_diseno.json) se añade al terminar.
-        tormenta_entrada: { duracion_min: duracionVal, dt_min: dtVal },
+        tormenta_entrada: { duracion_min: duracionVal, dt_min: dtVal, hu: huVal, hietograma: hietVal },
         tormenta: null,
       },
     };
@@ -671,6 +688,8 @@ app.post('/api/caso/ejecutar', async (req, res) => {
     if (estacionVal) args.push('--estacion', estacionVal);
     if (duracionVal !== null) args.push('--duracion', String(duracionVal));
     if (dtVal !== null) args.push('--dt', String(dtVal));
+    if (huVal !== null) args.push('--hu', huVal);
+    if (hietVal !== null) args.push('--hietograma', hietVal);
     if (pdf === true) args.push('--pdf');
 
     messages.push('Ejecutando hidroflow_cli.py run (FASES: HF-GEO → HF-HYDRO → HF-EXPEDIENTE)...');
@@ -757,7 +776,12 @@ app.post('/api/caso/ejecutar', async (req, res) => {
             duracion_min: t.duracion_min, duracion_origen: t.duracion_origen,
             dt_min: t.dt_min, dt_origen: t.dt_origen, dt_le_0133tc: t.dt_le_0133tc,
             convergio: t.convergencia ? t.convergencia.convergio : null,
+            estado_convergencia: t.convergencia ? t.convergencia.estado : null,
+            error_estimado_rel: t.convergencia ? t.convergencia.error_estimado_rel : null,
             historial_dt: t.convergencia ? t.convergencia.historial : null,
+            hu: t.hidrograma_unitario ? { metodo: t.hidrograma_unitario.metodo, metodo_hu: t.hidrograma_unitario.metodo_hu, origen: t.hidrograma_unitario.origen } : null,
+            hietograma: t.hietograma ? { metodo: t.hietograma.metodo, origen: t.hietograma.origen } : null,
+            advertencia_fuerte_d_fuera_rango_idf: t.advertencia_fuerte_d_fuera_rango_idf ?? null,
             arc_corrida: t.arc?.arc_corrida ?? null, arc_diseno: t.arc?.arc_diseno ?? null,
             conversion_arc: t.arc?.conversion ? { id: t.arc.conversion.id, sha256_contenido: t.arc.conversion.sha256_contenido } : null,
             advertencias: t.advertencias ?? [],

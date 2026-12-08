@@ -416,17 +416,42 @@ def validar_tormenta(duracion=None, dt=None):
                                 'el hietograma no se estira). Use un Δt que divida a D.')
 
 
+METODOS_HU = ('neh630', 'legado')
+METODOS_HIETOGRAMA = ('polinomio',)
+DOCUMENTO_GT_AS_004 = ('GT-AS-004 "Guía Sistemas de Almacenamiento y Regulación de Aguas Lluvias" Rev. A '
+                       '(GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf), tabla 4')
+
+
+def validar_metodos(hu=None, hietograma=None):
+    """R4-C4-2: HU e hietograma explícitos. Sin --hu, HF-HYDRO usa el HU de NEH-630 cap. 16 (decisión 36);
+    el anterior solo con --hu legado. Hietograma: solo el polinomio EPM_Q1 (decisión 38 pendiente: la tabla
+    de GT-AS-004 exige el documento en disco con SHA-256, y no está). La misma regla la aplica
+    hf_hydro_cli.cjs; aquí solo se falla pronto."""
+    if hu is not None and hu not in METODOS_HU:
+        raise TormentaError(f'--hu inválido: {hu} (permitido: {" | ".join(METODOS_HU)})')
+    if hietograma == 'tabla':
+        raise TormentaError(f'--hietograma tabla no está disponible: la decisión 38 exige el documento {DOCUMENTO_GT_AS_004} '
+                            'en disco y registrado con SHA-256, y no está. Use --hietograma polinomio.')
+    if hietograma is not None and hietograma not in METODOS_HIETOGRAMA:
+        raise TormentaError(f'--hietograma inválido: {hietograma} (permitido: {" | ".join(METODOS_HIETOGRAMA)})')
+
+
 def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, estacion=None, pdf=False,
-                  cn_c3=False, aceptar_cn_provisional=False, duracion=None, dt=None):
+                  cn_c3=False, aceptar_cn_provisional=False, duracion=None, dt=None, hu=None, hietograma=None):
     """Pipeline completo: HF-GEO → HF-HYDRO → HF-INTEGRATION.
 
     R4-C3-5: CN impuesto (cn + impermeable) o CN de C3 (cn_c3, con aceptar_cn_provisional si es
     provisional). Sin CN → CNError. AMC: II si no se pasa (HF-HYDRO lo declara "por_defecto").
-    R4-C4-1: duracion y dt (min) opcionales; sin ellos D = Tc y Δt por convergencia."""
+    R4-C4-1: duracion y dt (min) opcionales; sin ellos D = Tc y Δt por convergencia.
+    R4-C4-2: hu (neh630 | legado) e hietograma (polinomio) opcionales; se pasan solo si se piden."""
     estado_cn = validar_cn(cn, impermeable, cn_c3, aceptar_cn_provisional)
     validar_tormenta(duracion, dt)
+    validar_metodos(hu, hietograma)
     print('  Tormenta: ' + (f'D = {duracion} min (usuario)' if duracion is not None else 'D = Tc (decisión 34)')
-          + ' · ' + (f'Δt = {dt} min (usuario)' if dt is not None else 'Δt por convergencia (decisión 35)'))
+          + ' · ' + (f'Δt = {dt} min (usuario)' if dt is not None else 'Δt por convergencia (decisiones 35 y 43)'))
+    print('  HU: ' + (f'{hu} (usuario)' if hu is not None else 'NEH-630 cap. 16, tabla 16-1 (decisión 36)')
+          + ' · Hietograma: ' + (f'{hietograma} (usuario)' if hietograma is not None
+                                 else 'polinomio EPM_Q1 (único disponible; decisión 38 pendiente)'))
     print(f'  CN: {"C3 (coberturas × HSG), " + estado_cn if cn_c3 else f"impuesto por el usuario {cn} (%imp {impermeable})"}')
     # R4-C2b-2: con --estacion se valida antes de HF-GEO (fallar pronto);
     # sin ella, la IDF se pondera por Thiessen tras delimitar la cuenca.
@@ -549,6 +574,9 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, e
             # R4-C4-1: D y Δt solo si el usuario los impone (repr: sin pérdida de decimales).
             *(['--duracion-min', repr(float(duracion))] if duracion is not None else []),
             *(['--dt', repr(float(dt))] if dt is not None else []),
+            # R4-C4-2: métodos solo si el usuario los pide (sin ellos, los de las decisiones 36 y 38).
+            *(['--hu', hu] if hu is not None else []),
+            *(['--hietograma', hietograma] if hietograma is not None else []),
         ]
         ok2, d2 = _run(cmd_hydro, description='HF-HYDRO')
         ok_all = ok_all and ok2
@@ -597,8 +625,11 @@ def run_hidroflow(dem, lon, lat, out_dir, cn=None, amc=None, impermeable=None, e
             conv = t.get('convergencia') or {}
             print(f'  Tormenta:  D {t.get("duracion_min")} min ({t.get("duracion_origen")}) · '
                   f'Δt {t.get("dt_min")} min ({t.get("dt_origen")}'
-                  f'{"; convergió" if conv.get("convergio") else ("; NO convergió" if conv else "")}) · '
+                  f'{"; " + str(conv.get("estado")) if conv else ""}) · '
                   f'ARC {t.get("arc", {}).get("arc_corrida")} · conversión {t.get("arc", {}).get("conversion", {}).get("id")}')
+            hu_t = t.get('hidrograma_unitario') or {}
+            hi_t = t.get('hietograma') or {}
+            print(f'  HU:        {hu_t.get("metodo_hu")} ({hu_t.get("origen")}) · hietograma {hi_t.get("metodo")} ({hi_t.get("origen")})')
             for a in t.get('advertencias', []):
                 print(f'  ADVERTENCIA C4: {a}')
         origen_json = geo_dir / 'cn_origen.json'
@@ -654,6 +685,13 @@ def main():
     cmd_run.add_argument('--dt', type=float, default=None,
                          help='Paso de tiempo Δt (min). Sin él: Δt por convergencia de Qp100 (decisión 35). '
                               'Con --duracion, D debe ser múltiplo de Δt')
+    # R4-C4-2: métodos anteriores solo de forma explícita.
+    cmd_run.add_argument('--hu', default=None, choices=list(METODOS_HU),
+                         help='Hidrograma unitario. Sin él: NEH-630 cap. 16, tabla 16-1 (decisión 36). '
+                              '"legado": el HU anterior a R4-C4-2 (reproducir configuraciones anteriores)')
+    cmd_run.add_argument('--hietograma', default=None, choices=[*METODOS_HIETOGRAMA, 'tabla'],
+                         help='Distribución temporal. Solo "polinomio" (EPM_Q1); "tabla" (GT-AS-004, decisión 38) '
+                              'no está disponible mientras el documento no esté en disco con SHA-256')
     cmd_run.add_argument('--pdf', action='store_true', help='Generar PDF del expediente')
 
     cmd_pdf = sub.add_parser('pdf', help='Convertir expediente.md a PDF')
@@ -677,7 +715,7 @@ def main():
             ok = run_hidroflow(args.dem, args.lon, args.lat, args.out,
                                args.cn, args.amc, args.impermeable, args.estacion, args.pdf,
                                cn_c3=args.cn_c3, aceptar_cn_provisional=args.aceptar_cn_provisional,
-                               duracion=args.duracion, dt=args.dt)
+                               duracion=args.duracion, dt=args.dt, hu=args.hu, hietograma=args.hietograma)
         except CNError as e:
             print(f'ERROR: CN: {e}', file=sys.stderr)
             sys.exit(2)

@@ -5,7 +5,13 @@
  *   node hf_hydro_cli.cjs --entrada parametros.json --salida ContratoCuenca.json
  *     (--cn 88 --impermeable 15 | --cn-json cn.json [--aceptar-cn-provisional]) [--amc II]
  *     (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
- *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min]
+ *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min] [--hu neh630|legado] [--hietograma polinomio]
+ *
+ * R4-C4-2 (decisiones 36, 38, 39, 40 y 43): HU adimensional de NEH-630 cap. 16 (tabla 16-1, dato
+ * gobernado HF_HU_NEH630_T16_1) por defecto; el HU anterior solo con --hu legado. Hietograma: solo el
+ * polinomio EPM_Q1 (la tabla de GT-AS-004 no está en disco: decisión 38 pendiente); --hietograma
+ * polinomio lo pide de forma explícita. Convergencia de Δt por extrapolación de Richardson (≤ 1 %).
+ * D de diseño fuera del rango de la IDF → advertencia fuerte (también en ContratoCuenca).
  *
  * R4-C4-1 (decisiones 33, 34, 35 y 37): sin D ni Δt por defecto ocultos. Por defecto D = Tc y Δt por
  * convergencia (tormenta_c4.cjs); --duracion-min y --dt (minutos) los imponen para reproducir
@@ -29,6 +35,7 @@ const { resolverEstacion, validarPesos, cargarRed, mensajeEstacionRequerida, Est
 const { CNError, resolverCN, registroOrigen } = require('./cn_origen.cjs');
 const tormenta = require('./tormenta_c4.cjs');
 const { verificarTablaARC, ARCGobernadoError } = require('./arc_gobernado.cjs');
+const { verificarTablaHU, HUGobernadoError } = require('./hu_gobernado.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
@@ -169,10 +176,37 @@ function advertirRangoIdf(red, durH, advertencias) {
 // ═══════════════════════════════════════════════════════
 // UN Tr: hietograma → lluvia efectiva → HU → hidrograma
 // ═══════════════════════════════════════════════════════
-function calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo) {
-  const hiet = calcHietograma(componentes, Tr, durH, dtMin, "EPM_Q1");
+// ═══════════════════════════════════════════════════════
+// MÉTODOS DE HU E HIETOGRAMA (R4-C4-2, decisiones 36 y 38): explícitos, sin defaults ocultos
+// ═══════════════════════════════════════════════════════
+const METODOS_HU = {
+  neh630: { metodo_hu: 'SCS_NEH630_T16_1', descripcion: 'HU adimensional curvilíneo de NEH-630 cap. 16, tabla 16-1 (decisión 36)' },
+  legado: { metodo_hu: 'SCS', descripcion: 'HU anterior a R4-C4-2: forma analítica (t/tp)^2,208 · exp(−1,3·(t/tp − 1)), ceil(2,67·tp/Δt) + 12 ordenadas, normalizado a 1 mm' },
+};
+const METODOS_HIETOGRAMA = {
+  polinomio: { distType: 'EPM_Q1', descripcion: 'Distribución EPM_Q1 por el polinomio de 5.º grado distPolyQ1 (suma 99,51 % en T = 100 %)' },
+};
+// Decisión 38: la tabla de GT-AS-004 solo con el documento en disco y registrado con SHA-256.
+const DOCUMENTO_GT_AS_004 = 'GT-AS-004 "Guía Sistemas de Almacenamiento y Regulación de Aguas Lluvias" Rev. A '
+  + '(GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf), tabla 4 (distribución temporal EPM)';
+
+function resolverMetodo(valor, opciones, nombre, porDefecto, origenDefecto) {
+  if (valor == null) return { id: porDefecto, origen: origenDefecto };
+  const v = String(valor).trim().toLowerCase();
+  if (v === 'tabla' && nombre === '--hietograma') {
+    throw new tormenta.TormentaError(`--hietograma tabla no está disponible: la decisión 38 exige el documento ${DOCUMENTO_GT_AS_004} `
+      + 'en disco y registrado con SHA-256, y no está. Use --hietograma polinomio.');
+  }
+  if (!Object.prototype.hasOwnProperty.call(opciones, v)) {
+    throw new tormenta.TormentaError(`${nombre} inválido: "${valor}" (permitido: ${Object.keys(opciones).join(' | ')})`);
+  }
+  return { id: v, origen: 'usuario' };
+}
+
+function calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo, metodos) {
+  const hiet = calcHietograma(componentes, Tr, durH, dtMin, METODOS_HIETOGRAMA[metodos.hietograma].distType);
   const lluvEfect = engine.calcLluviaEfectiva(hiet, cnEfectivo);
-  const hu = calcHUSCS(area, tcH, dtMin);
+  const hu = metodos.hu === 'legado' ? calcHUSCS(area, tcH, dtMin) : metodos.modHu.construirHUNeh630(area, tcH, dtMin);
   const hidro = calcHidroCompleto(lluvEfect, hu, dtMin);
   return { hiet, lluvEfect, hu, hidro };
 }
@@ -265,6 +299,12 @@ async function main() {
   if (dtMinimo !== undefined && !(Number.isFinite(dtMinimo) && dtMinimo > 0)) {
     throw new tormenta.TormentaError(`--dt-minimo debe ser un número positivo (min); se recibió "${argDtMinimo}"`);
   }
+  // ── HU e hietograma (R4-C4-2): HU de NEH-630 cap. 16 por defecto (decisión 36); el anterior solo con
+  // --hu legado. Hietograma: solo existe el polinomio EPM_Q1 (la tabla de GT-AS-004 de la decisión 38 no
+  // está en disco); se registra como único disponible, y --hietograma polinomio lo pide de forma explícita.
+  const selHu = resolverMetodo(getArg('hu', null), METODOS_HU, '--hu', 'neh630', 'por_defecto_decision_36');
+  const selHiet = resolverMetodo(getArg('hietograma', null), METODOS_HIETOGRAMA, '--hietograma', 'polinomio',
+    'unico_disponible_decision_38_pendiente');
 
   // ── IDF (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen ──
   // Se resuelve antes de cualquier cálculo para fallar pronto.
@@ -284,6 +324,10 @@ async function main() {
   // cap. 10). Se verifica antes de calcular; si no coincide, error.
   const modArc = await import('file://' + path.resolve(__dirname, '..', 'src', 'dominio', 'arcNeh630.js'));
   const arcGobernado = verificarTablaARC(modArc);
+  // R4-C4-2 (decisión 36): HU de NEH-630 cap. 16 verificado contra su dato gobernado antes de calcular.
+  const modHu = await import('file://' + path.resolve(__dirname, '..', 'src', 'dominio', 'huNeh630.js'));
+  const huGobernado = selHu.id === 'neh630' ? verificarTablaHU(modHu) : null;
+  const metodos = { hu: selHu.id, hietograma: selHiet.id, modHu };
 
   // ── Parametros ──
   const area = cu.area_km2 || 50.67;
@@ -333,26 +377,33 @@ async function main() {
 
   // ── Tormenta de diseño (R4-C4-1, decisiones 34 y 35) ──
   const Trs = [2.33, 5, 10, 25, 50, 100];
-  const qpCon = (Tr, dMin, dt, cn) => calcularTr(engine, componentes, area, tcH, Tr, dMin / 60, dt, cn).hidro.Qpico;
+  const qpCon = (Tr, dMin, dt, cn) => calcularTr(engine, componentes, area, tcH, Tr, dMin / 60, dt, cn, metodos).hidro.Qpico;
   const torm = tormenta.resolverTormenta({
     tcMin, duracionMin: duracionUsrMin, dtMin: dtUsr, dtMinimo,
     qp100: (dMin, dt) => qpCon(tormenta.TR_CONVERGENCIA, dMin, dt, cnEfectivo),
   });
   const dtMin = torm.dt_min;
   const durH = torm.duracion_min / 60;
-  advertirRangoIdf(cargarRed().red, durH, idf.advertencias);
+  // Decisión 39: D de diseño fuera del rango de la IDF → advertencia fuerte (aquí, en advertencias_idf
+  // y en hidrogramas.advertencia_fuerte_d_fuera_rango_idf de ContratoCuenca). Dentro del rango no cambia nada.
+  const rangoIdfMin = (idf.rangoDuracionesH || []).map(h => h * 60);
+  const advFuerteD = tormenta.advertenciaDisenoFueraRango(torm.duracion_min, rangoIdfMin, torm.duracion_origen);
+  if (advFuerteD) idf.advertencias.push(advFuerteD.mensaje);
   for (const a of idf.advertencias) console.log(`  ADVERTENCIA IDF: ${a}`);
+  const metodoHu = METODOS_HU[selHu.id].metodo_hu;
 
   // ── Calcular hidrogramas por Tr ──
   const resumenHidrogramas = [];
   let hidrogramaPrincipal = null;
+  let huDiseno = null;
 
   for (const Tr of Trs) {
-    const { hiet, lluvEfect, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo);
+    const { hiet, lluvEfect, hu, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo, metodos);
+    huDiseno = hu;
 
     resumenHidrogramas.push({
       Tr: Tr,
-      metodo_hu: "SCS",
+      metodo_hu: metodoHu,
       Ptotal_mm: hiet.Ptotal,
       Pe_total_mm: +(lluvEfect.reduce((s, r) => s + (r.PeIncrem || 0), 0)).toFixed(2),
       Qp_m3s: hidro.Qpico,
@@ -363,7 +414,7 @@ async function main() {
     if (Tr === 100) {
       hidrogramaPrincipal = {
         Tr: 100,
-        metodo_hu: "SCS",
+        metodo_hu: metodoHu,
         Qp_m3s: hidro.Qpico,
         Tp_min: hidro.tPico,
         Vol_m3: hidro.volTotal,
@@ -436,6 +487,17 @@ async function main() {
       advertencias_idf: idf.advertencias,
       principal: hidrogramaPrincipal,
       resumen: resumenHidrogramas,
+      // R4-C4-2: solo cuando aplican (sin ellos el contrato conserva su estructura y su huella).
+      // Decisión 39: D de diseño fuera del rango de la IDF.
+      ...(advFuerteD ? { advertencia_fuerte_d_fuera_rango_idf: advFuerteD } : {}),
+      // Decisión 43: estado de la convergencia de Δt (solo si Δt se fijó por convergencia).
+      ...(torm.convergencia ? {
+        convergencia_dt: {
+          estado: torm.convergencia.estado, criterio: 'richardson', umbral: torm.convergencia.umbral_convergencia,
+          error_estimado_rel: torm.convergencia.error_estimado_rel, dt_min: torm.dt_min,
+          dt_minimo_min: torm.convergencia.dt_minimo_min, registro: 'tormenta_diseno.json',
+        },
+      } : {}),
     },
   };
 
@@ -448,7 +510,7 @@ async function main() {
   // Fuera de ContratoCuenca.json para no cambiar su huella; el diseño (Qp de resumen) no cambia.
   const sensD = tormenta.sensibilidadDuracion({
     tcMin, dtMin, trs: Trs,
-    rangoIdfMin: (idf.rangoDuracionesH || []).map(h => h * 60),
+    rangoIdfMin,
     qp: (dMin, Tr) => (Math.abs(dMin - torm.duracion_min) <= 1e-9 * dMin
       ? resumenHidrogramas.find(r => r.Tr === Tr).Qp_m3s
       : qpCon(Tr, dMin, dtMin, cnEfectivo)),
@@ -465,7 +527,7 @@ async function main() {
         const r = resumenHidrogramas.find(x => x.Tr === Tr);
         return { Tr, Ptotal_mm: r.Ptotal_mm, Pe_total_mm: r.Pe_total_mm, Qp_m3s: r.Qp_m3s };
       }
-      const { hiet, lluvEfect, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEf);
+      const { hiet, lluvEfect, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEf, metodos);
       return {
         Tr, Ptotal_mm: hiet.Ptotal,
         Pe_total_mm: +(lluvEfect.reduce((s, r) => s + (r.PeIncrem || 0), 0)).toFixed(2),
@@ -481,7 +543,15 @@ async function main() {
       por_tr: porTr,
     };
   });
-  const advertenciasTormenta = [...torm.advertencias, ...sensD.advertencias];
+  const advertenciasTormenta = [...(advFuerteD ? [advFuerteD.mensaje] : []), ...torm.advertencias, ...sensD.advertencias];
+  // NEH-630 cap. 16, p. 16A-3: ΔD no mayor que 0,25·Tp; si no, la forma del HU no se representa bien.
+  if (selHu.id === 'neh630' && huDiseno.dtSobreTp > modHu.DD_MAX_SOBRE_TP + 1e-12) {
+    advertenciasTormenta.push(`Δt = ${dtMin} min es ${+huDiseno.dtSobreTp.toFixed(4)}·Tp > 0,25·Tp (NEH-630 cap. 16, `
+      + 'p. 16A-3): la forma del HU adimensional no se representa con precisión.');
+  }
+  if (selHu.id === 'legado') {
+    advertenciasTormenta.push('HU legado impuesto (--hu legado): no es el HU de diseño (decisión 36, NEH-630 cap. 16).');
+  }
   for (const s of sensArc) {
     if (s.recortado_a_30_98) {
       advertenciasTormenta.push(`ARC ${s.arc}: CN efectivo ${s.cn_efectivo_sin_limite} fuera de 30-98, `
@@ -492,16 +562,26 @@ async function main() {
     advertenciasTormenta.push(`La corrida usa ARC ${amcInput}; el valor de diseño es ARC II (decisión 37).`);
   }
   const trazaTormenta = {
-    version: 'R4-C4-1',
-    descripcion: 'Tormenta de diseño (C4): D, Δt, convergencia, ARC y sensibilidades. Complementa ContratoCuenca.json (hidrogramas.duracion_h, dt_min, resumen).',
+    version: 'R4-C4-2',
+    descripcion: 'Tormenta de diseño (C4): D, Δt, convergencia, HU, hietograma, ARC y sensibilidades. Complementa ContratoCuenca.json (hidrogramas.duracion_h, dt_min, resumen).',
     decisiones: {
       33: 'Conversión ARC: NEH-630 cap. 10, tabla 10-1, interpolación lineal (dato gobernado HF_ARC_NEH630_T10_1). ARC II no se convierte.',
       34: 'D = Tc; sensibilidad a 0,5/1/2·Tc con advertencia si el Qp máximo supera en más de 5 % al de D = Tc.',
-      35: 'Δt por convergencia: Δt0 = 0,133·Tc ajustado a D múltiplo de Δt; mitades mientras Qp100 cambie más de 1 %.',
+      35: 'Δt por convergencia: Δt0 = 0,133·Tc ajustado a D múltiplo de Δt; mitades hasta converger (criterio de la decisión 43).',
+      36: 'HU adimensional curvilíneo de NEH-630 cap. 16, tabla 16-1 (dato gobernado HF_HU_NEH630_T16_1); el anterior solo con --hu legado.',
       37: 'ARC II es el valor de diseño; ARC I y III son sensibilidad.',
+      38: 'Distribución temporal EPM: tabla de GT-AS-004 con interpolación lineal solo con el documento en disco y SHA-256. PENDIENTE: el documento no está; se mantiene el polinomio.',
+      39: 'D fuera del rango de la IDF: en la sensibilidad se extrapola y se marca; en el diseño, advertencia fuerte en las salidas y en ContratoCuenca.',
+      40: 'Δt > 0,133·Tc impuesto por el usuario: advertencia, no error.',
+      41: 'Sensibilidad ARC I/II/III en cada corrida, con la D y el Δt de diseño, para los 6 Tr.',
+      42: 'Tc que define D: promedio de los 7 métodos, PROVISIONAL hasta una unidad de Tc.',
+      43: 'Convergencia de Δt: error estimado por extrapolación de Richardson ≤ 1 % de Qp100; Δt mínimo 0,1 min; sin converger → "no_convergido" con el error estimado.',
+      ratificada_impermeable: 'Con --cn y --impermeable se convierte por ARC solo la parte permeable (lo impermeable es CN 98 en cualquier ARC).',
     },
     tc_min_usado: torm.tc_min_usado,
     tc_fuente: `promedio de ${tcSummary.n} métodos (ContratoCuenca.tc)`,
+    tc_estado: 'provisional',
+    tc_nota: 'Decisión 42: el promedio de métodos con dominios distintos no está justificado; queda PROVISIONAL hasta una unidad de Tc.',
     duracion_min: torm.duracion_min,
     duracion_h: durH,
     duracion_origen: torm.duracion_origen,
@@ -515,10 +595,43 @@ async function main() {
     constantes: {
       factor_dt_tc: tormenta.FACTOR_DT_TC, umbral_convergencia: tormenta.UMBRAL_CONVERGENCIA,
       dt_minimo_min: dtMinimo ?? tormenta.DT_MINIMO_MIN, dt_minimo_origen: dtMinimo != null ? 'usuario' : 'constante_declarada',
-      tr_convergencia: tormenta.TR_CONVERGENCIA,
+      tr_convergencia: tormenta.TR_CONVERGENCIA, criterio_convergencia: 'richardson',
+      p_max_richardson: tormenta.P_MAX_RICHARDSON,
       factores_sensibilidad_d: tormenta.FACTORES_SENS_D, umbral_sensibilidad_d: tormenta.UMBRAL_SENS_D,
     },
-    distribucion_temporal: 'EPM_Q1',
+    advertencia_fuerte_d_fuera_rango_idf: advFuerteD,
+    hidrograma_unitario: {
+      metodo: selHu.id, metodo_hu: metodoHu, origen: selHu.origen,
+      descripcion: METODOS_HU[selHu.id].descripcion,
+      ...(selHu.id === 'neh630' ? {
+        fuente: { implementacion: 'src/dominio/huNeh630.js', ...modHu.fuenteHU(), verificacion_dato_gobernado: huGobernado },
+        tp_min: +(huDiseno.tp * 60).toFixed(6),
+        tp_formula: 'Tp = Δt/2 + 0,6·Tc (ec. 16A-7 y 16A-9)',
+        qp_teorico_m3s_mm: +huDiseno.qpTeorico.toFixed(6),
+        qp_normalizado_m3s_mm: +huDiseno.qp.toFixed(6),
+        factor_normalizacion: +huDiseno.factorNormalizacion.toFixed(9),
+        dt_sobre_tp: +huDiseno.dtSobreTp.toFixed(6),
+        n_ordenadas: huDiseno.uh.length,
+      } : {
+        tp_min: +(huDiseno.tp * 60).toFixed(6),
+        qp_normalizado_m3s_mm: huDiseno.qp,
+        factor_normalizacion: huDiseno.factorNormalizacion,
+        n_ordenadas: huDiseno.uh.length,
+      }),
+    },
+    hietograma: {
+      metodo: selHiet.id, origen: selHiet.origen, distribucion_temporal: METODOS_HIETOGRAMA[selHiet.id].distType,
+      descripcion: METODOS_HIETOGRAMA[selHiet.id].descripcion,
+      decision_38: {
+        estado: 'pendiente',
+        motivo: 'El documento GT-AS-004 no está en disco con SHA-256 (búsqueda: git grep en el repo y listado de '
+          + 'D:\\HidroFlow\\01_DEM_HIDRO, 2026-12-07). Solo aparece citado por nombre en src/dominio/calcHietograma.ts.',
+        documento_requerido: DOCUMENTO_GT_AS_004,
+        defecto_declarado: 'El polinomio acumula 99,51 % de P en T = 100 % (pierde el 0,49 %) y se aparta hasta 2,28 puntos '
+          + 'de la tabla DIST_TEMPORAL_Q1 (T = 5 %). R4_C4_DIAGNOSTICO.md §1.3 (C4-F4).',
+      },
+    },
+    distribucion_temporal: METODOS_HIETOGRAMA[selHiet.id].distType,
     qp_diseno: resumenHidrogramas.map(r => ({ Tr: r.Tr, Qp_m3s: r.Qp_m3s })),
     arc: {
       arc_corrida: amcInput, amc_origen: cnSel.amcOrigen, arc_diseno: 'II',
@@ -546,16 +659,21 @@ async function main() {
     + `Δt=${+torm.dt_min.toFixed(6)} min (${torm.dt_origen}) · ${torm.n_bloques} bloques · `
     + `Δt ≤ 0,133·Tc: ${torm.dt_le_0133tc ? 'sí' : 'NO'}`);
   if (torm.convergencia) {
-    console.log(`    Convergencia de Δt: ${torm.convergencia.convergio ? 'sí' : 'NO'} — ${torm.convergencia.motivo}`);
+    console.log(`    Convergencia de Δt (Richardson): ${torm.convergencia.estado} — ${torm.convergencia.motivo}`);
     for (const h of torm.convergencia.historial) {
-      console.log(`      Δt=${h.dt_min.toFixed(6)} min  Qp100=${h.qp100_m3s.toFixed(2)}`
-        + `${h.cambio_rel == null ? '' : `  cambio=${(100 * h.cambio_rel).toFixed(3)} %`}`);
+      const r = h.richardson;
+      console.log(`      Δt=${h.dt_min.toFixed(6)} min  Qp100=${h.qp100_m3s.toFixed(4)}`
+        + `${h.cambio_rel == null ? '' : `  cambio=${(100 * h.cambio_rel).toFixed(3)} %`}`
+        + `${r == null ? '' : `  p=${r.orden_observado == null ? '—' : r.orden_observado.toFixed(3)}  error Richardson=${(100 * r.error_estimado_rel).toFixed(3)} %`
+          + `${r.orden_determinado ? '' : ' (orden no determinado)'}`}`);
     }
   }
   console.log(`  ARC: conversión ${arcGobernado.archivo} (sha256_contenido ${arcGobernado.sha256_contenido.slice(0, 12)}…)`);
   for (const a of advertenciasTormenta) console.log(`  ADVERTENCIA C4: ${a}`);
   console.log(`  Traza de la tormenta: ${tormentaPath}`);
-  console.log(`  HU: SCS — Tp=${hidrogramaPrincipal.Tp_min} min`);
+  console.log(`  HU: ${metodoHu} (${selHu.origen})${huGobernado ? ` · ${huGobernado.archivo} (sha256_contenido ${huGobernado.sha256_contenido.slice(0, 12)}…)` : ''}`
+    + ` · Tp HU=${+(huDiseno.tp * 60).toFixed(3)} min · Tp hidrograma Tr100=${hidrogramaPrincipal.Tp_min} min`);
+  console.log(`  Hietograma: ${selHiet.id} (${selHiet.origen}); decisión 38 pendiente: falta ${DOCUMENTO_GT_AS_004}`);
   console.log(`  Hidrogramas calculados para Tr = ${Trs.join(', ')}:`);
   for (const r of resumenHidrogramas) {
     console.log(`    Tr=${r.Tr}: Qp=${r.Qp_m3s.toFixed(2)} m3/s  Tp=${r.Tp_min.toFixed(1)} min  Vol=${(r.Vol_m3/1000).toFixed(0)} m3`);
@@ -588,7 +706,7 @@ async function main() {
     tcList, tcSummary, metodosTc,
     estacionNombre, idf, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
-    geoRaw, salidaPath,
+    geoRaw, salidaPath, metodoHu, selHu, selHiet,
   });
   const treePath = path.join(path.dirname(salidaPath), 'decision_tree.json');
   fs.writeFileSync(treePath, JSON.stringify(arbol, null, 2), 'utf-8');
@@ -648,7 +766,7 @@ function construirDecisionTree(d) {
     tcList, tcSummary, metodosTc,
     estacionNombre, idf, dtMin, durH,
     resumenHidrogramas, hidrogramaPrincipal, Trs,
-    geoRaw, salidaPath,
+    geoRaw, salidaPath, metodoHu, selHu, selHiet,
   } = d;
   const cnC3 = cnSel?.origen === 'c3';
   const docC3 = cnC3 ? cnSel.c3.doc : null;
@@ -787,7 +905,7 @@ function construirDecisionTree(d) {
       { id: 'dt_epm_q1', nombre: 'EPM_Q1 (distribución EPM, polinomio)', competencia: 'principal', estado: 'ejecutado', restricciones: ['Curva oficial EPM GT-AS-004 Tabla 4 + polinomio'], evidencia: 'calcHietograma distPolyQ1' },
       { id: 'dt_huff_q1_q4', nombre: 'Huff Q1–Q4 (Illinois, p=50%)', competencia: 'condicionada', estado: 'considerado_no_ejecutado', restricciones: ['Adaptación de Illinois, no derivada de datos locales'], evidencia: 'ModHietogramas (app) — selección manual, no usada en el CLI' },
     ],
-    criterioAdopcion: 'Default duro EPM_Q1 en el CLI (no hay regla técnica de cuándo usar Huff)',
+    criterioAdopcion: `EPM_Q1 por polinomio (${selHiet.origen}): la tabla de GT-AS-004 (decisión 38) requiere el documento con SHA-256, que no está en disco`,
     metodoAdoptado: 'EPM_Q1',
     porQueEste: 'El CLI usa EPM_Q1 como distribución temporal por defecto (default del generador de hietograma).',
     porQueNoOtros: 'Huff Q1–Q4 no se usó porque la selección es manual en la app y no hay regla técnica de aplicabilidad; el CLI fija EPM_Q1.',
@@ -825,7 +943,7 @@ function construirDecisionTree(d) {
     valor: principal?.serie ? { Tr: principal.Tr, puntos: principal.serie.length } : null,
     unidad: 'm3/s (serie temporal)',
     metodosConsiderados: metodosQConsiderados,
-    criterioAdopcion: 'Hidrograma activo por defecto (SCS); Tr100 como principal',
+    criterioAdopcion: `Hidrograma SCS con HU ${metodoHu} (${selHu.origen}; decisión 36: NEH-630 cap. 16, tabla 16-1); Tr100 como principal`,
     metodoAdoptado: 'q_scs_hu (SCS Unit Hydrograph)',
     porQueEste: 'El CLI calcula únicamente el HU SCS y lo fija como hidrograma activo; Tr=100 se adopta como principal del caso (hidrogramaPrincipal.serie).',
     porQueNoOtros: 'SCS Modificado, Snyder, Clark IUH y Williams & Hann están implementados en el motor de la app (ModHidrogramas) pero NO se ejecutaron en el CLI del caso (solo SCS). El Método Racional es competente para cuencas pequeñas (área 0.49 km²) pero solo aporta Qp (sin hidrograma).',
@@ -1010,6 +1128,10 @@ main().catch(e => {
   }
   if (e instanceof ARCGobernadoError) {
     console.error(`ERROR: ARC: ${e.message}`);
+    process.exit(1);
+  }
+  if (e instanceof HUGobernadoError) {
+    console.error(`ERROR: HU: ${e.message}`);
     process.exit(1);
   }
   console.error('Error:', e.message);

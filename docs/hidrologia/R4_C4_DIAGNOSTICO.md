@@ -305,6 +305,19 @@ Propuesta de numeración continua con R4-C3 (decisiones 1-31).
 | 36 | **Hidrograma unitario adimensional curvilíneo de NEH-630 cap. 16** | R4-C4-2 (no en esta unidad) |
 | 37 | **ARC II es el valor de diseño**; ARC I y III son sensibilidad y alimentan la condición (b) de la decisión 31 | R4-C4-1 (la evaluación de (b) por el motor es de la unidad de la decisión 32) |
 
+**Decisiones 36 y 38-43 (DECIDIDAS 2026-12-07, Ingeniería BIAR).** Sustituyen las propuestas de §8.4.
+
+| # | Decisión | Implementación |
+|---|---|---|
+| 36 | **HU adimensional curvilíneo de NEH-630 cap. 16** (`NEH630_cap16_Hydrographs.pdf`, SHA-256 verificado contra el manifiesto), transcrito desde el PDF a una tabla gobernada versionada (`sha256_contenido`, tabla y página citadas, SHA-256 del PDF, script `build_*` que la regenera byte a byte), con el factor de pico y la relación Tp/Tc del documento (ecuación y página citadas). Una sola implementación, la que usa el motor | R4-C4-2 (§8.6) |
+| 38 | **Distribución temporal EPM:** tabla de GT-AS-004 con interpolación lineal en lugar del polinomio ajustado, **solo si el documento está en disco con SHA-256**; si no, se mantiene el polinomio y queda pendiente | R4-C4-2: **pendiente** (el documento no está; §8.6) |
+| 39 | **D fuera del rango de duraciones de la IDF:** en la sensibilidad se advierte, se extrapola y se marca el resultado; en el diseño (D = Tc fuera de rango), advertencia fuerte en las salidas y en `ContratoCuenca` | R4-C4-2 |
+| 40 | **Δt > 0,133·Tc impuesto por el usuario:** advertencia, no error | R4-C4-2 (ya era el comportamiento provisional de R4-C4-1) |
+| 41 | **Sensibilidad ARC en cada corrida**, con la D y el Δt de diseño, para los 6 Tr | Ya en R4-C4-1 (`tormenta_diseno.json → arc.sensibilidad`) |
+| 42 | **Tc que define D:** promedio de los 7 métodos, **PROVISIONAL** hasta una unidad de Tc (promediar métodos con dominios distintos no está justificado) | R4-C4-2: `tormenta_diseno.json → tc_estado: "provisional"` |
+| 43 | **Convergencia de Δt:** criterio = error estimado por extrapolación de Richardson ≤ 1 % (no la diferencia entre pasos); Δt mínimo 0,1 min como piso numérico; si se alcanza sin converger, la salida queda marcada `no_convergido` con el error estimado | R4-C4-2 |
+| — | **Ratificado:** con `--impermeable` se convierte por ARC solo la parte permeable (lo impermeable es CN 98 en cualquier ARC). Cierra la "pendiente sin número" de §8.4 | Sin cambio de código (comportamiento de R4-C4-1) |
+
 ### 8.3 R4-C4-1 (implementación de 33, 34, 35 y 37)
 
 **Documentos fuente verificados** (solo lectura, `D:\HidroFlow\01_DEM_HIDRO\NORMAS_NRCS_NEH630\`, SHA-256 igual al de `MANIFIESTO_SHA256.csv`):
@@ -385,6 +398,8 @@ Sensibilidad ARC (Q2,33 / Q100; CN efectivo entre paréntesis):
 
 ### 8.4 Decisiones abiertas (38-42) y propuesta
 
+> **Superada (2026-12-07).** Las propuestas de esta tabla quedaron decididas (38-42, más la 43 y la ratificación del tratamiento de `--impermeable`): ver §8.2 y §8.6. Se conserva como registro.
+
 | # | Decisión (de §6) | Propuesta |
 |---|---|---|
 | 38 | Polinomio EPM_Q1 (pierde el 0,49 % de P y se aparta hasta 2,28 puntos de su tabla) | Registrar GT-AS-004 con SHA-256 (como NEH-630) y sustituir el polinomio por la tabla 4 con interpolación lineal. Mientras no esté el documento, mantener el polinomio (C4 dice "sin cambio en R4") y declarar el defecto en la salida. Hacerlo en C4-2, junto con el HU, para fijar una sola huella nueva |
@@ -398,3 +413,100 @@ Sensibilidad ARC (Q2,33 / Q100; CN efectivo entre paréntesis):
 ### 8.5 Estado del repositorio (R4-C4-1)
 
 - Sin commit. No se escribió en `D:\HidroFlow` ni en `01_DEM_HIDRO` (solo lectura de los PDF, el manifiesto, el DEM y las capas de C3). Las corridas quedaron en una carpeta temporal fuera del repo.
+
+### 8.6 R4-C4-2 (implementación de 36, 39, 40 y 43; 38 pendiente; 42 marcada)
+
+**HU de NEH-630 cap. 16 (decisión 36).** Fuente leída del PDF `NEH630_cap16_Hydrographs.pdf` (Chapter 16, Hydrographs, 210-VI-NEH, March 2007; 50 páginas; SHA-256 `315d67fd…b7fc8`, igual al del manifiesto):
+
+| Elemento | Cita |
+|---|---|
+| Tabla 16-1 "Ratios for dimensionless unit hydrograph and mass curve" (t/Tp, q/qp, Qa/Q; 33 filas) | Página impresa 16-4 (página 12 del PDF) |
+| Factor de pico: qp = K·645,33·A·Q/Tp = **484**·A·Q/Tp, con K = 0,75 (Tr = 1,67·Tp) | Ec. 16A-5 y 16A-6, página 16A-2 (PDF 34). La misma página dice que la tabla 16-1, por redondeo, tiene un factor de **483,4** (diferencia despreciable) |
+| Tp = ΔD/2 + L; L = 0,6·Tc (NEH 630 cap. 15) → qp = 484·A·Q/(ΔD/2 + 0,6·Tc) | Ec. 16A-7 y 16A-9, página 16A-2 (PDF 34) |
+| ΔD = 0,133·Tc; ΔD no mayor que 0,25·Tp | Ec. 16A-13 y texto, página 16A-3 (PDF 35) |
+
+- Dato gobernado `07_TOOLBOX/datos_gobernados/HF_HU_NEH630_T16_1.json` (v1.0, `sha256_contenido` `ecc64b2e…e5f5fb`): las 33 filas en milésimas enteras (la forma canónica de los datos gobernados solo admite enteros), fuente (documento, edición, tabla, páginas, SHA-256 del PDF y del manifiesto) y las ecuaciones con su página. Lo genera `build_hu_neh630.py` **leyendo el PDF** (pymupdf): comprueba el SHA-256, título y edición, encabezado de la tabla, columna t/Tp completa, q/qp = 1 en t/Tp = 1, Qa/Q monótona hasta 1, y las marcas de las ecuaciones 16A-6, 16A-7, 16A-9 y 16A-13. Regenerado byte a byte en `test_hu_neh630.py`.
+- Implementación única: `01_APP/HIDROFLOW/src/dominio/huNeh630.js` (`construirHUNeh630`). q(t) = qp·(q/qp)(t/Tp) con interpolación lineal en t/Tp y q = 0 para t/Tp ≥ 5; qp = (484/645,33)·A·1000/(3600·Tp) m³/s por mm (= 0,2083·A/Tp); Tp = Δt/2 + 0,6·Tc. Las ordenadas discretas se escalan a 1 mm de volumen sobre A (conservación de masa); el factor se registra (La Iguana, Δt = 1,505 min: 0,99803). `hf_hydro_cli.cjs` verifica en cada corrida con este HU (`proxy/hu_gobernado.cjs`) que la tabla y las constantes del módulo son las del dato gobernado; si no, la corrida falla (`ERROR: HU:`, código 1).
+- Área de la tabla por trapecios: ∫(q/qp) d(t/Tp) = 1,33595 → factor de pico implícito 645,33/1,33595 = 483,05 (el documento declara 483,4).
+- Si el Δt de la corrida supera 0,25·Tp (p. 16A-3), advertencia: la forma del HU no se representa con precisión.
+- **Métodos anteriores solo explícitos:** `--hu legado` (motor y `hidroflow_cli.py run`; `hu: "legado"` en `POST /api/caso/ejecutar`). Sin `--hu`, el HU es el de NEH-630, con `origen: "por_defecto_decision_36"` en `tormenta_diseno.json → hidrograma_unitario`. `ContratoCuenca.hidrogramas.resumen[*].metodo_hu` = `SCS_NEH630_T16_1` (nuevo) o `SCS` (legado).
+
+**Distribución temporal (decisión 38): pendiente.** `git grep` de `GT-AS-004` y `EPM_Q1` en el repo y listado de nombres en `D:\HidroFlow\01_DEM_HIDRO` (raíz, `NORMAS_NRCS_NEH630`, `IDF_EPM_2024` con `pdf`, `referencia` y `xlsx`, `IDF_POMCA_ABURRA`, `HIDROLOGIA_POMCA_ABURRA`, `00_BASE`, `PROJECTS`): **el documento no está en disco.** Solo aparece citado por nombre en `src/dominio/calcHietograma.ts` (enlace a un OneDrive/SharePoint, `GT-AS-004GuiaSistemasAlmacenamientoRegulacionAguasLluvias_RevA.pdf`) y en bitácoras. Se mantiene el polinomio `distPolyQ1`. Documento necesario: **GT-AS-004 "Guía Sistemas de Almacenamiento y Regulación de Aguas Lluvias", Rev. A (EPM), en PDF, con la tabla 4 de distribución temporal**, copiado a una carpeta de `01_DEM_HIDRO` con su `MANIFIESTO_SHA256.csv`. Mientras tanto: `--hietograma polinomio` lo pide de forma explícita; sin el argumento se usa el mismo polinomio, declarado como `origen: "unico_disponible_decision_38_pendiente"`, con el defecto (99,51 % en T = 100 %, hasta 2,28 puntos de desvío) en `tormenta_diseno.json → hietograma.decision_38`. `--hietograma tabla` → error (código 2 / HTTP 400 `HIETOGRAMA_NO_DISPONIBLE`) que nombra el documento.
+
+**D fuera del rango de la IDF (decisión 39).** Sensibilidad 0,5/1/2·Tc: cada escenario lleva `resultado: "extrapolado_fuera_rango_idf" | "dentro_rango_idf"` y cada Qp extrapolado `extrapolado: true`, con advertencia. Diseño: si D queda fuera de 15-360 min, `ContratoCuenca.hidrogramas.advertencia_fuerte_d_fuera_rango_idf` (código `D_DISENO_FUERA_RANGO_IDF`, nivel `fuerte`), el mismo texto ("ADVERTENCIA FUERTE (decisión 39)…") en `advertencias_idf`, en `tormenta_diseno.json` y en la consola, y `caso_entrada.json → ejecucion.tormenta` en el servidor. El campo solo existe cuando aplica: dentro del rango el contrato no cambia de estructura.
+
+**Δt (decisiones 40 y 43).** `proxy/tormenta_c4.cjs`: Δt0 = Tc/8 (D = Tc) y mitades; desde el tercer valor, error estimado por Richardson con los tres últimos: orden observado p = log2(d1/d2) (solo con convergencia monótona: d1 y d2 del mismo signo y |d2| < |d1|), p efectivo = mín(p, 2), límite q∞ = q2 + d2/(2^p − 1), error E = |d2|/(2^p − 1), relativo E/|q∞|. Converge con E/|q∞| ≤ 1 %. Sin orden determinable (oscilación o divergencia) el paso no puede darse por convergido. Piso 0,1 min: `estado: "no_convergido"` con el error estimado (traza, `ContratoCuenca.hidrogramas.convergencia_dt`, consola y advertencia). El orden máximo 2 es una constante declarada (`constantes.p_max_richardson`): no se supone un orden mayor que el de la discretización, aunque la secuencia lo sugiera. Δt > 0,133·Tc impuesto → advertencia "advertencia, no error (decisión 40)".
+
+**Tc (decisión 42).** `tormenta_diseno.json → tc_estado: "provisional"` y `tc_nota`. El cálculo no cambia.
+
+**Regresión** (`caso_real_001`, corrida completa: `hidroflow_cli.py run … --cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL" --duracion 180 --dt 5 --hu legado --hietograma polinomio`):
+
+| Huella | Referencia (VARIABLES §5) | R4-C4-2 | |
+|---|---|---|---|
+| `parametros.json` normalizado | `09a1b921…5707ab` | `09a1b921…5707ab` | igual |
+| `ContratoCuenca.json` normalizado | `587e2824…432f38` | `587e2824…432f38` | igual |
+| Q2,33 / Q5 / Q10 / Q25 / Q50 / Q100 | 136,91 / 169,88 / 197,66 / 233,49 / 260,76 / 288,17 | 136,906781 / 169,884093 / 197,662301 / 233,493151 / 260,762517 / 288,16849 | iguales |
+
+`ContratoCuenca.hidrogramas` conserva sus 11 campos (sin `advertencia_fuerte_…` ni `convergencia_dt`, que no aplican).
+
+**La Iguana con los métodos nuevos por defecto** (D = Tc = 96,298 min; Δt por Richardson; HU de NEH-630; hietograma polinomio; ARC II; Qp en m³/s):
+
+| Caso | Δt (min) | Q2,33 | Q5 | Q10 | Q25 | Q50 | Q100 | Error Richardson |
+|---|---|---|---|---|---|---|---|---|
+| CN 88 / 15 %, SAN CRISTOBAL | 1,504656 | 168,37 | 211,61 | 247,93 | 294,96 | 330,55 | 366,31 | 0,64 % |
+| CN 88 / 15 %, Thiessen | 1,504656 | 168,36 | 212,76 | 250,08 | 298,42 | 334,98 | 371,76 | 0,63 % |
+| CN de C3 69,1476 (provisional, aceptado), Thiessen | 1,504656 | 32,28 | 51,37 | 69,09 | 93,92 | 113,91 | 134,95 | 0,55 % |
+| CN de C3, SAN CRISTOBAL | 1,504656 | 32,28 | 50,85 | 68,03 | 92,09 | 111,44 | 131,79 | 0,63 % |
+
+Historial de Δt (Qp100; cambio frente al paso anterior; p observado y error de Richardson):
+
+| Δt (min) | CN 88, SAN CRISTOBAL | CN 88, Thiessen | C3, Thiessen | C3, SAN CRISTOBAL |
+|---|---|---|---|---|
+| 12,037250 (Tc/8) | 350,02 | 355,24 | 130,06 | 127,03 |
+| 6,018625 | 359,50 (2,64 %) | 364,85 (2,63 %) | 132,72 (2,00 %) | 129,63 (2,01 %) |
+| 3,009313 | 364,02 (1,24 %; p 1,07; **1,12 %**) | 369,44 (1,24 %; p 1,07; **1,12 %**) | 134,21 (1,11 %; p 0,84; **1,39 %**) | 131,05 (1,08 %; p 0,88; **1,27 %**) |
+| **1,504656** | **366,31 (0,63 %; p 0,98; 0,64 %)** | **371,76 (0,62 %; p 0,98; 0,63 %)** | **134,95 (0,55 %; p 0,99; 0,55 %)** | **131,79 (0,57 %; p 0,93; 0,63 %)** |
+| Límite extrapolado | 368,65 | 374,13 | 135,71 | 132,62 |
+
+Converge en el paso 3 (Δt = Tc/64), frente al paso 5 (Tc/256) de R4-C4-1, con un Qp100 a un 0,6 % del límite extrapolado (en R4-C4-1 el Δt adoptado quedaba ≈ 1,5 % por debajo). **Por qué es más rápido:** con el HU de la tabla 16-1 la forma no depende de Δt (tb = 5·Tp fijo; solo Tp = Δt/2 + 0,6·Tc), así que el error de discretización es de primer orden estable (p ≈ 1 en todos los pasos) y Richardson lo estima bien desde el tercer valor. Con el HU legado el recorte `ceil(2,67·tp/Δt) + 12` cambia la forma en cada paso: el mismo criterio de Richardson con `--hu legado` (CN 88, SAN CRISTOBAL) da p = 0,40 / 0,32 / 0,71 / 0,68 / 0,89 y necesita 7 valores (Δt = 0,188 min, Qp100 375,16). La ganancia viene sobre todo del HU; el criterio de Richardson además impide adoptar un Δt cuyo error real supera el 1 %.
+
+**HU legado frente a NEH-630 con la misma D (96,298 min) y el mismo Δt (1,504656 min):**
+
+| Caso | HU | Q2,33 | Q5 | Q10 | Q25 | Q50 | Q100 |
+|---|---|---|---|---|---|---|---|
+| CN 88, SAN CRISTOBAL | legado | 167,65 | 210,58 | 246,67 | 293,44 | 328,79 | 364,41 |
+| | NEH-630 | 168,37 (+0,43 %) | 211,61 (+0,49 %) | 247,93 (+0,51 %) | 294,96 (+0,52 %) | 330,55 (+0,54 %) | 366,31 (+0,52 %) |
+| CN 88, Thiessen | legado | 167,64 | 211,72 | 248,81 | 296,87 | 333,21 | 369,82 |
+| | NEH-630 | 168,36 (+0,43 %) | 212,76 (+0,49 %) | 250,08 (+0,51 %) | 298,42 (+0,52 %) | 334,98 (+0,53 %) | 371,76 (+0,52 %) |
+| C3, Thiessen | legado | 32,65 | 51,58 | 69,20 | 93,94 | 113,90 | 134,91 |
+| | NEH-630 | 32,28 (−1,16 %) | 51,37 (−0,41 %) | 69,09 (−0,16 %) | 93,92 (−0,02 %) | 113,91 (+0,01 %) | 134,95 (+0,04 %) |
+| C3, SAN CRISTOBAL | legado | 32,66 | 51,06 | 68,15 | 92,11 | 111,42 | 131,75 |
+| | NEH-630 | 32,28 (−1,16 %) | 50,85 (−0,42 %) | 68,03 (−0,17 %) | 92,09 (−0,02 %) | 111,44 (+0,02 %) | 131,79 (+0,03 %) |
+
+Pico unitario con Δt = 1,505 min: legado 14,08 m³/s/mm (116 ordenadas, tb ≈ 2,96·Tp); NEH-630 10,80 (teórico 10,82; 196 ordenadas, tb = 5·Tp). Con Δt fino la diferencia de Qp es pequeña (≤ 1,2 %) porque la tormenta (D ≈ 1,6·Tp) suaviza la forma; la diferencia de −2 % a −4 % de §4.5 era con Δt = 5 min, donde el recorte del HU legado pesa más.
+
+**Sensibilidad a D** (Δt de diseño 1,504656 min; Q100; ninguna D fuera de 15-360 min, ninguna advertencia del 5 %; mayor exceso sobre D = Tc: +0,53 %, C3 SAN CRISTOBAL, Tr 2,33, D = 2·Tc):
+
+| Caso | 0,5·Tc (48,149) | Tc (96,298) | 2·Tc (192,596) |
+|---|---|---|---|
+| CN 88, SAN CRISTOBAL | 354,22 | 366,31 | 294,73 |
+| CN 88, Thiessen | 357,35 | 371,76 | 301,48 |
+| C3, Thiessen | 101,41 | 134,95 | 111,92 |
+| C3, SAN CRISTOBAL | 99,79 | 131,79 | 108,11 |
+
+Con el HU de NEH-630, D = Tc es el máximo en los 12 casos de CN 88 (2 estaciones × 6 Tr) (en R4-C4-1, 0,5·Tc superaba a Tc hasta un 1,34 %).
+
+**Sensibilidad ARC** (D y Δt de diseño; Q2,33 / Q100; CN efectivo entre paréntesis):
+
+| Caso | ARC I | **ARC II (diseño)** | ARC III |
+|---|---|---|---|
+| CN 88, SAN CRISTOBAL | 76,86 / 219,56 (78,5) | **168,37 / 366,31 (89,5)** | 253,14 / 477,00 (95,5) |
+| CN 88, Thiessen | 76,86 / 223,79 (78,5) | **168,36 / 371,76 (89,5)** | 253,13 / 482,94 (95,5) |
+| C3, Thiessen | 0,00 / 22,22 (50,1) | **32,28 / 134,95 (69,1)** | 116,13 / 291,81 (84,1) |
+| C3, SAN CRISTOBAL | 0,00 / 21,00 (50,1) | **32,28 / 131,79 (69,1)** | 116,14 / 286,95 (84,1) |
+
+**Huella informativa de diseño (no de control).** `caso_real_001` con `--cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL"` y los métodos por defecto: `ContratoCuenca.json` normalizado `5659ce8a…82dba8` (Q en la primera fila de la tabla de arriba). Sustituye a la informativa de R4-C4-1 (`effa8609…`). La huella de control sigue siendo la de §5 con `--duracion 180 --dt 5 --hu legado --hietograma polinomio`. La huella de diseño definitiva se fijará cuando se resuelvan la decisión 38 (GT-AS-004) y la regla de Tc (decisión 42), que cambian el diseño.
+
+**Pruebas.** `proxy/tests/hu_richardson_c4_2.test.cjs` (16; una es HTTP): tabla HU contra 18 filas del PDF y columna t/Tp completa, copia literal del dato gobernado y su alteración, área bajo el HU (tabla: factor 483,4 ± 0,5; HU discreto: 1 mm exacto con factor de normalización a ±0,5 % de 1), factor de pico (ec. 16A-6) y Tp (ec. 16A-7/16A-9), Richardson (orden 2 exacto, orden 3 limitado a 2, oscilación, divergencia), convergencia que converge antes que el criterio entre pasos y que llega al piso (`no_convergido` con error estimado; caso oscilante), decisiones 39 y 40, y seis de integración con `hf_hydro_cli.cjs` (`--hu legado --hietograma polinomio` reproduce los Q de control con el contrato sin campos nuevos; HU por defecto con origen declarado; `--hietograma tabla` y `--hu` inválido → código 2; D = 400 min → advertencia fuerte en `ContratoCuenca`; Richardson por defecto; dato HU alterado → falla, salvo con `--hu legado`) y HTTP (`hu`/`hietograma` inválidos o no disponibles → 400). `hf_geo/tests/test_hu_neh630.py` (5): hash y fuente, valores del PDF, área de la tabla, tabla incompleta → error y el builder reproduce el archivo desde el PDF byte a byte.
+
+**Estado del repositorio.** Sin commit. Solo lectura en `D:\HidroFlow` y `01_DEM_HIDRO` (PDF del cap. 16, manifiesto, DEM y capas de C3). Las corridas quedaron en una carpeta temporal fuera del repo (`HIDROFLOW_EVIDENCE_ROOT` también allí).

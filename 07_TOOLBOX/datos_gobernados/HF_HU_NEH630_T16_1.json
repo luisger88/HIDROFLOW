@@ -1,0 +1,233 @@
+{
+  "columnas_tabla": [
+    "t_tp_milesimas",
+    "q_qp_milesimas",
+    "qa_q_milesimas"
+  ],
+  "decision": {
+    "documento": "docs/hidrologia/R4_C4_DIAGNOSTICO.md §8 (decisión 36)",
+    "fecha": "2026-12-07",
+    "numero": 36,
+    "responsable": "Ingeniería BIAR"
+  },
+  "descripcion": "Hidrograma unitario adimensional curvilíneo de la NRCS (tabla 16-1). HU por defecto del motor (01_APP/HIDROFLOW/src/dominio/huNeh630.js → hf_hydro_cli.cjs).",
+  "ecuaciones": {
+    "factor_pico": {
+      "ecuacion": "16A-5 y 16A-6: qp = K·645,33·A·Q/Tp = 484·A·Q/Tp (K = 0,75 por Tr = 1,67·Tp)",
+      "factor_conversion_645_33_centesimas": 64533,
+      "nota": "El documento indica que la tabla 16-1, por el redondeo de sus ordenadas, tiene un factor de pico de 483,4 (diferencia despreciable).",
+      "pagina_impresa": "16A-2",
+      "pagina_pdf": 34,
+      "prf": 484,
+      "prf_tabla_16_1_decimas": 4834
+    },
+    "intervalo": {
+      "dd_max_sobre_tp_milesimas": 250,
+      "dd_sobre_tc_milesimas": 133,
+      "ecuacion": "16A-13: ΔD = 0,133·Tc; ΔD no mayor que 0,25·Tp",
+      "pagina_impresa": "16A-3",
+      "pagina_pdf": 35
+    },
+    "tiempo_al_pico": {
+      "ecuacion": "16A-7: Tp = ΔD/2 + L; 16A-9: L = 0,6·Tc (NEH 630 cap. 15)",
+      "lag_sobre_tc_milesimas": 600,
+      "pagina_impresa": "16A-2",
+      "pagina_pdf": 34
+    }
+  },
+  "fecha": "2026-12-07",
+  "fuente": {
+    "archivo": "NORMAS_NRCS_NEH630/NEH630_cap16_Hydrographs.pdf",
+    "bytes": 743973,
+    "columnas": "t/Tp (time ratios); q/qp (discharge ratios); Qa/Q (mass curve ratios)",
+    "documento": "USDA-NRCS, National Engineering Handbook, Part 630 Hydrology, Chapter 16: Hydrographs",
+    "edicion": "210-VI-NEH, March 2007",
+    "extraccion": "07_TOOLBOX/datos_gobernados/build_hu_neh630.py (texto del PDF con pymupdf)",
+    "manifiesto": {
+      "archivo": "NORMAS_NRCS_NEH630/MANIFIESTO_SHA256.csv",
+      "sha256": "d6990e4a994465233a6b237aec105b6d8bbeb475f5165a3046d61e48f26cbdcb"
+    },
+    "pagina_impresa": "16-4",
+    "pagina_pdf": 12,
+    "sha256": "315d67fd890d0b9213b925e3bb087fa4e87ccd2d9c90ab42f55be43b3bab7fc8",
+    "tabla": "Table 16-1. Ratios for dimensionless unit hydrograph and mass curve",
+    "url": "https://directives.nrcs.usda.gov/sites/default/files2/1720461096/Chapter%2016%20-%20Hydrographs.pdf"
+  },
+  "identificador": "HF_HU_NEH630_T16_1",
+  "metodo": {
+    "normalizacion": "las ordenadas discretas se escalan para que el volumen del HU sea exactamente 1 mm sobre A (conservación de masa); el factor se registra en la salida",
+    "ordenadas": "q(t) = qp·(q/qp)(t/Tp), interpolación lineal en t/Tp entre filas adyacentes de la tabla; q = 0 para t/Tp ≥ 5",
+    "qp_si": "qp [m³/s por mm] = (484/645,33)·A[km²]·(1000 m³ por mm·km²)/(3600 s/h·Tp[h])",
+    "tp": "Tp = Δt/2 + 0,6·Tc (Δt = ΔD, paso de la convolución)"
+  },
+  "sha256_contenido": "ecc64b2ed2a551ce12711162cff9de7f95117835a3de259b7bffacb986e5f5fb",
+  "tabla": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      100,
+      30,
+      1
+    ],
+    [
+      200,
+      100,
+      6
+    ],
+    [
+      300,
+      190,
+      17
+    ],
+    [
+      400,
+      310,
+      35
+    ],
+    [
+      500,
+      470,
+      65
+    ],
+    [
+      600,
+      660,
+      107
+    ],
+    [
+      700,
+      820,
+      163
+    ],
+    [
+      800,
+      930,
+      228
+    ],
+    [
+      900,
+      990,
+      300
+    ],
+    [
+      1000,
+      1000,
+      375
+    ],
+    [
+      1100,
+      990,
+      450
+    ],
+    [
+      1200,
+      930,
+      522
+    ],
+    [
+      1300,
+      860,
+      589
+    ],
+    [
+      1400,
+      780,
+      650
+    ],
+    [
+      1500,
+      680,
+      705
+    ],
+    [
+      1600,
+      560,
+      751
+    ],
+    [
+      1700,
+      460,
+      790
+    ],
+    [
+      1800,
+      390,
+      822
+    ],
+    [
+      1900,
+      330,
+      849
+    ],
+    [
+      2000,
+      280,
+      871
+    ],
+    [
+      2200,
+      207,
+      908
+    ],
+    [
+      2400,
+      147,
+      934
+    ],
+    [
+      2600,
+      107,
+      953
+    ],
+    [
+      2800,
+      77,
+      967
+    ],
+    [
+      3000,
+      55,
+      977
+    ],
+    [
+      3200,
+      40,
+      984
+    ],
+    [
+      3400,
+      29,
+      989
+    ],
+    [
+      3600,
+      21,
+      993
+    ],
+    [
+      3800,
+      15,
+      995
+    ],
+    [
+      4000,
+      11,
+      997
+    ],
+    [
+      4500,
+      5,
+      999
+    ],
+    [
+      5000,
+      0,
+      1000
+    ]
+  ],
+  "unidad": "R4-C4-2",
+  "version": "1.0"
+}

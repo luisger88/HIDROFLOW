@@ -185,6 +185,14 @@ Desde R4-C3-5 el CN no tiene valor por defecto: las huellas exigen `--cn 88 --im
 
 La huella de diseño con D = Tc se fijará cuando cambie el hidrograma unitario (decisión 36, unidad C4-2), para no declarar dos huellas nuevas seguidas.
 
+**Desde R4-C4-2 (2026-12-07) las huellas exigen además `--hu legado --hietograma polinomio`.** Sin `--hu` el motor usa el HU adimensional de NEH-630 cap. 16, tabla 16-1 (decisión 36, dato gobernado `HF_HU_NEH630_T16_1`), y el Δt por convergencia usa el criterio de Richardson (decisión 43). Comando de control: `hidroflow_cli.py run … --cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL" --duracion 180 --dt 5 --hu legado --hietograma polinomio`. Con él, `caso_real_001` reproduce **sin cambios** `parametros.json` `09a1b921…`, `ContratoCuenca.json` `587e2824…` y Q2.33…Q100 = 136,91…288,17 (corrida completa, R4-C4-2). `ContratoCuenca.hidrogramas` solo gana campos cuando aplican: `advertencia_fuerte_d_fuera_rango_idf` (D de diseño fuera de 15-360 min, decisión 39) y `convergencia_dt` (Δt por convergencia); con D y Δt explícitos dentro del rango no aparece ninguno. `--hietograma polinomio` es hoy el único hietograma (decisión 38 pendiente: falta el documento GT-AS-004).
+
+| Corrida de `caso_real_001` **sin** `--duracion`/`--dt`/`--hu` (R4-C4-2, informativa: **no** es huella de control) | `ContratoCuenca.json` normalizado | Q2.33 … Q100 (m³/s) |
+|---|---|---|
+| `--cn 88 --impermeable 15 --amc II --estacion "SAN CRISTOBAL"` (D = 96,298 min, Δt = 1,504656 min, HU NEH-630, error de Richardson 0,64 %) | `5659ce8a…82dba8` (`5659ce8aeee6cf9c7c4cf71aa09c598a74bbbf98ebf4fab2f7e471dce482dba8`) | 168,37 · 211,61 · 247,93 · 294,96 · 330,55 · 366,31 |
+
+La de R4-C4-1 (`effa8609…`, HU legado con convergencia entre pasos) queda como histórica. La huella de diseño definitiva se fijará cuando se resuelvan la decisión 38 (GT-AS-004) y la regla de Tc (decisión 42).
+
 No se comparan por hash `fill`, `flowdir`, `flowacc` ni `streams`: WhiteboxTools `fill_depressions` no es determinista (observación O1 de M0).
 
 ---

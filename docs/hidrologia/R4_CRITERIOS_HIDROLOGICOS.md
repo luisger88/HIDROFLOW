@@ -39,6 +39,7 @@ Ningún parámetro hidrológico de una cuenca puede provenir de otra cuenca ni d
 - Distribución temporal: la curva EPM vigente del motor (sin cambio en R4).
 - Diagnóstico obligatorio en la salida: Qp para D = 0,5·Tc, 1·Tc y 2·Tc. Si el máximo difiere más de 5 % del de D = Tc, se emite una advertencia (la regla no cambia).
 - Evidencia: los datos gobernados usan D = Tc; el motor usaba 3 h fijas (Q −7 % a −30 %).
+- Estado (R4-C4-2, 2026-12-07): HU adimensional de NEH-630 cap. 16, tabla 16-1 (decisión 36); Δt por convergencia con error de Richardson ≤ 1 % (decisión 43); D fuera del rango de la IDF → advertencia fuerte en el diseño (decisión 39); Tc que define D provisional (decisión 42). La distribución sigue siendo el polinomio EPM_Q1: la tabla de GT-AS-004 (decisión 38) espera el documento con SHA-256. Detalle en `R4_C4_DIAGNOSTICO.md` §8.
 
 ## C5 · Identidad del caso
 
