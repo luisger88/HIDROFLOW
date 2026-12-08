@@ -3,11 +3,12 @@
 Criterios de §8 (C3-4): SHA de cn.json estable en dos corridas; Σ áreas = área de la cuenca ± 0,5 %;
 cuenca fuera de la capa AMVA → error que lo dice; delta frente a 79,07 explicado por componente;
 `pct_impermeable_derivado` solo informativo; estado provisional (decisión 7); SHA-256 de hsg_cn.json
-y de las tablas gobernadas. R4-C3-6: estado por las cuatro condiciones de la decisión 31.
+y de las tablas gobernadas. R4-C3-6/R4-C3-7: estado por las cuatro condiciones de la decisión 31, calculadas con evidencia (decisión 32).
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 
@@ -99,7 +100,10 @@ def test_historico_con_grupo_a_o_d_da_error(piezas, cat, mapeo):
 # ---------------------------------------------------------------------------------------------
 # Productor con capas sintéticas (EPSG:32618)
 
-def _capas(tmp_path, cob_partes=None):
+SUB_IGUANA = box(-10, -10, 1010, 1010)          # la cuenca es el 96,1 % de la subcuenca → corresponde
+
+
+def _capas(tmp_path, cob_partes=None, subcuenca=SUB_IGUANA):
     import pyogrio
 
     cu = tmp_path / "cuenca.geojson"
@@ -113,11 +117,14 @@ def _capas(tmp_path, cob_partes=None):
                            "RES_TAX_UC": [TAX_MKA, " "], "CARACT_SUE": [DESC_MKA, " "]},
                           geometry=[box(-10, -10, 1010, 500), box(-10, 500, 1010, 1010)], crs=CRS)
     pyogrio.write_dataframe(su, tmp_path / "suelo.gpkg", layer="Suelo")
+    # Subcuencas del POMCA (capa CuencaHidrografica, campo NOMENCLAT) para la condición (d)
+    sub = gpd.GeoDataFrame({"NOMENCLAT": ["Q. LA IGUANÁ"]}, geometry=[subcuenca], crs=CRS)
+    pyogrio.write_dataframe(sub, tmp_path / "suelo.gpkg", layer="CuencaHidrografica")
     return cu, tmp_path / "cob.gpkg", tmp_path / "suelo.gpkg"
 
 
 def _ejecutar(tmp_path, out, tabla, cat, mapeo, fuentes, **kw):
-    cu, cob, suelo = _capas(tmp_path, kw.pop("cob_partes", None))
+    cu, cob, suelo = _capas(tmp_path, kw.pop("cob_partes", None), kw.pop("subcuenca", SUB_IGUANA))
     return pc.ejecutar(cu, tmp_path / out, cobertura=cob, suelo=suelo, verificar_sha=False,
                        tabla=tabla, cat=cat, mapeo=mapeo, fuentes=fuentes, **kw)
 
@@ -129,12 +136,14 @@ def test_cn_json_reproducible_y_trazable(tmp_path, tabla, cat, mapeo, fuentes):
     cn = json.loads((out / "cn.json").read_text(encoding="utf-8"))
     assert cn["producto"] == "HF_CN_CUENCA" and cn["unidad"] == "R4-C3-4"
     assert cn["estado"] == "provisional" and "decisión 7" in cn["motivo_estado"][0]   # decisión 7
-    # Decisión 31: con los datos del repo faltan las cuatro condiciones; cn.json las lista
+    # Decisión 31/32: sin corrida ni eventos, con la cobertura del repo no admisible, faltan las cuatro
     d31 = cn["condiciones_d31"]
     assert d31["faltantes"] == ["a", "b", "c", "d"] and d31["cobertura_id"] == "cobertura_amva_2022_2023"
     assert [m.split(")")[0] for m in cn["motivo_estado"]] == [f"decisión 31 ({i}" for i in "abcd"]
     assert d31["sha256_archivo"] == ph.sha256_archivo(cd.RUTA_CONDICIONES)
     assert d31["sha256_contenido"] == cd.cargar()["sha256_contenido"]
+    assert all(c["evaluacion"] == "calculada" for c in d31["condiciones"])
+    assert "evidencias_d31" not in cn
     assert any("faltan las condiciones a, b, c, d" in a for a in cn["advertencias"])
     # Cuartos: urbano continuo × B (92) y × ZU-D (95); bosque × B (55) y × D (77). Sin mezcla con 98.
     assert cn["cn"]["valor"] == pytest.approx((92 + 95 + 55 + 77) / 4, abs=0.005)
@@ -149,7 +158,8 @@ def test_cn_json_reproducible_y_trazable(tmp_path, tabla, cat, mapeo, fuentes):
     assert cn["salidas_c3_3"]["hsg_cn.json"]["sha256"] == ph.sha256_archivo(out / "hsg_cn.json")
     assert cn["salidas_c3_3"]["hsg_cuenca.geojson"]["sha256"] == ph.sha256_archivo(out / "hsg_cuenca.geojson")
     assert set(cn["tablas"]) == {"HF_CN_CATALOGO_TR55", "HF_CN_MAPEO_CORINE_N3", "HF_HSG_UCS", "HF_FUENTES_CN",
-                                 "HF_CN_CONDICIONES_D31"}
+                                 "HF_CN_CONDICIONES_D31", "HF_POMCA_CAUDALES_MAX", "HF_EVENTOS_QP_OBSERVADOS",
+                                 "HF_ARC_NEH630_T10_1"}
     for tid, t in cn["tablas"].items():
         assert t["sha256_archivo"] == ph.sha256_archivo(pc.RUTAS_TABLAS[tid])
     assert cn["tablas"]["HF_HSG_UCS"]["sha256_contenido"] == tabla["sha256_contenido"]
@@ -186,7 +196,11 @@ def test_cli_producir_cn_error_sale_con_2(tmp_path, capsys):
 
 
 # ---------------------------------------------------------------------------------------------
-# Decisión 31 (R4-C3-6): estado de cn.json con las cuatro condiciones
+# Decisiones 31 y 32 (R4-C3-6, R4-C3-7): estado de cn.json con las cuatro condiciones calculadas
+
+CN_SINT = 79.75                                  # (92 + 95 + 55 + 77) / 4
+QP = {2.33: 20.0, 5: 25.0, 10: 30.0, 25: 35.0, 50: 38.0, 100: 40.0}
+
 
 def _fuentes_a(fuentes):
     """HF_FUENTES_CN con la cobertura AMVA admisible (condición (a) cumplida)."""
@@ -196,55 +210,92 @@ def _fuentes_a(fuentes):
     return f
 
 
-def _condiciones(estado="pendiente", **extra_d):
-    c = copy.deepcopy(cd.cargar())
-    for x in c["condiciones"][1:]:
-        x.update(estado=estado, evidencia="docs/hidrologia/prueba.md" if estado == "cumplida" else None)
-    c["condiciones"][3].update(extra_d)
-    return c
+def _tormenta(tmp_path, cn=CN_SINT, **cambios):
+    """tormenta_diseno.json con la estructura del motor (R4-C4-3), escrito en disco."""
+    arc = cd.cargar_arc()
+    trs = list(QP)
+    def por_tr(f):
+        return [{"Tr": t, "Ptotal_mm": 50.0, "Pe_total_mm": 10.0, "Qp_m3s": round(QP[t] * f, 2)} for t in trs]
+    conv = {"id": "HF_ARC_NEH630_T10_1", "sha256_contenido": arc["sha256_contenido"],
+            "verificacion_dato_gobernado": {"sha256_contenido": arc["sha256_contenido"]}}
+    t = {"duracion_origen": "tc", "dt_origen": "convergencia", "qp_diseno": [{"Tr": x, "Qp_m3s": QP[x]} for x in trs],
+         "arc": {"arc_diseno": "II", "conversion": conv, "cn_base": cn,
+                 "sensibilidad": [{"arc": a, "es_diseno": a == "II", "cn_efectivo": cn, "por_tr": por_tr(f)}
+                                  for a, f in (("I", 0.4), ("II", 1.0), ("III", 1.8))]}}
+    t.update(cambios)
+    p = tmp_path / "corrida" / "tormenta_diseno.json"
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps(t, indent=1), encoding="utf-8")
+    return p
 
 
-def _cn_construido(tmp_path, tabla, cat, mapeo, fuentes, condiciones):
-    cu, cob, suelo = _capas(tmp_path)
-    res, _, piezas = pc.producir(cu, cobertura=cob, suelo=suelo, verificar_sha=False,
-                                 tabla=tabla, cat=cat, mapeo=mapeo, fuentes=fuentes)
-    return pc.construir(res, piezas, {}, cat, mapeo, tabla, fuentes, condiciones=condiciones)
+def _leer(tmp_path, out):
+    return json.loads((tmp_path / out / "cn.json").read_text(encoding="utf-8"))
 
 
-def test_d31_a_cumplida_y_b_c_d_pendientes_es_provisional(tmp_path, tabla, cat, mapeo, fuentes):
-    cn = _cn_construido(tmp_path, tabla, cat, mapeo, _fuentes_a(fuentes), _condiciones())
-    assert cn["estado"] == "provisional"
-    assert cn["condiciones_d31"]["faltantes"] == ["b", "c", "d"]
-    assert {c["id"]: c["estado"] for c in cn["condiciones_d31"]["condiciones"]} == {
-        "a": "cumplida", "b": "pendiente", "c": "pendiente", "d": "pendiente"}
-    assert len(cn["motivo_estado"]) == 3 and "ARC I / II / III" in cn["motivo_estado"][0]
+def _estados(cn):
+    return {c["id"]: c["estado"] for c in cn["condiciones_d31"]["condiciones"]}
 
 
-def test_d31_cuatro_cumplidas_es_admisible(tmp_path, tabla, cat, mapeo, fuentes):
-    cn = _cn_construido(tmp_path, tabla, cat, mapeo, _fuentes_a(fuentes), _condiciones("cumplida"))
-    assert cn["estado"] == "admisible" and cn["motivo_estado"] == []
-    assert cn["condiciones_d31"]["faltantes"] == []
+def test_d31_a_cumplida_sin_corrida_es_provisional(tmp_path, tabla, cat, mapeo, fuentes):
+    _ejecutar(tmp_path, "o", tabla, cat, mapeo, _fuentes_a(fuentes))
+    cn = _leer(tmp_path, "o")
+    assert cn["estado"] == "provisional" and cn["condiciones_d31"]["faltantes"] == ["b", "c", "d"]
+    assert _estados(cn) == {"a": "cumplida", "b": "pendiente", "c": "pendiente", "d": "pendiente"}
+    c = cn["condiciones_d31"]["condiciones"]
+    assert "sin eventos registrados" in c[2]["motivo"] and "falta el Q de diseño de HidroFlow" in c[3]["motivo"]
+
+
+def test_d31_b_presente_y_d_con_contraste(tmp_path, tabla, cat, mapeo, fuentes):
+    torm = _tormenta(tmp_path)
+    _, shas = _ejecutar(tmp_path, "o", tabla, cat, mapeo, _fuentes_a(fuentes), tormenta=torm)
+    cn = _leer(tmp_path, "o")
+    assert _estados(cn) == {"a": "cumplida", "b": "cumplida", "c": "pendiente", "d": "cumplida"}
+    assert cn["estado"] == "provisional" and cn["condiciones_d31"]["faltantes"] == ["c"]
+    sha = hashlib.sha256(torm.read_bytes()).hexdigest()
+    copia = tmp_path / "o" / pc.EVIDENCIA_B
+    assert copia.read_bytes() == torm.read_bytes() and shas[pc.EVIDENCIA_B] == sha
+    assert cn["evidencias_d31"]["b"] == {"archivo": pc.EVIDENCIA_B, "sha256": sha, "origen": "tormenta_diseno.json"}
+    assert pc.EVIDENCIA_B not in cn["salidas_c3_3"]
+    b, d = cn["condiciones_d31"]["condiciones"][1], cn["condiciones_d31"]["condiciones"][3]
+    assert b["evidencia"]["sha256"] == sha
+    con = d["evidencia"]["contraste"]
+    assert con["subcuenca"]["codigo_nss"] == "2701-01-076" and con["tr_sin_valor_pomca"] == [25]
+    assert [(f["tr"], f["q_pomca_m3s"], f["q_hidroflow_m3s"]) for f in con["filas"]][-1] == (100, 20.37, 40.0)
+    assert [f["advertencia"] for f in con["filas"]] == [True, True, True, True, False]
+    assert any("fuera de 0.5-2" in a for a in cn["advertencias"])
+
+
+def test_d31_b_con_otro_cn_es_pendiente(tmp_path, tabla, cat, mapeo, fuentes):
+    _ejecutar(tmp_path, "o", tabla, cat, mapeo, _fuentes_a(fuentes), tormenta=_tormenta(tmp_path, cn=88))
+    cn = _leer(tmp_path, "o")
+    assert _estados(cn)["b"] == "pendiente" and "la corrida usó CN 88" in cn["condiciones_d31"]["condiciones"][1]["motivo"]
+
+
+def test_d31_tormenta_que_no_es_del_motor_da_error(tmp_path):
+    p = tmp_path / "t.json"
+    p.write_text("{}", encoding="utf-8")
+    with pytest.raises(pc.ProducirCNError, match="sin bloque arc"):
+        pc.leer_tormenta(p)
+
+
+def test_d31_d_sin_correspondencia_demostrada(tmp_path, tabla, cat, mapeo, fuentes):
+    _ejecutar(tmp_path, "o", tabla, cat, mapeo, _fuentes_a(fuentes), tormenta=_tormenta(tmp_path),
+              subcuenca=box(-10, -10, 3000, 1010))           # la cuenca es ~33 % de la subcuenca
+    cn = _leer(tmp_path, "o")
+    d = cn["condiciones_d31"]["condiciones"][3]
+    assert d["estado"] == "no_disponible_demostrado" and cn["condiciones_d31"]["faltantes"] == ["c"]
+    cand = d["evidencia"]["correspondencia"]["candidatos"][0]
+    assert cand["codigo_nss"] == "2701-01-076" and cand["fraccion_subcuenca_pomca_pct"] < 90
+
+
+def test_d31_admisible_solo_si_las_cuatro_cuentan(tmp_path, tabla, cat, mapeo, fuentes, monkeypatch):
+    monkeypatch.setattr(cd, "evaluar_c", lambda k, e, s: ("cumplida", "", {}))
+    _ejecutar(tmp_path, "o", tabla, cat, mapeo, _fuentes_a(fuentes), tormenta=_tormenta(tmp_path))
+    cn = _leer(tmp_path, "o")
+    assert cn["estado"] == "admisible" and cn["motivo_estado"] == [] and cn["condiciones_d31"]["faltantes"] == []
     assert not any("decisión 31" in a for a in cn["advertencias"])
-
-
-def test_d31_sin_a_no_es_admisible_aunque_b_c_d_esten_cumplidas(tmp_path, tabla, cat, mapeo, fuentes):
-    cn = _cn_construido(tmp_path, tabla, cat, mapeo, fuentes, _condiciones("cumplida"))
+    _ejecutar(tmp_path, "o2", tabla, cat, mapeo, fuentes, tormenta=_tormenta(tmp_path))   # sin (a)
+    cn = _leer(tmp_path, "o2")
     assert cn["estado"] == "provisional" and cn["condiciones_d31"]["faltantes"] == ["a"]
     assert "no admisible" in cn["motivo_estado"][0] and "decisión 7" in cn["motivo_estado"][0]
-
-
-def test_d31_d_no_disponible_solo_con_aceptacion_de_biar(tmp_path, tabla, cat, mapeo, fuentes):
-    fa = _fuentes_a(fuentes)
-    c = _condiciones("cumplida")
-    c["condiciones"][3].update(estado="no_disponible", evidencia=None)
-    cn = _cn_construido(tmp_path, tabla, cat, mapeo, fa, c)
-    assert cn["estado"] == "provisional" and cn["condiciones_d31"]["faltantes"] == ["d"]
-    assert "sin aceptación registrada por Ingeniería BIAR" in cn["motivo_estado"][0]
-    c["condiciones"][3]["aceptacion_no_disponible"] = {"decision": "BIAR acepta (prueba)", "fecha": "2026-12-08",
-                                                       "responsable": "Ingeniería BIAR"}
-    cd.validar(c)
-    assert _cn_construido(tmp_path, tabla, cat, mapeo, fa, c)["estado"] == "admisible"
-    # (b) y (c) no admiten "no_disponible" como cumplida
-    c2 = _condiciones("cumplida")
-    c2["condiciones"][1].update(estado="no_disponible", evidencia=None)
-    assert _cn_construido(tmp_path, tabla, cat, mapeo, fa, c2)["condiciones_d31"]["faltantes"] == ["b"]

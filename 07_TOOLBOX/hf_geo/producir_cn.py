@@ -12,23 +12,29 @@ Para una cuenca (cuenca.geojson de HF-GEO):
      (SOLO informativo: el motor no lo mezcla), sensibilidades, advertencias y, con --historico,
      la descomposición del delta frente al CN histórico 79,07 de La Iguana (tabla, cobertura, HSG).
 
-Estado (decisión 31, R4-C3-6): "admisible" solo si se cumplen las cuatro condiciones de
-HF_CN_CONDICIONES_D31.json ((a) cobertura admisible en HF_FUENTES_CN; (b) ARC I/II/III en C4;
-(c) Qp validado con caudales observados; (d) contraste con el POMCA, o "no_disponible" aceptado por
-Ingeniería BIAR). Si no, "provisional", y cn.json lista las que faltan (`condiciones_d31.faltantes`).
-El hsg_cn.json de C3-3 conserva su estado de la decisión 7 (solo la cobertura).
+Estado (decisión 31, R4-C3-6; decisión 32, R4-C3-7): "admisible" solo si las cuatro condiciones de la
+decisión 31 están cumplidas. Los estados se CALCULAN con evidencia (hf_geo.condiciones_d31, criterios
+versionados en HF_CN_CONDICIONES_D31.json): (a) cobertura admisible en HF_FUENTES_CN; (b) sensibilidad ARC
+I/II/III de una corrida del motor con este CN (--tormenta <tormenta_diseno.json>, que se copia junto a cn.json
+como evidencia_b_tormenta_diseno.json); (c) eventos observados de HF_EVENTOS_QP_OBSERVADOS (hoy ninguno);
+(d) correspondencia de la cuenca con una subcuenca del POMCA (capa CuencaHidrografica de la GDB del POMCA) y
+contraste con HF_POMCA_CAUDALES_MAX, o "no_disponible_demostrado". Si no, "provisional", y cn.json lista las
+que faltan (`condiciones_d31.faltantes`). El hsg_cn.json de C3-3 conserva su estado de la decisión 7.
 
-El motor (hf_hydro_cli.cjs --cn-json, C3-5) lee cn.json, verifica esos SHA-256 (también el de
-HF_CN_CONDICIONES_D31.json) y no usa un CN provisional salvo aceptación explícita (--aceptar-cn-provisional).
+El motor (hf_hydro_cli.cjs --cn-json, C3-5) lee cn.json, verifica esos SHA-256 (también los de los criterios,
+del dato POMCA, de los eventos, de la tabla ARC y de la copia de tormenta_diseno.json), vuelve a calcular las
+cuatro condiciones y no usa un CN provisional salvo aceptación explícita (--aceptar-cn-provisional).
 
 Uso (desde 07_TOOLBOX):
   python -m hf_geo.producir_cn --cuenca <cuenca.geojson> --out <carpeta>
         [--cobertura <shp>] [--cobertura-id cobertura_amva_2022_2023] [--suelo <GDB>] [--historico]
+        [--tormenta <tormenta_diseno.json de una corrida del motor con este CN>]
 Código de salida: 0 bien · 2 error.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -36,6 +42,8 @@ from pathlib import Path
 
 from hf_geo import catalogo_cn as cc
 from hf_geo import condiciones_d31 as cd
+from hf_geo import contraste_pomca as cp
+from hf_geo import eventos_observados as eo
 from hf_geo import hsg_ucs as hu
 from hf_geo import mapeo_corine_n3 as mc
 from hf_geo import producir_hsg as ph
@@ -50,7 +58,13 @@ RUTAS_TABLAS = {
     "HF_HSG_UCS": hu.RUTA_TABLA,
     "HF_FUENTES_CN": cc.RUTA_FUENTES,
     "HF_CN_CONDICIONES_D31": cd.RUTA_CONDICIONES,
+    "HF_POMCA_CAUDALES_MAX": cp.RUTA_POMCA,
+    "HF_EVENTOS_QP_OBSERVADOS": eo.RUTA_EVENTOS,
+    "HF_ARC_NEH630_T10_1": cd.RUTA_ARC,
 }
+# Copia de la evidencia de (b) junto a cn.json. Nombre propio: el motor escribe tormenta_diseno.json en su
+# carpeta de salida, que puede ser la misma, y no debe pisar la evidencia registrada.
+EVIDENCIA_B = "evidencia_b_tormenta_diseno.json"
 # Paso "tabla" del delta histórico: cada clase HF de producir_cn.py (57633c8) → fila del catálogo C3-1.
 # Solo cambia Cultivos (§2.4: 71/78 eran C&T; la fila de hilera recta es 78/85 en B/C).
 FILAS_CLASES_HF = {
@@ -67,7 +81,8 @@ class ProducirCNError(ValueError):
 
 
 ERRORES = (ProducirCNError, ph.ProducirHSGError, hu.HSGUCSError, mc.MapeoCorineError,
-           cc.CatalogoCNError, cc.FuentesCNError, cd.CondicionesD31Error)
+           cc.CatalogoCNError, cc.FuentesCNError, cd.CondicionesD31Error, cp.ContrastePOMCAError,
+           eo.EventosError)
 
 _r = ph._r
 
@@ -172,9 +187,15 @@ def etiqueta_suelo(f_su: dict) -> str:
 
 
 def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, mapeo: dict, tabla: dict,
-              fuentes: dict, historico: dict | None = None, condiciones: dict | None = None) -> dict:
-    """Contenido de cn.json a partir del resultado de C3-3 y sus piezas. El estado sale de la decisión 31."""
+              fuentes: dict, historico: dict | None = None, condiciones: dict | None = None,
+              evidencias: dict | None = None) -> dict:
+    """Contenido de cn.json a partir del resultado de C3-3 y sus piezas. El estado sale de la decisión 31,
+    calculado (decisión 32) con `evidencias` (ver condiciones_d31.evaluar: tormenta, correspondencia, …)."""
     condiciones = condiciones if condiciones is not None else cd.cargar()
+    evidencias = dict(evidencias or {})
+    evidencias.setdefault("eventos", eo.cargar())
+    evidencias.setdefault("pomca", cp.cargar_pomca())
+    evidencias.setdefault("arc", cd.cargar_arc())
     exacto = ph.calcular_cn(piezas, tabla, cat, mapeo)
     cn_exacto = exacto["cn"]
     a_cruce_km2 = _area(piezas) / 1e6
@@ -187,8 +208,9 @@ def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, m
         raise ProducirCNError(f"CN recalculado {cn_exacto:.4f} distinto del de hsg_cn.json {res_hsg['cn']}")
     f_su = res_hsg["fuentes"]["suelo"]
     cob_id = res_hsg["fuentes"]["cobertura"]["id"]
-    ev = cd.evaluar(condiciones, fuentes, cob_id)
-    adv = list(res_hsg["advertencias"])
+    ev = cd.evaluar(condiciones, fuentes, cob_id,
+                    dict(evidencias, cn_4d=res_hsg["cn_4d"], cuenca_sha256=res_hsg["cuenca"]["sha256"]))
+    adv = list(res_hsg["advertencias"]) + ev["advertencias"]
     if ev["faltantes"]:
         adv.append("CN provisional por la decisión 31: faltan las condiciones " + ", ".join(ev["faltantes"])
                    + " (HF_CN_CONDICIONES_D31); el motor solo lo usa con --aceptar-cn-provisional")
@@ -201,10 +223,12 @@ def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, m
         "uso_motor": ("hf_hydro_cli.cjs --cn-json (C3-5). Un CN provisional no se usa por defecto: solo con "
                       "--aceptar-cn-provisional, y queda registrado como provisional (decisiones 7 y 31)"),
         "condiciones_d31": {
-            "decision": 31, "archivo": cd.RUTA_CONDICIONES.name, "version": condiciones["version"],
+            "decision": 31, "decision_32": "estados calculados con evidencia; el archivo solo guarda criterios",
+            "archivo": cd.RUTA_CONDICIONES.name, "version": condiciones["version"],
             "sha256_contenido": condiciones["sha256_contenido"],
             "sha256_archivo": ph.sha256_archivo(cd.RUTA_CONDICIONES),
-            "cobertura_id": cob_id, "condiciones": ev["condiciones"], "faltantes": ev["faltantes"]},
+            "cobertura_id": cob_id, "cuenca_sha256": res_hsg["cuenca"]["sha256"],
+            "condiciones": ev["condiciones"], "faltantes": ev["faltantes"]},
         "cn": {"valor": res_hsg["cn"], "valor_4d": res_hsg["cn_4d"], "condicion_humedad": "AMC II",
                "fuente": "coberturas_hsg", "metodo": res_hsg["metodo"]},
         "regla_impermeable": REGLA_IMPERMEABLE,
@@ -219,7 +243,8 @@ def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, m
         "suelo": {"id": f_su["id"], "rol": f_su["rol"], "fuente": etiqueta_suelo(f_su),
                   "secundaria": f_su.get("rol") == "secundaria"},
         "fuentes": res_hsg["fuentes"],
-        "tablas": tablas_sha(cat, mapeo, tabla, fuentes, condiciones),
+        "tablas": tablas_sha(cat, mapeo, tabla, fuentes, condiciones, evidencias["pomca"], evidencias["eventos"],
+                             evidencias["arc"]),
         "salidas_c3_3": {n: {"archivo": n, "sha256": h} for n, h in shas_salida.items()},
         "hsg_pct_area_cruzada": res_hsg["hsg_pct_area_cruzada"],
         "unidades_suelo": res_hsg["unidades_suelo"],
@@ -228,6 +253,10 @@ def construir(res_hsg: dict, piezas: list[dict], shas_salida: dict, cat: dict, m
         "advertencias": adv,
         "contrastes": res_hsg["contrastes"],
     }
+    torm = evidencias.get("tormenta")
+    if torm is not None:  # escribir() deja la copia junto a cn.json; cn_origen.cjs verifica su SHA-256
+        out["evidencias_d31"] = {"b": {"archivo": torm["archivo"], "sha256": torm["sha256"],
+                                       "origen": Path(torm.get("origen", torm["archivo"])).name}}
     if historico is not None:
         out["delta_historico"] = delta_historico(piezas, cat, mapeo, cn_exacto, historico)
     return out
@@ -249,13 +278,33 @@ def producir(cuenca: Path | str, *, cobertura_id: str = "cobertura_amva_2022_202
         raise
 
 
+def leer_tormenta(ruta: Path | str) -> dict:
+    """tormenta_diseno.json de una corrida del motor (evidencia de (b)): {"archivo", "sha256", "doc", "bytes"}."""
+    ruta = Path(ruta)
+    try:
+        b = ruta.read_bytes()
+        doc = json.loads(b.decode("utf-8"))
+    except (OSError, ValueError) as e:
+        raise ProducirCNError(f"--tormenta {ruta}: no se pudo leer: {e}") from None
+    if not isinstance(doc, dict) or "arc" not in doc:
+        raise ProducirCNError(f"--tormenta {ruta}: no es un tormenta_diseno.json del motor (sin bloque arc)")
+    return {"archivo": EVIDENCIA_B, "origen": str(ruta), "sha256": hashlib.sha256(b).hexdigest(), "doc": doc,
+            "bytes": b}
+
+
 def escribir(out: Path | str, res_hsg: dict, suelo, piezas: list[dict], *, tabla: dict, cat: dict, mapeo: dict,
-             fuentes: dict, historico: dict | None = None,
-             condiciones: dict | None = None) -> tuple[dict, dict[str, str]]:
-    """Escribe hsg_cn.json, hsg_cuenca.geojson (C3-3) y cn.json. Devuelve (cn, SHA-256 por archivo)."""
+             fuentes: dict, historico: dict | None = None, condiciones: dict | None = None,
+             evidencias: dict | None = None) -> tuple[dict, dict[str, str]]:
+    """Escribe hsg_cn.json, hsg_cuenca.geojson (C3-3), la copia de la evidencia de (b) y cn.json.
+    Devuelve (cn, SHA-256 por archivo)."""
     out = Path(out)
     shas = ph.escribir(res_hsg, suelo, tabla, out)
-    cn = construir(res_hsg, piezas, shas, cat, mapeo, tabla, fuentes, historico, condiciones)
+    torm = (evidencias or {}).get("tormenta")
+    if torm is not None:
+        (out / EVIDENCIA_B).write_bytes(torm["bytes"])
+        shas[EVIDENCIA_B] = torm["sha256"]
+    cn = construir(res_hsg, piezas, {k: v for k, v in shas.items() if k != EVIDENCIA_B}, cat, mapeo, tabla,
+                   fuentes, historico, condiciones, evidencias)
     js = out / "cn.json"
     # newline="\n": mismos bytes (y SHA-256) en Windows y en Linux.
     js.write_text(json.dumps(cn, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -263,16 +312,24 @@ def escribir(out: Path | str, res_hsg: dict, suelo, piezas: list[dict], *, tabla
     return cn, shas
 
 
-def ejecutar(cuenca: Path | str, out: Path | str, *, historico: bool = False, **kw) -> tuple[dict, dict[str, str]]:
-    """Carga las tablas, produce y escribe. Lo usa hidroflow_cli.py run --cn-c3."""
+def ejecutar(cuenca: Path | str, out: Path | str, *, historico: bool = False, tormenta: Path | str | None = None,
+             **kw) -> tuple[dict, dict[str, str]]:
+    """Carga las tablas, produce, calcula las condiciones de la decisión 31 y escribe. Lo usa
+    hidroflow_cli.py run --cn-c3. `tormenta`: tormenta_diseno.json de una corrida con este CN (evidencia de (b))."""
     cat = kw.pop("cat", None) or cc.cargar_catalogo()
     mapeo = kw.pop("mapeo", None) or mc.cargar_mapeo(cat=cat)
     tabla = kw.pop("tabla", None) or hu.cargar_tabla()
     fuentes = kw.pop("fuentes", None) or cc.cargar_fuentes()
     condiciones = kw.pop("condiciones", None) or cd.cargar()
+    pomca = kw.pop("pomca", None) or cp.cargar_pomca()
+    evid = {"pomca": pomca, "tormenta": leer_tormenta(tormenta) if tormenta else None}
     res, su, piezas = producir(cuenca, tabla=tabla, cat=cat, mapeo=mapeo, fuentes=fuentes, **kw)
+    evid["correspondencia"] = cp.evaluar_cuenca(cuenca, kw.get("suelo"), cd.criterio(condiciones, "d"),
+                                                fuentes=fuentes, pomca=pomca,
+                                                verificar_sha=kw.get("verificar_sha", True))
     return escribir(out, res, su, piezas, tabla=tabla, cat=cat, mapeo=mapeo, fuentes=fuentes,
-                    historico=cargar_historico() if historico else None, condiciones=condiciones)
+                    historico=cargar_historico() if historico else None, condiciones=condiciones,
+                    evidencias=evid)
 
 
 def main(argv=None) -> int:
@@ -284,10 +341,12 @@ def main(argv=None) -> int:
     p.add_argument("--suelo", help="GDB del POMCA (por defecto $HIDROFLOW_DATA_ROOT/" + ph.GDB_POMCA.as_posix() + ")")
     p.add_argument("--historico", action="store_true",
                    help="descomponer el delta frente al CN histórico de HF_CN_001 (79,07, solo La Iguana)")
+    p.add_argument("--tormenta", help="tormenta_diseno.json de una corrida del motor con este CN: evidencia de la "
+                                      "condición (b) y Q de HidroFlow para el contraste (d) de la decisión 31")
     a = p.parse_args(argv)
     try:
         cn, shas = ejecutar(a.cuenca, a.out, historico=a.historico, cobertura=a.cobertura,
-                            cobertura_id=a.cobertura_id, suelo=a.suelo)
+                            cobertura_id=a.cobertura_id, suelo=a.suelo, tormenta=a.tormenta)
     except ERRORES as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
@@ -300,6 +359,8 @@ def main(argv=None) -> int:
         print(f"  delta frente a {d['referencia']['cn']} (reproducido {d['cn_reproducido']}): {d['delta_total']:+.4f}")
         for s in d["pasos"]:
             print(f"    {s['componente']:10s} {s['cn_desde']:8.4f} → {s['cn_hasta']:8.4f} ({s['delta']:+.4f})")
+    for c in cn["condiciones_d31"]["condiciones"]:
+        print(f"  ({c['id']}) {c['estado']}" + (f" — {c['motivo']}" if c["motivo"] else ""))
     for m in cn["motivo_estado"]:
         print(f"  · {m}")
     for m in cn["advertencias"]:

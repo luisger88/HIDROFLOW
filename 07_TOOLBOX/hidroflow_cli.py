@@ -335,8 +335,9 @@ COBERTURA_C3 = 'cobertura_amva_2022_2023'
 
 
 def estado_cn_c3(cobertura_id=COBERTURA_C3):
-    """Decisión 31 (R4-C3-6): el CN de C3 es admisible solo con las cuatro condiciones de
-    HF_CN_CONDICIONES_D31 ((a) cobertura admisible en HF_FUENTES_CN; (b)-(d) registradas).
+    """Decisión 31 (R4-C3-6): el CN de C3 es admisible solo con las cuatro condiciones, calculadas con los
+    criterios de HF_CN_CONDICIONES_D31 (decisión 32, R4-C3-7). Comprobación previa a HF-GEO, sin cuenca ni
+    corrida: (b) y (d) quedan pendientes; el estado definitivo lo calcula producir_cn con la evidencia.
     Devuelve (estado, motivos de las condiciones que faltan)."""
     from hf_geo import catalogo_cn as cc
     from hf_geo import condiciones_d31 as cd

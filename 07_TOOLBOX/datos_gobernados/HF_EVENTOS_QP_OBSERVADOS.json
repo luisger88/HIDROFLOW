@@ -1,0 +1,37 @@
+{
+  "identificador": "HF_EVENTOS_QP_OBSERVADOS",
+  "version": "1.0",
+  "unidad": "R4-C3-7",
+  "fecha": "2026-12-07",
+  "decision": {
+    "numero": 32,
+    "fecha": "2026-12-07",
+    "responsable": "Ingeniería BIAR",
+    "documento": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.1 (decisiones 31 (c) y 32) y §7.8"
+  },
+  "descripcion": "Eventos de caudal observado para validar Qp (condición (c) de la decisión 31). Cada evento se asocia a una cuenca de HidroFlow por el SHA-256 de su cuenca.geojson. Hoy no hay eventos registrados. SIATA solo para validar eventos (OT-0022 a OT-0030), no para justificar caudales de diseño",
+  "esquema_evento": {
+    "id": "texto único",
+    "cuenca_sha256": "SHA-256 de cuenca.geojson (HF-GEO) de la cuenca validada",
+    "estacion": "nombre y código de la estación de nivel o caudal",
+    "fuente": "entidad y producto (p. ej. SIATA, OT-0022 a OT-0030)",
+    "ot": "orden de trabajo que autoriza el uso del dato",
+    "inicio": "AAAA-MM-DDTHH:MM (hora local)",
+    "fin": "AAAA-MM-DDTHH:MM",
+    "qp_observado_milesimas_m3s": "entero > 0",
+    "metodo_caudal": "cómo se obtuvo el caudal (curva de calibración con su versión, aforo…)",
+    "lluvia": "estaciones y SHA-256 del registro de lluvia del evento",
+    "archivo": "ruta del registro original",
+    "sha256": "SHA-256 del registro original"
+  },
+  "eventos": [],
+  "cambios": [
+    {
+      "version": "1.0",
+      "unidad": "R4-C3-7",
+      "fecha": "2026-12-07",
+      "cambio": "Creación, sin eventos"
+    }
+  ],
+  "sha256_contenido": "9164a930787cba9ef172f9485d86ebfa185a997521f88ef9f11d9972a770ec06"
+}

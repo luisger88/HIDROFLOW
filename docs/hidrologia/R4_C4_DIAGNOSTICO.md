@@ -292,7 +292,7 @@ Propuesta de numeración continua con R4-C3 (decisiones 1-31).
 
 ### 8.1 Numeración
 
-- **Decisión 32 (tomada, 2026-12-07):** las condiciones de la decisión 31 las calcula el motor con evidencia; nunca se declaran a mano. Se implementa en una unidad propia (no en R4-C4-1). Por eso `HF_CN_CONDICIONES_D31.json` no cambia en R4-C4-1: (b) sigue `pendiente` aunque la sensibilidad ARC I/II/III ya se calcula en cada corrida (§8.3).
+- **Decisión 32 (tomada, 2026-12-07):** las condiciones de la decisión 31 las calcula el motor con evidencia; nunca se declaran a mano. Se implementa en una unidad propia (no en R4-C4-1). Por eso `HF_CN_CONDICIONES_D31.json` no cambia en R4-C4-1: (b) sigue `pendiente` aunque la sensibilidad ARC I/II/III ya se calcula en cada corrida (§8.3). **Implementada en R4-C3-7** (`R4_C3_DIAGNOSTICO_CN.md` §7.1 y §7.8): la sensibilidad ARC de `tormenta_diseno.json` (D = Tc y Δt por convergencia, decisión 41) es la evidencia de (b); `producir_cn --tormenta` la copia junto a `cn.json` con su SHA-256 y el motor la vuelve a evaluar. La Iguana, V1 y V2: (b) cumplida.
 - Las decisiones propuestas en §6 como 32-41 se renumeran **33-42**. Las 33-37 quedaron decididas con el contenido de §8.2; 38-42 son las propuestas de §6 que siguen abiertas (§8.4).
 
 ### 8.2 Decisiones tomadas (DECIDIDAS 2026-12-07, Ingeniería BIAR)

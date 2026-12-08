@@ -1,7 +1,7 @@
 {
   "identificador": "HF_CN_CONDICIONES_D31",
-  "version": "1.0",
-  "unidad": "R4-C3-6",
+  "version": "2.0",
+  "unidad": "R4-C3-7",
   "fecha": "2026-12-07",
   "decision": {
     "numero": 31,
@@ -9,60 +9,123 @@
     "responsable": "Ingeniería BIAR",
     "documento": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.1 (decisión 31) y §7.7; docs/hidrologia/R4_CRITERIOS_HIDROLOGICOS.md (C3)"
   },
-  "descripcion": "Condiciones para que el CN de C3 (hf_geo.producir_cn → cn.json) deje de ser provisional. (a) se evalúa en cada corrida desde HF_FUENTES_CN; (b)-(d) se registran aquí con estado, evidencia (ruta o commit) y fecha. Cambiar un estado exige editar este archivo, regenerar sha256_contenido y volver a producir cn.json (el motor verifica su SHA-256)",
-  "regla_estado": "cn.json es 'admisible' solo si las cuatro condiciones están cumplidas. (d) admite 'no_disponible' solo si Ingeniería BIAR lo acepta explícitamente en aceptacion_no_disponible (decisión, fecha, responsable). En cualquier otro caso cn.json es 'provisional', lista las condiciones que faltan y el motor solo lo usa con --aceptar-cn-provisional (decisión 7). Mientras tanto el diseño usa --cn manual",
-  "estados_validos": [
+  "decision_32": {
+    "numero": 32,
+    "fecha": "2026-12-07",
+    "responsable": "Ingeniería BIAR",
+    "regla": "El estado de cada condición se calcula, nunca se declara; la ingeniería solo fija de antemano los criterios, versionados",
+    "documento": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.1 (decisión 32) y §7.8"
+  },
+  "descripcion": "Criterios (no estados) de las condiciones (a)-(d) de la decisión 31 para que el CN de C3 deje de ser provisional. hf_geo.condiciones_d31 calcula el estado de cada una en cada producción de cn.json (hf_geo.producir_cn) con su evidencia (archivo y SHA-256); proxy/cn_origen.cjs lo vuelve a calcular con estos mismos criterios antes de usar cn.json. Cambiar un criterio exige una decisión de Ingeniería BIAR, una versión nueva de este archivo y regenerar sha256_contenido",
+  "regla_estado": "cn.json es 'admisible' solo si el estado calculado de las cuatro condiciones está en su lista cuenta_como_cumplida. En cualquier otro caso es 'provisional', lista las condiciones que faltan y el motor solo lo usa con --aceptar-cn-provisional (decisión 7). Ningún estado se escribe a mano: no hay campo de estado ni de aceptación humana",
+  "estados_calculados": [
     "cumplida",
     "pendiente",
-    "no_disponible"
+    "no_disponible_demostrado"
   ],
   "condiciones": [
     {
       "id": "a",
       "clave": "cobertura_admisible",
       "descripcion": "cobertura principal o de respaldo admisible (documento fuente AMVA/SIATA de la capa de 33 clases, o IDEAM CLC 2024 descargada)",
-      "evaluacion": "automatica",
-      "fuente_evaluacion": "HF_FUENTES_CN",
-      "coberturas_validas": [
-        "cobertura_amva_2022_2023",
-        "cobertura_ideam_clc_2024"
-      ],
-      "estado": null,
-      "evidencia": "07_TOOLBOX/datos_gobernados/HF_FUENTES_CN.json",
-      "fecha": null,
-      "nota": "Se cumple cuando la cobertura usada es principal o de respaldo y HF_FUENTES_CN la declara admisible (requisitos documentales, decisión 23). cn.json registra el resultado de cada corrida"
+      "evidencia": "HF_FUENTES_CN (la cobertura usada en el cruce de C3)",
+      "criterios": {
+        "coberturas_validas": [
+          "cobertura_amva_2022_2023",
+          "cobertura_ideam_clc_2024"
+        ],
+        "roles_validos": [
+          "principal",
+          "respaldo"
+        ],
+        "exige_admisible": true
+      },
+      "cuenta_como_cumplida": [
+        "cumplida"
+      ]
     },
     {
       "id": "b",
       "clave": "sensibilidad_arc_c4",
       "descripcion": "sensibilidad de Qp a ARC I / II / III reportada en C4",
-      "evaluacion": "registro",
-      "estado": "pendiente",
-      "evidencia": null,
-      "fecha": "2026-12-07",
-      "nota": "ARC II es el valor de diseño; la sensibilidad se reporta en la unidad C4 (criterio 8c de C3-3)"
+      "evidencia": "tormenta_diseno.json de una corrida del motor (hf_hydro_cli.cjs) con el CN de este cn.json; producir_cn --tormenta lo copia junto a cn.json y registra su SHA-256 y Q2,33/Q100 por ARC",
+      "criterios": {
+        "decisiones": [
+          37,
+          41
+        ],
+        "archivo": "tormenta_diseno.json",
+        "arcs": [
+          "I",
+          "II",
+          "III"
+        ],
+        "arc_diseno": "II",
+        "trs": [
+          "2.33",
+          "5",
+          "10",
+          "25",
+          "50",
+          "100"
+        ],
+        "duracion_origenes_diseno": [
+          "tc"
+        ],
+        "dt_origenes_diseno": [
+          "convergencia"
+        ],
+        "conversion_dato_gobernado": "HF_ARC_NEH630_T10_1",
+        "cn_base_igual_a_cn_json_decimales": 4
+      },
+      "cuenta_como_cumplida": [
+        "cumplida"
+      ]
     },
     {
       "id": "c",
       "clave": "validacion_qp_observados",
       "descripcion": "validación de Qp contra caudales observados",
-      "evaluacion": "registro",
-      "estado": "pendiente",
-      "evidencia": null,
-      "fecha": "2026-12-07",
-      "nota": "SIATA está permitido para validar eventos (OT-0022 a OT-0030), no para justificar caudales de diseño"
+      "evidencia": "HF_EVENTOS_QP_OBSERVADOS.json (eventos gobernados por cuenca, clave cuenca_sha256)",
+      "criterios": {
+        "archivo_eventos": "HF_EVENTOS_QP_OBSERVADOS.json",
+        "clave_cuenca": "cuenca_sha256",
+        "uso_siata": "SIATA está permitido para validar eventos (OT-0022 a OT-0030), no para justificar caudales de diseño",
+        "criterios_aceptacion": null,
+        "criterios_aceptacion_estado": "no adoptados: propuesta en docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.8 (R4-C3-7), pendiente de decisión de Ingeniería BIAR"
+      },
+      "cuenta_como_cumplida": [
+        "cumplida"
+      ]
     },
     {
       "id": "d",
       "clave": "contraste_pomca_hidrologia",
       "descripcion": "contraste con los CN o caudales del componente de hidrología del POMCA, si existe",
-      "evaluacion": "registro",
-      "estado": "pendiente",
-      "evidencia": null,
-      "fecha": "2026-12-07",
-      "admite_no_disponible": true,
-      "aceptacion_no_disponible": null,
-      "nota": "Si el documento no aparece se registra 'no_disponible'; solo cuenta como cumplida con aceptacion_no_disponible de Ingeniería BIAR (decisión, fecha, responsable)"
+      "evidencia": "HF_POMCA_CAUDALES_MAX.json (tabla 83 del Tomo II) y la capa CuencaHidrografica de la GDB del POMCA (verificada por su manifiesto); Q de HidroFlow de la evidencia de (b)",
+      "criterios": {
+        "dato_pomca": "HF_POMCA_CAUDALES_MAX",
+        "capa_subcuencas": {
+          "fuente_id": "suelo_pomca_aburra_2017",
+          "gdb": "SUELOS_POMCA_ABURRA/GDB_POMCA_2701_01.gdb",
+          "capa": "CuencaHidrografica",
+          "campo_nombre": "NOMENCLAT"
+        },
+        "correspondencia": {
+          "regla": "La cuenca de HidroFlow corresponde a una subcuenca del POMCA si comparten al menos el 90 % del área de cada una (intersección / área de la cuenca de HidroFlow ≥ 90 % e intersección / área de la subcuenca del POMCA ≥ 90 %): mismo punto de cierre y misma área a la escala de las dos delimitaciones. La subcuenca se identifica por su nombre (NOMENCLAT = tabla 35) y de ahí su código NSS y sus caudales",
+          "fraccion_min_cuenca_hidroflow_pct": 90,
+          "fraccion_min_subcuenca_pomca_pct": 90,
+          "justificacion": "Las dos delimitaciones difieren en el borde (POMCA 1:25.000 frente a DEM de 30 m): en La Iguana, con el mismo punto de cierre, la coincidencia es del 97 %. Un 10 % de área equivale a ≈ 9 % de caudal en la relación potencial del POMCA (μ ∝ Q̂^0,89, Q̂ ∝ área), muy por debajo de la banda de advertencia del contraste (razón 0,5-2). Una cuenca de HidroFlow que cubre menos del 90 % de la subcuenca cierra aguas arriba (otro punto de cierre) y no es la subcuenca del POMCA"
+        },
+        "q_hidroflow": "qp_diseno de la evidencia de (b) (ARC II, D y Δt de diseño)",
+        "trs_contraste": "los Tr comunes a HidroFlow y al POMCA",
+        "razon_advertencia_max_centesimas": 200,
+        "razon_advertencia_min_centesimas": 50
+      },
+      "cuenta_como_cumplida": [
+        "cumplida",
+        "no_disponible_demostrado"
+      ]
     }
   ],
   "cambios": [
@@ -72,7 +135,14 @@
       "fecha": "2026-12-07",
       "decision": "31",
       "cambio": "Creación: condiciones (a)-(d) de la decisión 31; (a) automática desde HF_FUENTES_CN, (b)-(d) pendientes"
+    },
+    {
+      "version": "2.0",
+      "unidad": "R4-C3-7",
+      "fecha": "2026-12-07",
+      "decision": "32",
+      "cambio": "Solo criterios y versiones: se quitan estado, evidencia, fecha y aceptacion_no_disponible de (b)-(d). (b) por la evidencia de tormenta_diseno.json (decisiones 37 y 41); (c) por HF_EVENTOS_QP_OBSERVADOS.json (sin criterios de aceptación adoptados); (d) por correspondencia espacial con las subcuencas del POMCA y HF_POMCA_CAUDALES_MAX; 'no_disponible_demostrado' cuenta como cumplida para (d)"
     }
   ],
-  "sha256_contenido": "0ee1934822d021e70826f9a05a20080aee70c2685654d912875150c821453398"
+  "sha256_contenido": "d33cc2799aefb42c54318cf8ee3318fc451654891a83ede01c91f38a36a14062"
 }

@@ -1,4 +1,4 @@
-# R4-C3 · Evidencia reproducible (C3-0 a C3-6)
+# R4-C3 · Evidencia reproducible (C3-0 a C3-7)
 
 Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No hay rásters, shapefiles ni GeoJSON: las cuencas se regeneran y se verifican por SHA-256.
 
@@ -22,6 +22,9 @@ Scripts y salidas pequeñas del diagnóstico `../R4_C3_DIAGNOSTICO_CN.md`. No ha
 | `ficha_unidades_pomca.py <salida_dir> [<gdb>]` | Ficha de las unidades POMCA que estaban sin decisión (`AKA`, `AKC`, `AKD`, `MKC`, `MLA`, `MQC`, `MQF`; decididas en C3-3c, decisión 24). Incluye: área total y en el dominio IDF; `RES_TAX_UC`, `CARACT_SUE`, relieve, clima y geomorfología; pendiente y erosión por la fase de `SIMB_U_CAR`; y perfiles distintos de `PuntoMuestreoSuelo` con sus dominios decodificados. También informa las filas repetidas de los perfiles y el recuento por unidad de todas las UCS. No asigna HSG ni toca `HF_HSG_UCS.json` |
 | `siata_coberturas.py <cuencas> <salida_dir> [<carpeta_siata>] [<amva.shp>]` | Serie SIATA 2019-2026 (`HF_FUENTES_CN` → `cobertura_siata_lclu_2019_2026`, solo contraste). Primero verifica los SHA-256 de las cuencas, del manifiesto, de los 8 GeoJSON y del `.shp`/`.dbf` de AMVA. Calcula el área por clase SIATA y año en cada cuenca (EPSG:32618), el crecimiento urbano (Codigo 0 + 1) de 2022 a 2026 y, para 2022, el contraste con CORINE 1.x de AMVA 2022-2023. No calcula CN |
 | `salidas/c3_3b/` | `ficha_unidades_pomca.{json,txt}`, `siata_coberturas.{json,txt}` y `manifiesto_siata.txt` (verificación de `COBERTURA_SIATA_LCLU`) |
+| **C3-7** (decisión 32, §7.8 del diagnóstico) | |
+| `calcular_c3_7.py <runs_dir> <salida_json>` | Con las corridas de diseño (abajo): `producir_cn --tormenta` por cuenca, verificación con el motor (`hf_hydro_cli.cjs --cn-json`) y contraste POMCA de La Iguana con CN de C3 y con CN 88 |
+| `salidas/c3_7/contraste_pomca_c3_7.{json,md}` | Estados (a)-(d) de La Iguana, V1 y V2, correspondencia con las subcuencas del POMCA, tabla de contraste y estaciones del escalamiento del POMCA |
 
 ## Fuentes que se leen (solo lectura)
 
@@ -129,9 +132,9 @@ La tabla `HF_HSG_UCS` v1.3 trae, por unidad, los perfiles distintos (`perfiles_d
 Set-Location D:\HidroFlow-R0\07_TOOLBOX; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; $env:HIDROFLOW_DATA_ROOT='D:\HidroFlow\01_DEM_HIDRO'; python -m hf_geo.producir_cn --cuenca "$t\cuencas\IGUANA\geojson\cuenca.geojson" --out "$t\cn\IGUANA" --historico
 ```
 
-Resultado (dos corridas iguales): CN 69,15 provisional, Σ áreas −0,143 %, delta frente a 79,07 (reproducido 79,0659) −9,9182 = tabla +5,6075, cobertura −7,1797, HSG −8,3460. SHA-256 de `cn.json` `9c6e4c3e…f1f7f2b7` desde la implementación de la decisión 31 (antes `eb8ef52f…f46614af`); de `hsg_cn.json` `62eece66…8e41b080`.
+Resultado (dos corridas iguales): CN 69,15 provisional, Σ áreas −0,143 %, delta frente a 79,07 (reproducido 79,0659) −9,9182 = tabla +5,6075, cobertura −7,1797, HSG −8,3460. SHA-256 de `cn.json` `9c6e4c3e…f1f7f2b7` desde la implementación de la decisión 31 (antes `eb8ef52f…f46614af`; cambia otra vez en C3-7 por las tablas de la decisión 32 y el bloque `condiciones_d31` calculado); de `hsg_cn.json` `62eece66…8e41b080`.
 
-**Decisión 31:** el estado de `cn.json` sale de `07_TOOLBOX/datos_gobernados/HF_CN_CONDICIONES_D31.json` ((a) automática desde `HF_FUENTES_CN`; (b)-(d) registradas, hoy `pendiente`). `admisible` solo con las cuatro; si no, `provisional` con `condiciones_d31.faltantes` (hoy `a, b, c, d`). `python -m hf_geo.condiciones_d31` imprime el estado de cada condición.
+**Decisión 31:** el estado de `cn.json` sale de `07_TOOLBOX/datos_gobernados/HF_CN_CONDICIONES_D31.json` (desde C3-7, decisión 32, solo criterios: los estados se calculan con evidencia, ver C3-7 abajo). `admisible` solo con las cuatro; si no, `provisional` con `condiciones_d31.faltantes` (hoy `a, b, c, d`). `python -m hf_geo.condiciones_d31` imprime el estado de cada condición.
 
 Motor (C3-5) con el CN de C3 aceptado (el diseño usa `--cn` manual mientras no se cumpla la decisión 31; las variables son las de `docs/reproducibilidad/VARIABLES_ENTORNO_HIDROFLOW.md` §3):
 
@@ -150,6 +153,23 @@ Pruebas: `python -m pytest -p no:cacheprovider hf_geo/tests -q` (desde `07_TOOLB
 | Descomposición frente a 79,07 | `cn.json` → `delta_historico` (solo con `--historico`) |
 | Origen del CN en la corrida (usuario o C3, aceptación, SHA-256, suelo) | `cn_origen.json` |
 | Q por Tr | `ContratoCuenca.json` → `hidrogramas.resumen` |
+
+### C3-7 (decisión 32: condiciones de la decisión 31 calculadas con evidencia)
+
+Desde `07_TOOLBOX`, con `$t` una carpeta temporal fuera del repo:
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONIOENCODING='utf-8'; $env:HIDROFLOW_DATA_ROOT='D:\HidroFlow\01_DEM_HIDRO'; $env:HIDROFLOW_EVIDENCE_ROOT="$t\evidence"; $dem='D:\HidroFlow\01_DEM_HIDRO\00_BASE\DEM_Copernicus_GLO30_Aburra.tif'
+python hidroflow_cli.py run --dem $dem --lon -75.5852 --lat 6.2624 --out "$t\runs\iguana_cn88" --cn 88 --impermeable 15 --amc II
+python hidroflow_cli.py run --dem $dem --lon -75.5852 --lat 6.2624 --out "$t\runs\iguana_c3" --cn-c3 --aceptar-cn-provisional
+python hidroflow_cli.py run --dem $dem --lon -75.5665 --lat 6.2083 --out "$t\runs\v1_c3" --cn-c3 --aceptar-cn-provisional
+python hidroflow_cli.py run --dem $dem --lon -75.5465 --lat 6.2404 --out "$t\runs\v2_c3" --cn-c3 --aceptar-cn-provisional
+python ..\docs\hidrologia\R4_C3\calcular_c3_7.py "$t\runs" "$t\resultado_c3_7.json"
+```
+
+Sin `--duracion/--dt/--hu/--hietograma/--estacion`: métodos de diseño (D = Tc, Δt por convergencia, HU NEH-630, tabla 4 EPM, IDF por Thiessen). Una cuenca sola: `python -m hf_geo.producir_cn --cuenca <cuenca.geojson> --out <dir> --tormenta <corrida>\hf_geo\tormenta_diseno.json`. Resultado (§7.8): (a) pendiente, (b) cumplida, (c) pendiente en las tres; (d) cumplida en La Iguana (contraste) y `no_disponible_demostrado` en V1 y V2. SHA-256 de `cn.json` con la evidencia (b): `7897db84…` / `f7a24c7d…` / `edbff071…` (iguales al repetir).
+
+Dato POMCA: `python 07_TOOLBOX\datos_gobernados\build_pomca_caudales_max.py --salida "$t\p.json"` (desde la raíz del repo) da los mismos bytes que `HF_POMCA_CAUDALES_MAX.json`. Contraste suelto: `python -m hf_geo.contraste_pomca --cuenca <cuenca.geojson> --gdb D:\HidroFlow\01_DEM_HIDRO\SUELOS_POMCA_ABURRA\GDB_POMCA_2701_01.gdb`. Eventos: `python -m hf_geo.eventos_observados` (hoy 0).
 
 ### C3-3b (unidades POMCA sin decisión y SIATA)
 

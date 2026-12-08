@@ -1,0 +1,1467 @@
+{
+  "cuenca": {
+    "codigo_nss": "2701-01",
+    "nombre": "RÍO ABURRÁ",
+    "q_centesimas_m3s": [
+      13958,
+      16318,
+      18101,
+      19062,
+      19719,
+      20617,
+      21712,
+      23152,
+      26364
+    ]
+  },
+  "decision": {
+    "documento": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.1 (decisión 32) y §7.8",
+    "fecha": "2026-12-07",
+    "numero": 32,
+    "responsable": "Ingeniería BIAR"
+  },
+  "descripcion": "Caudales máximos del POMCA del río Aburrá (tabla 83 del Tomo II) por subcuenca, para el contraste de la condición (d) de la decisión 31 (hf_geo.contraste_pomca). No es un caudal de diseño de HidroFlow: es el valor publicado por el POMCA con su propio método.",
+  "fecha": "2026-12-07",
+  "fuente": {
+    "archivo_hoja": "HIDROLOGIA_POMCA_ABURRA/Subcuencas/Calculo_Caudales_Max.xlsx",
+    "archivo_pdf": "HIDROLOGIA_POMCA_ABURRA/10. Tomo II - Hidrogeología, Hidrografía, Morfometría, Hidrología.pdf",
+    "bytes_hoja": 49553,
+    "bytes_pdf": 21975295,
+    "documento": "Corantioquia, Consultoría para actualizar el Plan de Ordenación y Manejo de la Cuenca Hidrográfica del río Aburrá – NSS (2701-01), Tomo II: Hidrogeología, Hidrografía, Morfometría, Hidrología (VER-15; fuente de las tablas: Actualización POMCA río Aburrá, 2016)",
+    "entidad": "Corporación Autónoma Regional del Centro de Antioquia (Corantioquia)",
+    "extraccion": "07_TOOLBOX/datos_gobernados/build_pomca_caudales_max.py (texto del PDF con pymupdf; hoja 'Q maximos' con openpyxl; la hoja redondeada a 2 decimales = tabla 83)",
+    "manifiesto": {
+      "archivo": "HIDROLOGIA_POMCA_ABURRA/MANIFIESTO_SHA256.csv",
+      "sha256": "026a199fdac496f97530282deaceadadbebb27b08929a3a0d15c9ac2e17c0fe9"
+    },
+    "sha256_hoja": "fe1a2b74b723b51b318330446cce868398016f919be717ef0c33abb8497b2aaa",
+    "sha256_pdf": "bc3f1ef5ce3d4733f98e683474b6463e03eaa0a29e4f7be885a5aeacb369ec40",
+    "tabla_caudales": {
+      "paginas_impresas": "253-255",
+      "paginas_pdf": [
+        266,
+        267,
+        268
+      ],
+      "tabla": "Tabla 83. Caudales máximos para diferentes períodos de retorno para la cuenca del río Aburrá y las subcuencas (caudal m³/s)"
+    },
+    "tabla_codificacion": {
+      "paginas_impresas": "120-122",
+      "paginas_pdf": [
+        133,
+        134,
+        135
+      ],
+      "tabla": "Tabla 35. Relación numeración subcuencas delimitadas río Aburrá – nombre y codificación"
+    }
+  },
+  "identificador": "HF_POMCA_CAUDALES_MAX",
+  "metodo_pomca": {
+    "cita": "Tomo II, numeral 2.3.3.32.5 'Cálculo de Caudales Máximos', páginas PDF 262-266 (impresas 249-253); distribución Lognormal en la página PDF 264 (251)",
+    "descripcion": "Q_Tr = μ + K_Tr·σ; μ y σ de los caudales máximos anuales se estiman con ajustes potenciales al caudal medio de largo plazo del sitio (Poveda et al., 2007), calibrados con las estaciones Ancón Sur, Caldas, Girardota, Hatillo, La Salada y Yarumito (tablas 81 y 82); K_Tr de la distribución Lognormal, elegida por pruebas de bondad de ajuste. El caudal medio de cada subcuenca sale del balance hídrico del POMCA (ResCaudales_Indices). No hay CN ni curvas IDF en este cálculo",
+    "estaciones": [
+      {
+        "caudal_medio_centesimas_m3s": 387,
+        "codigo": "2701727",
+        "desviacion_centesimas_m3s": 615,
+        "entidad": "EPM",
+        "media_centesimas_m3s": 1642,
+        "n_maximos_anuales": 13,
+        "nombre": "Ancón Sur",
+        "nombre_tabla_53": "ANCON SUR RS 17",
+        "periodo": "1988-2000",
+        "q_max_instantaneo_max_centesimas_m3s": 3020,
+        "tipo": "LG"
+      },
+      {
+        "caudal_medio_centesimas_m3s": 546,
+        "codigo": "2701716",
+        "desviacion_centesimas_m3s": 639,
+        "entidad": "EPM",
+        "media_centesimas_m3s": 1765,
+        "n_maximos_anuales": 8,
+        "nombre": "Caldas",
+        "nombre_tabla_53": "CALDAS RM 16",
+        "periodo": "1980-1987",
+        "q_max_instantaneo_max_centesimas_m3s": 2670,
+        "tipo": "LG"
+      },
+      {
+        "caudal_medio_centesimas_m3s": 3129,
+        "codigo": "2701803",
+        "desviacion_centesimas_m3s": 2058,
+        "entidad": "EPM",
+        "media_centesimas_m3s": 10661,
+        "n_maximos_anuales": 9,
+        "nombre": "Girardota",
+        "nombre_tabla_53": "GIRARDOTA",
+        "periodo": "1995-2003",
+        "q_max_instantaneo_max_centesimas_m3s": 12360,
+        "tipo": "LG"
+      },
+      {
+        "caudal_medio_centesimas_m3s": 4160,
+        "codigo": "2701738",
+        "desviacion_centesimas_m3s": 3989,
+        "entidad": "EPM",
+        "media_centesimas_m3s": 13223,
+        "n_maximos_anuales": 23,
+        "nombre": "Hatillo",
+        "nombre_tabla_53": "HATILLO EL RMS.13",
+        "periodo": "1981-2003",
+        "q_max_instantaneo_max_centesimas_m3s": 22770,
+        "tipo": "LG"
+      },
+      {
+        "caudal_medio_centesimas_m3s": 164,
+        "codigo": "2701733",
+        "desviacion_centesimas_m3s": 376,
+        "entidad": "EPM",
+        "media_centesimas_m3s": 853,
+        "n_maximos_anuales": 15,
+        "nombre": "La Salada",
+        "nombre_tabla_53": "SALADA LA RMS 11",
+        "periodo": "1972-1986",
+        "q_max_instantaneo_max_centesimas_m3s": 1670,
+        "tipo": "LG"
+      },
+      {
+        "caudal_medio_centesimas_m3s": 5215,
+        "codigo": "2701735",
+        "desviacion_centesimas_m3s": 3996,
+        "entidad": "EPM",
+        "media_centesimas_m3s": 17155,
+        "n_maximos_anuales": 23,
+        "nombre": "Yarumito",
+        "nombre_tabla_53": "YARUMITO RMS 14",
+        "periodo": "1981-2003",
+        "q_max_instantaneo_max_centesimas_m3s": 23800,
+        "tipo": "LG"
+      }
+    ],
+    "periodos_retorno_anios": [
+      "2.33",
+      "5",
+      "10",
+      "15",
+      "20",
+      "30",
+      "50",
+      "100",
+      "500"
+    ],
+    "tipo": "regional (escalamiento de caudales máximos con el caudal medio de largo plazo)",
+    "tipo_caudal": "maximo_instantaneo_anual",
+    "tipo_caudal_evidencia": "Tabla 81 'Caudales máximos instantáneos registrados en las estaciones hidrológicas' (páginas PDF 263-264, impresas 250-251); estaciones limnigráficas (LG) de EPM; número de máximos por estación = años del periodo de registro de la tabla 53 (página PDF 207, impresa 194). No son caudales medios diarios: el contraste no requiere conversión a pico instantáneo (p. ej. Fuller)",
+    "usa_idf": false,
+    "usa_scs_cn": false
+  },
+  "sha256_contenido": "4e43c1d7d9752503858efb05d45dd9e95735c010b3f2cb6b4b14ec2975370b65",
+  "subcuencas": [
+    {
+      "caudal_medio_milesimas_m3s": 1171,
+      "codigo_hoja": "2701-01-01",
+      "codigo_nss": "2701-01-01",
+      "consecutivo": 1,
+      "nombre": "DIRECTOS R. ABURRÁ A SALIDA",
+      "nombre_normalizado": "DIRECTOS R. ABURRA A SALIDA",
+      "q_centesimas_m3s": [
+        547,
+        734,
+        893,
+        984,
+        1049,
+        1141,
+        1258,
+        1420,
+        1815
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 196,
+      "codigo_hoja": "2701-01-02",
+      "codigo_nss": "2701-01-004",
+      "consecutivo": 2,
+      "nombre": "Q. LAURELES",
+      "nombre_normalizado": "Q. LAURELES",
+      "q_centesimas_m3s": [
+        106,
+        157,
+        204,
+        233,
+        254,
+        284,
+        324,
+        381,
+        529
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 492,
+      "codigo_hoja": "2701-01-03",
+      "codigo_nss": "2701-01-006",
+      "consecutivo": 3,
+      "nombre": "Q. LA JAGUA",
+      "nombre_normalizado": "Q. LA JAGUA",
+      "q_centesimas_m3s": [
+        248,
+        348,
+        437,
+        489,
+        526,
+        580,
+        649,
+        747,
+        991
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 209,
+      "codigo_hoja": "2701-01-04",
+      "codigo_nss": "2701-01-010",
+      "consecutivo": 4,
+      "nombre": "Q. MONTERA",
+      "nombre_normalizado": "Q. MONTERA",
+      "q_centesimas_m3s": [
+        112,
+        166,
+        215,
+        245,
+        267,
+        298,
+        340,
+        399,
+        552
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 509,
+      "codigo_hoja": "2701-01-05",
+      "codigo_nss": "2701-01-021",
+      "consecutivo": 5,
+      "nombre": "Q. SANTA ROSA",
+      "nombre_normalizado": "Q. SANTA ROSA",
+      "q_centesimas_m3s": [
+        256,
+        359,
+        449,
+        503,
+        541,
+        596,
+        667,
+        766,
+        1015
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 231,
+      "codigo_hoja": "2701-01-06",
+      "codigo_nss": "2701-01-022",
+      "consecutivo": 6,
+      "nombre": "Q. REVENTON",
+      "nombre_normalizado": "Q. REVENTON",
+      "q_centesimas_m3s": [
+        123,
+        181,
+        234,
+        266,
+        289,
+        322,
+        366,
+        429,
+        591
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 228,
+      "codigo_hoja": "2701-01-07",
+      "codigo_nss": "2701-01-023",
+      "consecutivo": 7,
+      "nombre": "Q. LAS PEÑAS",
+      "nombre_normalizado": "Q. LAS PEÑAS",
+      "q_centesimas_m3s": [
+        122,
+        179,
+        231,
+        263,
+        286,
+        319,
+        362,
+        424,
+        585
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 159,
+      "codigo_hoja": "2701-01-08",
+      "codigo_nss": "2701-01-032",
+      "consecutivo": 8,
+      "nombre": "Q. LA CHACONA",
+      "nombre_normalizado": "Q. LA CHACONA",
+      "q_centesimas_m3s": [
+        87,
+        131,
+        172,
+        197,
+        215,
+        242,
+        277,
+        327,
+        459
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 141,
+      "codigo_hoja": "2701-01-09",
+      "codigo_nss": "2701-01-033",
+      "consecutivo": 9,
+      "nombre": "Q. LOS TOTUMOS",
+      "nombre_normalizado": "Q. LOS TOTUMOS",
+      "q_centesimas_m3s": [
+        78,
+        118,
+        155,
+        178,
+        195,
+        220,
+        252,
+        299,
+        423
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 118,
+      "codigo_hoja": "2701-01-10",
+      "codigo_nss": "2701-01-034",
+      "consecutivo": 10,
+      "nombre": "Q. LAS LAJAS",
+      "nombre_normalizado": "Q. LAS LAJAS",
+      "q_centesimas_m3s": [
+        66,
+        101,
+        134,
+        155,
+        170,
+        192,
+        221,
+        263,
+        376
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 130,
+      "codigo_hoja": "2701-01-11",
+      "codigo_nss": "2701-01-035",
+      "consecutivo": 11,
+      "nombre": "Q. LA QUESIANIEGA",
+      "nombre_normalizado": "Q. LA QUESIANIEGA",
+      "q_centesimas_m3s": [
+        73,
+        110,
+        146,
+        168,
+        184,
+        207,
+        238,
+        283,
+        402
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 111,
+      "codigo_hoja": "2701-01-12",
+      "codigo_nss": "2701-01-037",
+      "consecutivo": 12,
+      "nombre": "Q. LA SILVA",
+      "nombre_normalizado": "Q. LA SILVA",
+      "q_centesimas_m3s": [
+        62,
+        96,
+        127,
+        147,
+        161,
+        183,
+        211,
+        251,
+        360
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 294,
+      "codigo_hoja": "2701-01-13",
+      "codigo_nss": "2701-01-041",
+      "consecutivo": 13,
+      "nombre": "Q. LA CORREA",
+      "nombre_normalizado": "Q. LA CORREA",
+      "q_centesimas_m3s": [
+        154,
+        224,
+        286,
+        323,
+        350,
+        389,
+        440,
+        512,
+        696
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 522,
+      "codigo_hoja": "2701-01-14",
+      "codigo_nss": "2701-01-048",
+      "consecutivo": 14,
+      "nombre": "Q. EL LIMONAL",
+      "nombre_normalizado": "Q. EL LIMONAL",
+      "q_centesimas_m3s": [
+        261,
+        366,
+        458,
+        512,
+        551,
+        607,
+        679,
+        780,
+        1032
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 243,
+      "codigo_hoja": "2701-01-15",
+      "codigo_nss": "2701-01-050",
+      "consecutivo": 15,
+      "nombre": "Q. LOS AGUACATES",
+      "nombre_normalizado": "Q. LOS AGUACATES",
+      "q_centesimas_m3s": [
+        129,
+        189,
+        244,
+        277,
+        300,
+        335,
+        380,
+        445,
+        611
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 170,
+      "codigo_hoja": "2701-01-16",
+      "codigo_nss": "2701-01-053",
+      "consecutivo": 16,
+      "nombre": "Q. LA TOLDA",
+      "nombre_normalizado": "Q. LA TOLDA",
+      "q_centesimas_m3s": [
+        93,
+        139,
+        182,
+        208,
+        227,
+        255,
+        291,
+        344,
+        481
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 185,
+      "codigo_hoja": "2701-01-17",
+      "codigo_nss": "2701-01-057",
+      "consecutivo": 17,
+      "nombre": "Q. GUASIMAL",
+      "nombre_normalizado": "Q. GUASIMAL",
+      "q_centesimas_m3s": [
+        101,
+        150,
+        195,
+        223,
+        243,
+        272,
+        310,
+        365,
+        509
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 263,
+      "codigo_hoja": "2701-01-18",
+      "codigo_nss": "2701-01-060",
+      "consecutivo": 18,
+      "nombre": "Q. SECA",
+      "nombre_normalizado": "Q. SECA",
+      "q_centesimas_m3s": [
+        139,
+        203,
+        261,
+        295,
+        320,
+        357,
+        404,
+        472,
+        646
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 3054,
+      "codigo_hoja": "2701-01-19",
+      "codigo_nss": "2701-01-062",
+      "consecutivo": 19,
+      "nombre": "Q. LA GARCIA",
+      "nombre_normalizado": "Q. LA GARCIA",
+      "q_centesimas_m3s": [
+        1302,
+        1672,
+        1974,
+        2145,
+        2264,
+        2432,
+        2642,
+        2928,
+        3605
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1892,
+      "codigo_hoja": "2701-01-20",
+      "codigo_nss": "2701-01-076",
+      "consecutivo": 20,
+      "nombre": "Q. LA IGUANÁ",
+      "nombre_normalizado": "Q. LA IGUANA",
+      "q_centesimas_m3s": [
+        845,
+        1109,
+        1328,
+        1453,
+        1541,
+        1665,
+        1822,
+        2037,
+        2553
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 2825,
+      "codigo_hoja": "2701-01-21",
+      "codigo_nss": "2701-01-081",
+      "consecutivo": 21,
+      "nombre": "Q. DOÑA MARIA",
+      "nombre_normalizado": "Q. DOÑA MARIA",
+      "q_centesimas_m3s": [
+        1214,
+        1564,
+        1851,
+        2013,
+        2127,
+        2286,
+        2487,
+        2760,
+        3408
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 356,
+      "codigo_hoja": "2701-01-22",
+      "codigo_nss": "2701-01-085",
+      "consecutivo": 22,
+      "nombre": "Q. GRANDE",
+      "nombre_normalizado": "Q. GRANDE",
+      "q_centesimas_m3s": [
+        184,
+        263,
+        334,
+        376,
+        407,
+        451,
+        508,
+        588,
+        793
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 238,
+      "codigo_hoja": "2701-01-23",
+      "codigo_nss": "2701-01-087",
+      "consecutivo": 23,
+      "nombre": "Q. LA BERMEJALA",
+      "nombre_normalizado": "Q. LA BERMEJALA",
+      "q_centesimas_m3s": [
+        127,
+        186,
+        240,
+        273,
+        296,
+        330,
+        375,
+        439,
+        603
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 576,
+      "codigo_hoja": "2701-01-24",
+      "codigo_nss": "2701-01-093",
+      "consecutivo": 24,
+      "nombre": "Q. LA VALERIA",
+      "nombre_normalizado": "Q. LA VALERIA",
+      "q_centesimas_m3s": [
+        286,
+        399,
+        497,
+        555,
+        596,
+        656,
+        732,
+        839,
+        1105
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 157,
+      "codigo_hoja": "2701-01-25",
+      "codigo_nss": "2701-01-094",
+      "consecutivo": 25,
+      "nombre": "Q. MANDALAY",
+      "nombre_normalizado": "Q. MANDALAY",
+      "q_centesimas_m3s": [
+        86,
+        130,
+        170,
+        195,
+        213,
+        239,
+        274,
+        324,
+        455
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 155,
+      "codigo_hoja": "2701-01-26",
+      "codigo_nss": "2701-01-097",
+      "consecutivo": 26,
+      "nombre": "Q. LA LEJÍA",
+      "nombre_normalizado": "Q. LA LEJIA",
+      "q_centesimas_m3s": [
+        85,
+        129,
+        169,
+        193,
+        211,
+        237,
+        272,
+        321,
+        452
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 445,
+      "codigo_hoja": "2701-01-27",
+      "codigo_nss": "2701-01-099",
+      "consecutivo": 27,
+      "nombre": "Q. LA SALADA",
+      "nombre_normalizado": "Q. LA SALADA",
+      "q_centesimas_m3s": [
+        226,
+        319,
+        402,
+        451,
+        486,
+        536,
+        601,
+        693,
+        924
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 325,
+      "codigo_hoja": "2701-01-28",
+      "codigo_nss": "2701-01-100",
+      "consecutivo": 28,
+      "nombre": "Q. LA MINA",
+      "nombre_normalizado": "Q. LA MINA",
+      "q_centesimas_m3s": [
+        169,
+        244,
+        310,
+        350,
+        379,
+        420,
+        474,
+        551,
+        746
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 658,
+      "codigo_hoja": "2701-01-29",
+      "codigo_nss": "2701-01-29",
+      "consecutivo": 29,
+      "nombre": "RÍO ABURRÁ ALTO",
+      "nombre_normalizado": "RIO ABURRA ALTO",
+      "q_centesimas_m3s": [
+        323,
+        447,
+        555,
+        618,
+        663,
+        727,
+        810,
+        925,
+        1212
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 250,
+      "codigo_hoja": "2701-01-30",
+      "codigo_nss": "2701-01-107",
+      "consecutivo": 30,
+      "nombre": "Q. LA CLARA",
+      "nombre_normalizado": "Q. LA CLARA",
+      "q_centesimas_m3s": [
+        133,
+        194,
+        250,
+        284,
+        308,
+        343,
+        389,
+        455,
+        624
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1103,
+      "codigo_hoja": "2701-01-31",
+      "codigo_nss": "2701-01-114",
+      "consecutivo": 31,
+      "nombre": "Q. LA MIEL",
+      "nombre_normalizado": "Q. LA MIEL",
+      "q_centesimas_m3s": [
+        518,
+        698,
+        850,
+        938,
+        1001,
+        1089,
+        1202,
+        1359,
+        1741
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1477,
+      "codigo_hoja": "2701-01-32",
+      "codigo_nss": "2701-01-124",
+      "consecutivo": 32,
+      "nombre": "Q. LA AYURÁ",
+      "nombre_normalizado": "Q. LA AYURA",
+      "q_centesimas_m3s": [
+        675,
+        897,
+        1082,
+        1189,
+        1264,
+        1370,
+        1505,
+        1691,
+        2141
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1747,
+      "codigo_hoja": "2701-01-33",
+      "codigo_nss": "2701-01-33",
+      "consecutivo": 33,
+      "nombre": "DIRECTOS R. ABURRÁ ZU MEDELLIN",
+      "nombre_normalizado": "DIRECTOS R. ABURRA ZU MEDELLIN",
+      "q_centesimas_m3s": [
+        786,
+        1036,
+        1243,
+        1362,
+        1446,
+        1564,
+        1713,
+        1919,
+        2412
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 498,
+      "codigo_hoja": "2701-01-34",
+      "codigo_nss": "2701-01-130",
+      "consecutivo": 34,
+      "nombre": "Q. LA PRESIDENTA",
+      "nombre_normalizado": "Q. LA PRESIDENTA",
+      "q_centesimas_m3s": [
+        251,
+        352,
+        441,
+        494,
+        532,
+        586,
+        655,
+        754,
+        1000
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1664,
+      "codigo_hoja": "2701-01-35",
+      "codigo_nss": "2701-01-136",
+      "consecutivo": 35,
+      "nombre": "Q. SANTA ELENA",
+      "nombre_normalizado": "Q. SANTA ELENA",
+      "q_centesimas_m3s": [
+        752,
+        993,
+        1194,
+        1309,
+        1390,
+        1505,
+        1650,
+        1849,
+        2330
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1628,
+      "codigo_hoja": "2701-01-36",
+      "codigo_nss": "2701-01-154",
+      "consecutivo": 36,
+      "nombre": "Q. PIEDRAS BLANCAS",
+      "nombre_normalizado": "Q. PIEDRAS BLANCAS",
+      "q_centesimas_m3s": [
+        737,
+        974,
+        1173,
+        1286,
+        1366,
+        1479,
+        1622,
+        1819,
+        2294
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 468,
+      "codigo_hoja": "2701-01-37",
+      "codigo_nss": "2701-01-158",
+      "consecutivo": 37,
+      "nombre": "Q. LA CHUSCALA",
+      "nombre_normalizado": "Q. LA CHUSCALA",
+      "q_centesimas_m3s": [
+        236,
+        333,
+        419,
+        469,
+        505,
+        557,
+        624,
+        719,
+        957
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 932,
+      "codigo_hoja": "2701-01-38",
+      "codigo_nss": "2701-01-169",
+      "consecutivo": 38,
+      "nombre": "Q. EL SALADO",
+      "nombre_normalizado": "Q. EL SALADO",
+      "q_centesimas_m3s": [
+        444,
+        604,
+        740,
+        819,
+        875,
+        955,
+        1057,
+        1199,
+        1546
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 4026,
+      "codigo_hoja": "2701-01-39",
+      "codigo_nss": "2701-01-179",
+      "consecutivo": 39,
+      "nombre": "Q. OVEJAS",
+      "nombre_normalizado": "Q. OVEJAS",
+      "q_centesimas_m3s": [
+        1671,
+        2120,
+        2484,
+        2688,
+        2830,
+        3029,
+        3278,
+        3616,
+        4409
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 771,
+      "codigo_hoja": "2701-01-40",
+      "codigo_nss": "2701-01-184",
+      "consecutivo": 40,
+      "nombre": "Q. DOSQUEBRADAS",
+      "nombre_normalizado": "Q. DOSQUEBRADAS",
+      "q_centesimas_m3s": [
+        374,
+        513,
+        633,
+        703,
+        752,
+        823,
+        914,
+        1041,
+        1354
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 484,
+      "codigo_hoja": "2701-01-41",
+      "codigo_nss": "2701-01-192",
+      "consecutivo": 41,
+      "nombre": "Q. LA HERRADURA",
+      "nombre_normalizado": "Q. LA HERRADURA",
+      "q_centesimas_m3s": [
+        244,
+        343,
+        430,
+        482,
+        519,
+        572,
+        641,
+        737,
+        979
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 286,
+      "codigo_hoja": "2701-01-42",
+      "codigo_nss": "2701-01-197",
+      "consecutivo": 42,
+      "nombre": "Q. AGUAS CLARAS",
+      "nombre_normalizado": "Q. AGUAS CLARAS",
+      "q_centesimas_m3s": [
+        150,
+        218,
+        279,
+        315,
+        342,
+        380,
+        430,
+        501,
+        682
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 175,
+      "codigo_hoja": "2701-01-43",
+      "codigo_nss": "2701-01-198",
+      "consecutivo": 43,
+      "nombre": "Q. SANTO DOMINGO",
+      "nombre_normalizado": "Q. SANTO DOMINGO",
+      "q_centesimas_m3s": [
+        95,
+        142,
+        186,
+        212,
+        232,
+        260,
+        297,
+        350,
+        489
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 302,
+      "codigo_hoja": "2701-01-44",
+      "codigo_nss": "2701-01-201",
+      "consecutivo": 44,
+      "nombre": "Q. AGUA FRIA",
+      "nombre_normalizado": "Q. AGUA FRIA",
+      "q_centesimas_m3s": [
+        158,
+        228,
+        292,
+        330,
+        357,
+        397,
+        448,
+        521,
+        708
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 494,
+      "codigo_hoja": "2701-01-45",
+      "codigo_nss": "2701-01-206",
+      "consecutivo": 45,
+      "nombre": "Q. PIEDRA GORDA",
+      "nombre_normalizado": "Q. PIEDRA GORDA",
+      "q_centesimas_m3s": [
+        249,
+        350,
+        438,
+        490,
+        528,
+        582,
+        651,
+        749,
+        994
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 244,
+      "codigo_hoja": "2701-01-46",
+      "codigo_nss": "2701-01-011",
+      "consecutivo": 46,
+      "nombre": "Q. LA CALDAS",
+      "nombre_normalizado": "Q. LA CALDAS",
+      "q_centesimas_m3s": [
+        130,
+        190,
+        245,
+        278,
+        302,
+        337,
+        382,
+        447,
+        613
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 134,
+      "codigo_hoja": "2701-01-47",
+      "codigo_nss": "2701-01-015",
+      "consecutivo": 47,
+      "nombre": "Q. POPALITO",
+      "nombre_normalizado": "Q. POPALITO",
+      "q_centesimas_m3s": [
+        75,
+        113,
+        150,
+        172,
+        188,
+        212,
+        244,
+        290,
+        410
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 907,
+      "codigo_hoja": "2701-01-48",
+      "codigo_nss": "2701-01-48",
+      "consecutivo": 48,
+      "nombre": "DIRECTOS R. ABURRÁ (INTERCUENCA 1)",
+      "nombre_normalizado": "DIRECTOS R. ABURRA (INTERCUENCA 1)",
+      "q_centesimas_m3s": [
+        433,
+        589,
+        723,
+        801,
+        856,
+        934,
+        1035,
+        1174,
+        1517
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1150,
+      "codigo_hoja": "2701-01-49",
+      "codigo_nss": "2701-01-49",
+      "consecutivo": 49,
+      "nombre": "DIRECTOS R. ABURRÁ (INTERCUENCA 2)",
+      "nombre_normalizado": "DIRECTOS R. ABURRA (INTERCUENCA 2)",
+      "q_centesimas_m3s": [
+        538,
+        723,
+        880,
+        970,
+        1035,
+        1126,
+        1241,
+        1402,
+        1793
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 729,
+      "codigo_hoja": "2701-01-50",
+      "codigo_nss": "2701-01-50",
+      "consecutivo": 50,
+      "nombre": "DIRECTOS R. ABURRÁ (INTERCUENCA 3)",
+      "nombre_normalizado": "DIRECTOS R. ABURRA (INTERCUENCA 3)",
+      "q_centesimas_m3s": [
+        355,
+        488,
+        604,
+        671,
+        719,
+        787,
+        875,
+        998,
+        1301
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 286,
+      "codigo_hoja": "2701-01-51",
+      "codigo_nss": "2701-01-046",
+      "consecutivo": 51,
+      "nombre": "Q. LOS ORTEGAS",
+      "nombre_normalizado": "Q. LOS ORTEGAS",
+      "q_centesimas_m3s": [
+        150,
+        218,
+        279,
+        316,
+        342,
+        381,
+        431,
+        502,
+        683
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 1126,
+      "codigo_hoja": "2701-01-52",
+      "codigo_nss": "2701-01-52",
+      "consecutivo": 52,
+      "nombre": "DIRECTOS R. ABURRÁ (INTERCUENCA 4)",
+      "nombre_normalizado": "DIRECTOS R. ABURRA (INTERCUENCA 4)",
+      "q_centesimas_m3s": [
+        528,
+        710,
+        864,
+        954,
+        1017,
+        1107,
+        1221,
+        1380,
+        1766
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 2030,
+      "codigo_hoja": "2701-01-53",
+      "codigo_nss": "2701-01-53",
+      "consecutivo": 53,
+      "nombre": "DIRECTOS R. ABURRÁ A COPACABANA",
+      "nombre_normalizado": "DIRECTOS R. ABURRA A COPACABANA",
+      "q_centesimas_m3s": [
+        901,
+        1178,
+        1408,
+        1539,
+        1631,
+        1760,
+        1924,
+        2149,
+        2686
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 789,
+      "codigo_hoja": "2701-01-54",
+      "codigo_nss": "2701-01-063",
+      "consecutivo": 54,
+      "nombre": "Q. EL HATO",
+      "nombre_normalizado": "Q. EL HATO",
+      "q_centesimas_m3s": [
+        382,
+        523,
+        645,
+        715,
+        766,
+        838,
+        930,
+        1059,
+        1376
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 217,
+      "codigo_hoja": "2701-01-55",
+      "codigo_nss": "2701-01-064",
+      "consecutivo": 55,
+      "nombre": "Q. LA LOCA",
+      "nombre_normalizado": "Q. LA LOCA",
+      "q_centesimas_m3s": [
+        117,
+        172,
+        223,
+        253,
+        275,
+        308,
+        350,
+        410,
+        567
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 897,
+      "codigo_hoja": "2701-01-56",
+      "codigo_nss": "2701-01-077",
+      "consecutivo": 56,
+      "nombre": "Q. LA HUESO",
+      "nombre_normalizado": "Q. LA HUESO",
+      "q_centesimas_m3s": [
+        429,
+        584,
+        716,
+        793,
+        848,
+        926,
+        1026,
+        1164,
+        1505
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 452,
+      "codigo_hoja": "2701-01-57",
+      "codigo_nss": "2701-01-078",
+      "consecutivo": 57,
+      "nombre": "Q. LA PICACHA",
+      "nombre_normalizado": "Q. LA PICACHA",
+      "q_centesimas_m3s": [
+        229,
+        324,
+        407,
+        456,
+        492,
+        543,
+        609,
+        701,
+        935
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 900,
+      "codigo_hoja": "2701-01-58",
+      "codigo_nss": "2701-01-079",
+      "consecutivo": 58,
+      "nombre": "Q. ALTAVISTA",
+      "nombre_normalizado": "Q. ALTAVISTA",
+      "q_centesimas_m3s": [
+        430,
+        586,
+        719,
+        796,
+        851,
+        929,
+        1029,
+        1167,
+        1508
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 812,
+      "codigo_hoja": "2701-01-59",
+      "codigo_nss": "2701-01-59",
+      "consecutivo": 59,
+      "nombre": "DIRECTOS R. ABURRÁ ZU MEDELLIN (INTERCUENCA 5)",
+      "nombre_normalizado": "DIRECTOS R. ABURRA ZU MEDELLIN (INTERCUENCA 5)",
+      "q_centesimas_m3s": [
+        392,
+        536,
+        660,
+        733,
+        784,
+        857,
+        951,
+        1082,
+        1404
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 601,
+      "codigo_hoja": "2701-01-60",
+      "codigo_nss": "2701-01-60",
+      "consecutivo": 60,
+      "nombre": "DIRECTOS R. ABURRÁ A CALDAS",
+      "nombre_normalizado": "DIRECTOS R. ABURRA A CALDAS",
+      "q_centesimas_m3s": [
+        298,
+        414,
+        515,
+        574,
+        617,
+        678,
+        756,
+        865,
+        1138
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 221,
+      "codigo_hoja": "2701-01-61",
+      "codigo_nss": "2701-01-109",
+      "consecutivo": 61,
+      "nombre": "Q. LA BRUNERA",
+      "nombre_normalizado": "Q. LA BRUNERA",
+      "q_centesimas_m3s": [
+        118,
+        174,
+        226,
+        256,
+        279,
+        311,
+        354,
+        415,
+        573
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 414,
+      "codigo_hoja": "2701-01-62",
+      "codigo_nss": "2701-01-119",
+      "consecutivo": 62,
+      "nombre": "Q. LA DOCTORA",
+      "nombre_normalizado": "Q. LA DOCTORA",
+      "q_centesimas_m3s": [
+        212,
+        300,
+        379,
+        426,
+        459,
+        507,
+        570,
+        658,
+        880
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 227,
+      "codigo_hoja": "2701-01-63",
+      "codigo_nss": "2701-01-149",
+      "consecutivo": 63,
+      "nombre": "Q. RODAS",
+      "nombre_normalizado": "Q. RODAS",
+      "q_centesimas_m3s": [
+        121,
+        178,
+        231,
+        262,
+        285,
+        318,
+        361,
+        423,
+        583
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 217,
+      "codigo_hoja": "2701-01-64",
+      "codigo_nss": "2701-01-165",
+      "consecutivo": 64,
+      "nombre": "Q. EL CURRUCAO",
+      "nombre_normalizado": "Q. EL CURRUCAO",
+      "q_centesimas_m3s": [
+        117,
+        172,
+        223,
+        253,
+        276,
+        308,
+        350,
+        411,
+        567
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 160,
+      "codigo_hoja": "2701-01-65",
+      "codigo_nss": "2701-01-171",
+      "consecutivo": 65,
+      "nombre": "Q. ENCENILLO",
+      "nombre_normalizado": "Q. ENCENILLO",
+      "q_centesimas_m3s": [
+        88,
+        132,
+        173,
+        197,
+        216,
+        242,
+        277,
+        328,
+        460
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 255,
+      "codigo_hoja": "2701-01-66",
+      "codigo_nss": "2701-01-172",
+      "consecutivo": 66,
+      "nombre": "Q. PLATANITO",
+      "nombre_normalizado": "Q. PLATANITO",
+      "q_centesimas_m3s": [
+        135,
+        198,
+        254,
+        288,
+        313,
+        348,
+        395,
+        461,
+        632
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 129,
+      "codigo_hoja": "2701-01-67",
+      "codigo_nss": "2701-01-175",
+      "consecutivo": 67,
+      "nombre": "Q. GUAYABAL",
+      "nombre_normalizado": "Q. GUAYABAL",
+      "q_centesimas_m3s": [
+        72,
+        110,
+        145,
+        167,
+        183,
+        206,
+        237,
+        281,
+        399
+      ]
+    },
+    {
+      "caudal_medio_milesimas_m3s": 160,
+      "codigo_hoja": "2701-01-68",
+      "codigo_nss": "2701-01-176",
+      "consecutivo": 68,
+      "nombre": "Q. CORRIENTES",
+      "nombre_normalizado": "Q. CORRIENTES",
+      "q_centesimas_m3s": [
+        88,
+        132,
+        173,
+        198,
+        216,
+        242,
+        277,
+        328,
+        460
+      ]
+    }
+  ],
+  "tr": [
+    "2.33",
+    "5",
+    "10",
+    "15",
+    "20",
+    "30",
+    "50",
+    "100",
+    "500"
+  ],
+  "unidad": "R4-C3-7",
+  "version": "1.0"
+}

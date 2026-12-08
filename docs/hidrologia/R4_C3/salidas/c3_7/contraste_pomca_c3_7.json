@@ -1,0 +1,601 @@
+{
+ "unidad": "R4-C3-7",
+ "decision": 32,
+ "fecha": "2026-12-07",
+ "metodos_de_diseno": "hidroflow_cli.py run sin --duracion/--dt/--hu/--hietograma/--estacion: D = Tc (decisión 34), Δt por convergencia (35), HU NEH-630 cap. 16 (36), tabla 4 EPM GT-AS-004 (38), IDF por Thiessen (C2), ARC II de diseño (37)",
+ "dato_pomca": {
+  "archivo": "07_TOOLBOX/datos_gobernados/HF_POMCA_CAUDALES_MAX.json",
+  "version": "1.0",
+  "sha256_contenido": "4e43c1d7d9752503858efb05d45dd9e95735c010b3f2cb6b4b14ec2975370b65",
+  "sha256_pdf": "bc3f1ef5ce3d4733f98e683474b6463e03eaa0a29e4f7be885a5aeacb369ec40",
+  "sha256_hoja": "fe1a2b74b723b51b318330446cce868398016f919be717ef0c33abb8497b2aaa",
+  "metodo": "Q_Tr = μ + K_Tr·σ; μ y σ de los caudales máximos anuales se estiman con ajustes potenciales al caudal medio de largo plazo del sitio (Poveda et al., 2007), calibrados con las estaciones Ancón Sur, Caldas, Girardota, Hatillo, La Salada y Yarumito (tablas 81 y 82); K_Tr de la distribución Lognormal, elegida por pruebas de bondad de ajuste. El caudal medio de cada subcuenca sale del balance hídrico del POMCA (ResCaudales_Indices). No hay CN ni curvas IDF en este cálculo",
+  "cita": "Tomo II, numeral 2.3.3.32.5 'Cálculo de Caudales Máximos', páginas PDF 262-266 (impresas 249-253); distribución Lognormal en la página PDF 264 (251)",
+  "tipo_caudal": "maximo_instantaneo_anual",
+  "tipo_caudal_evidencia": "Tabla 81 'Caudales máximos instantáneos registrados en las estaciones hidrológicas' (páginas PDF 263-264, impresas 250-251); estaciones limnigráficas (LG) de EPM; número de máximos por estación = años del periodo de registro de la tabla 53 (página PDF 207, impresa 194). No son caudales medios diarios: el contraste no requiere conversión a pico instantáneo (p. ej. Fuller)",
+  "estaciones": [
+   {
+    "caudal_medio_centesimas_m3s": 387,
+    "codigo": "2701727",
+    "desviacion_centesimas_m3s": 615,
+    "entidad": "EPM",
+    "media_centesimas_m3s": 1642,
+    "n_maximos_anuales": 13,
+    "nombre": "Ancón Sur",
+    "nombre_tabla_53": "ANCON SUR RS 17",
+    "periodo": "1988-2000",
+    "q_max_instantaneo_max_centesimas_m3s": 3020,
+    "tipo": "LG"
+   },
+   {
+    "caudal_medio_centesimas_m3s": 546,
+    "codigo": "2701716",
+    "desviacion_centesimas_m3s": 639,
+    "entidad": "EPM",
+    "media_centesimas_m3s": 1765,
+    "n_maximos_anuales": 8,
+    "nombre": "Caldas",
+    "nombre_tabla_53": "CALDAS RM 16",
+    "periodo": "1980-1987",
+    "q_max_instantaneo_max_centesimas_m3s": 2670,
+    "tipo": "LG"
+   },
+   {
+    "caudal_medio_centesimas_m3s": 3129,
+    "codigo": "2701803",
+    "desviacion_centesimas_m3s": 2058,
+    "entidad": "EPM",
+    "media_centesimas_m3s": 10661,
+    "n_maximos_anuales": 9,
+    "nombre": "Girardota",
+    "nombre_tabla_53": "GIRARDOTA",
+    "periodo": "1995-2003",
+    "q_max_instantaneo_max_centesimas_m3s": 12360,
+    "tipo": "LG"
+   },
+   {
+    "caudal_medio_centesimas_m3s": 4160,
+    "codigo": "2701738",
+    "desviacion_centesimas_m3s": 3989,
+    "entidad": "EPM",
+    "media_centesimas_m3s": 13223,
+    "n_maximos_anuales": 23,
+    "nombre": "Hatillo",
+    "nombre_tabla_53": "HATILLO EL RMS.13",
+    "periodo": "1981-2003",
+    "q_max_instantaneo_max_centesimas_m3s": 22770,
+    "tipo": "LG"
+   },
+   {
+    "caudal_medio_centesimas_m3s": 164,
+    "codigo": "2701733",
+    "desviacion_centesimas_m3s": 376,
+    "entidad": "EPM",
+    "media_centesimas_m3s": 853,
+    "n_maximos_anuales": 15,
+    "nombre": "La Salada",
+    "nombre_tabla_53": "SALADA LA RMS 11",
+    "periodo": "1972-1986",
+    "q_max_instantaneo_max_centesimas_m3s": 1670,
+    "tipo": "LG"
+   },
+   {
+    "caudal_medio_centesimas_m3s": 5215,
+    "codigo": "2701735",
+    "desviacion_centesimas_m3s": 3996,
+    "entidad": "EPM",
+    "media_centesimas_m3s": 17155,
+    "n_maximos_anuales": 23,
+    "nombre": "Yarumito",
+    "nombre_tabla_53": "YARUMITO RMS 14",
+    "periodo": "1981-2003",
+    "q_max_instantaneo_max_centesimas_m3s": 23800,
+    "tipo": "LG"
+   }
+  ]
+ },
+ "criterio_correspondencia": {
+  "regla": "La cuenca de HidroFlow corresponde a una subcuenca del POMCA si comparten al menos el 90 % del área de cada una (intersección / área de la cuenca de HidroFlow ≥ 90 % e intersección / área de la subcuenca del POMCA ≥ 90 %): mismo punto de cierre y misma área a la escala de las dos delimitaciones. La subcuenca se identifica por su nombre (NOMENCLAT = tabla 35) y de ahí su código NSS y sus caudales",
+  "fraccion_min_cuenca_hidroflow_pct": 90,
+  "fraccion_min_subcuenca_pomca_pct": 90,
+  "justificacion": "Las dos delimitaciones difieren en el borde (POMCA 1:25.000 frente a DEM de 30 m): en La Iguana, con el mismo punto de cierre, la coincidencia es del 97 %. Un 10 % de área equivale a ≈ 9 % de caudal en la relación potencial del POMCA (μ ∝ Q̂^0,89, Q̂ ∝ área), muy por debajo de la banda de advertencia del contraste (razón 0,5-2). Una cuenca de HidroFlow que cubre menos del 90 % de la subcuenca cierra aguas arriba (otro punto de cierre) y no es la subcuenca del POMCA"
+ },
+ "banda_razon": [
+  0.5,
+  2.0
+ ],
+ "cuencas": {
+  "La Iguana": {
+   "cuenca_sha256": "61e290d6ca6b27071d4a107c7ce6f498adb4107382ae21162a1223101eccf43e",
+   "cn": 69.15,
+   "cn_4d": 69.1476,
+   "estado_cn_json": "provisional",
+   "condiciones": [
+    {
+     "id": "a",
+     "estado": "pendiente",
+     "motivo": "cobertura 'cobertura_amva_2022_2023' no admisible (pendiente): falta entidad responsable; falta documento fuente identificado por SHA-256; falta escala o resolución (decisión 7)"
+    },
+    {
+     "id": "b",
+     "estado": "cumplida",
+     "motivo": null
+    },
+    {
+     "id": "c",
+     "estado": "pendiente",
+     "motivo": "pendiente: sin eventos registrados"
+    },
+    {
+     "id": "d",
+     "estado": "cumplida",
+     "motivo": null
+    }
+   ],
+   "faltantes": [
+    "a",
+    "c"
+   ],
+   "cn_json_sha256": "7897db84d4c369f636df178758082b5c6c67045083a621a5e9f1ae5fb72a315d",
+   "evidencia_b": {
+    "archivo": "evidencia_b_tormenta_diseno.json",
+    "sha256": "5997cd36564724f89342bc7bcc5bcb6ad97b1d35d980f57be242713712b5c1b1",
+    "origen": "tormenta_diseno.json"
+   },
+   "motor_verifica": true,
+   "tormenta": {
+    "duracion_min": 96.298,
+    "duracion_origen": "tc",
+    "dt_min": 1.50465625,
+    "dt_origen": "convergencia",
+    "cn_base": 69.1476,
+    "qp_diseno_arc_ii": {
+     "2.33": 32.69,
+     "5": 51.84,
+     "10": 69.59,
+     "25": 94.46,
+     "50": 114.5,
+     "100": 135.6
+    },
+    "q_por_arc": {
+     "I": {
+      "cn_efectivo": 50.1,
+      "q2_33": 0,
+      "q100": 22.77
+     },
+     "II": {
+      "cn_efectivo": 69.1,
+      "q2_33": 32.69,
+      "q100": 135.6
+     },
+     "III": {
+      "cn_efectivo": 84.1,
+      "q2_33": 116.59,
+      "q100": 292.32
+     }
+    }
+   },
+   "correspondencia": {
+    "corresponde": true,
+    "motivo": "corresponde a 2701-01-076 Q. LA IGUANÁ: comparten el 97.0 % de la cuenca de HidroFlow y el 96.88 % de la subcuenca (mínimos 90 % y 90 %)",
+    "area_cuenca_hidroflow_km2": 50.6718,
+    "candidatos": [
+     {
+      "nombre": "Q. LA IGUANÁ",
+      "codigo_nss": "2701-01-076",
+      "consecutivo": 20,
+      "area_subcuenca_km2": 50.7365,
+      "interseccion_km2": 49.152,
+      "fraccion_cuenca_hidroflow_pct": 97.0,
+      "fraccion_subcuenca_pomca_pct": 96.88
+     },
+     {
+      "nombre": "DIRECTOS R. ABURRÁ A COPACABANA",
+      "codigo_nss": "2701-01-53",
+      "consecutivo": 53,
+      "area_subcuenca_km2": 54.454,
+      "interseccion_km2": 1.1896,
+      "fraccion_cuenca_hidroflow_pct": 2.35,
+      "fraccion_subcuenca_pomca_pct": 2.18
+     },
+     {
+      "nombre": "Q. LA LOCA",
+      "codigo_nss": "2701-01-064",
+      "consecutivo": 55,
+      "area_subcuenca_km2": 5.8242,
+      "interseccion_km2": 0.178,
+      "fraccion_cuenca_hidroflow_pct": 0.35,
+      "fraccion_subcuenca_pomca_pct": 3.06
+     },
+     {
+      "nombre": "Q. EL HATO",
+      "codigo_nss": "2701-01-063",
+      "consecutivo": 54,
+      "area_subcuenca_km2": 21.1561,
+      "interseccion_km2": 0.0389,
+      "fraccion_cuenca_hidroflow_pct": 0.08,
+      "fraccion_subcuenca_pomca_pct": 0.18
+     },
+     {
+      "nombre": "Q. DOÑA MARIA",
+      "codigo_nss": "2701-01-081",
+      "consecutivo": 21,
+      "area_subcuenca_km2": 75.7621,
+      "interseccion_km2": 0.0225,
+      "fraccion_cuenca_hidroflow_pct": 0.04,
+      "fraccion_subcuenca_pomca_pct": 0.03
+     }
+    ]
+   },
+   "contraste": {
+    "subcuenca": {
+     "codigo_nss": "2701-01-076",
+     "nombre": "Q. LA IGUANÁ",
+     "consecutivo": 20
+    },
+    "filas": [
+     {
+      "tr": 2.33,
+      "q_pomca_m3s": 8.45,
+      "q_hidroflow_m3s": 32.69,
+      "razon": 3.869,
+      "diferencia_pct": 286.9,
+      "advertencia": true
+     },
+     {
+      "tr": 5,
+      "q_pomca_m3s": 11.09,
+      "q_hidroflow_m3s": 51.84,
+      "razon": 4.675,
+      "diferencia_pct": 367.5,
+      "advertencia": true
+     },
+     {
+      "tr": 10,
+      "q_pomca_m3s": 13.28,
+      "q_hidroflow_m3s": 69.59,
+      "razon": 5.24,
+      "diferencia_pct": 424.0,
+      "advertencia": true
+     },
+     {
+      "tr": 50,
+      "q_pomca_m3s": 18.22,
+      "q_hidroflow_m3s": 114.5,
+      "razon": 6.284,
+      "diferencia_pct": 528.4,
+      "advertencia": true
+     },
+     {
+      "tr": 100,
+      "q_pomca_m3s": 20.37,
+      "q_hidroflow_m3s": 135.6,
+      "razon": 6.657,
+      "diferencia_pct": 565.7,
+      "advertencia": true
+     }
+    ],
+    "tr_sin_valor_pomca": [
+     25
+    ],
+    "advertencias": [
+     "Tr 2.33: Q HidroFlow 32.69 m³/s / Q POMCA 8.45 m³/s = 3.87 (fuera de 0.5-2)",
+     "Tr 5: Q HidroFlow 51.84 m³/s / Q POMCA 11.09 m³/s = 4.67 (fuera de 0.5-2)",
+     "Tr 10: Q HidroFlow 69.59 m³/s / Q POMCA 13.28 m³/s = 5.24 (fuera de 0.5-2)",
+     "Tr 50: Q HidroFlow 114.50 m³/s / Q POMCA 18.22 m³/s = 6.28 (fuera de 0.5-2)",
+     "Tr 100: Q HidroFlow 135.60 m³/s / Q POMCA 20.37 m³/s = 6.66 (fuera de 0.5-2)"
+    ],
+    "razon_advertencia": {
+     "maxima": 2.0,
+     "minima": 0.5
+    },
+    "tipo_caudal_pomca": "maximo_instantaneo_anual",
+    "comparabilidad": "pico instantáneo contra pico instantáneo: sin conversión (Tomo II, tabla 81)",
+    "q_hidroflow": {
+     "archivo": "evidencia_b_tormenta_diseno.json",
+     "sha256": "5997cd36564724f89342bc7bcc5bcb6ad97b1d35d980f57be242713712b5c1b1",
+     "campo": "qp_diseno (ARC II, D y Δt de diseño)"
+    }
+   }
+  },
+  "V1": {
+   "cuenca_sha256": "b4707a1f07fc98377cfa10b0620787bd820dde3c53f35991cdc2c551bc301d34",
+   "cn": 67.39,
+   "cn_4d": 67.3863,
+   "estado_cn_json": "provisional",
+   "condiciones": [
+    {
+     "id": "a",
+     "estado": "pendiente",
+     "motivo": "cobertura 'cobertura_amva_2022_2023' no admisible (pendiente): falta entidad responsable; falta documento fuente identificado por SHA-256; falta escala o resolución (decisión 7)"
+    },
+    {
+     "id": "b",
+     "estado": "cumplida",
+     "motivo": null
+    },
+    {
+     "id": "c",
+     "estado": "pendiente",
+     "motivo": "pendiente: sin eventos registrados"
+    },
+    {
+     "id": "d",
+     "estado": "no_disponible_demostrado",
+     "motivo": "no corresponde a ninguna subcuenca del POMCA: la de mayor solape, 2701-01-130 Q. LA PRESIDENTA, comparte el 98.77 % de la cuenca de HidroFlow y el 37.11 % de la subcuenca (mínimos 90 % y 90 %)"
+    }
+   ],
+   "faltantes": [
+    "a",
+    "c"
+   ],
+   "cn_json_sha256": "f7a24c7d0a770deb965557b42609707e93ecf401e32fde9836ce8e678fe67c1c",
+   "evidencia_b": {
+    "archivo": "evidencia_b_tormenta_diseno.json",
+    "sha256": "ace4226fd977666439d67eef6e014a19435e96aa80231b43273c1f7128c89b0b",
+    "origen": "tormenta_diseno.json"
+   },
+   "motor_verifica": true,
+   "tormenta": {
+    "duracion_min": 40.597,
+    "duracion_origen": "tc",
+    "dt_min": 1.26865625,
+    "dt_origen": "convergencia",
+    "cn_base": 67.3863,
+    "qp_diseno_arc_ii": {
+     "2.33": 0.31,
+     "5": 1.65,
+     "10": 3.34,
+     "25": 6.07,
+     "50": 8.48,
+     "100": 11.15
+    },
+    "q_por_arc": {
+     "I": {
+      "cn_efectivo": 47.4,
+      "q2_33": 0,
+      "q100": 0
+     },
+     "II": {
+      "cn_efectivo": 67.4,
+      "q2_33": 0.31,
+      "q100": 11.15
+     },
+     "III": {
+      "cn_efectivo": 83.4,
+      "q2_33": 9.31,
+      "q100": 36.02
+     }
+    }
+   },
+   "correspondencia": {
+    "corresponde": false,
+    "motivo": "no corresponde a ninguna subcuenca del POMCA: la de mayor solape, 2701-01-130 Q. LA PRESIDENTA, comparte el 98.77 % de la cuenca de HidroFlow y el 37.11 % de la subcuenca (mínimos 90 % y 90 %)",
+    "area_cuenca_hidroflow_km2": 5.0202,
+    "candidatos": [
+     {
+      "nombre": "Q. LA PRESIDENTA",
+      "codigo_nss": "2701-01-130",
+      "consecutivo": 34,
+      "area_subcuenca_km2": 13.3607,
+      "interseccion_km2": 4.9587,
+      "fraccion_cuenca_hidroflow_pct": 98.77,
+      "fraccion_subcuenca_pomca_pct": 37.11
+     },
+     {
+      "nombre": "Q. SANTA ELENA",
+      "codigo_nss": "2701-01-136",
+      "consecutivo": 35,
+      "area_subcuenca_km2": 44.5607,
+      "interseccion_km2": 0.0446,
+      "fraccion_cuenca_hidroflow_pct": 0.89,
+      "fraccion_subcuenca_pomca_pct": 0.1
+     },
+     {
+      "nombre": "DIRECTOS R. ABURRÁ ZU MEDELLIN",
+      "codigo_nss": "2701-01-33",
+      "consecutivo": 33,
+      "area_subcuenca_km2": 46.9888,
+      "interseccion_km2": 0.005,
+      "fraccion_cuenca_hidroflow_pct": 0.1,
+      "fraccion_subcuenca_pomca_pct": 0.01
+     }
+    ]
+   },
+   "contraste": null
+  },
+  "V2": {
+   "cuenca_sha256": "26ccc5f5c35d8a5c8bc134c726984a9d85547fcc72fa3f4246634c243993a043",
+   "cn": 68.11,
+   "cn_4d": 68.1101,
+   "estado_cn_json": "provisional",
+   "condiciones": [
+    {
+     "id": "a",
+     "estado": "pendiente",
+     "motivo": "cobertura 'cobertura_amva_2022_2023' no admisible (pendiente): falta entidad responsable; falta documento fuente identificado por SHA-256; falta escala o resolución (decisión 7)"
+    },
+    {
+     "id": "b",
+     "estado": "cumplida",
+     "motivo": null
+    },
+    {
+     "id": "c",
+     "estado": "pendiente",
+     "motivo": "pendiente: sin eventos registrados"
+    },
+    {
+     "id": "d",
+     "estado": "no_disponible_demostrado",
+     "motivo": "no corresponde a ninguna subcuenca del POMCA: la de mayor solape, 2701-01-136 Q. SANTA ELENA, comparte el 98.54 % de la cuenca de HidroFlow y el 77.66 % de la subcuenca (mínimos 90 % y 90 %)"
+    }
+   ],
+   "faltantes": [
+    "a",
+    "c"
+   ],
+   "cn_json_sha256": "edbff071c57ebdc02e12e8bdd3d8b6cde7ad332ba3e2e9deeb43a24543bb32a8",
+   "evidencia_b": {
+    "archivo": "evidencia_b_tormenta_diseno.json",
+    "sha256": "58a0d3ba99b449917a89da5715e46fa012298ee12d765fb8cd35cc85f4f84062",
+    "origen": "tormenta_diseno.json"
+   },
+   "motor_verifica": true,
+   "tormenta": {
+    "duracion_min": 78.985,
+    "duracion_origen": "tc",
+    "dt_min": 1.234140625,
+    "dt_origen": "convergencia",
+    "cn_base": 68.1101,
+    "qp_diseno_arc_ii": {
+     "2.33": 12.68,
+     "5": 23.83,
+     "10": 34.72,
+     "25": 50.47,
+     "50": 63.42,
+     "100": 77.26
+    },
+    "q_por_arc": {
+     "I": {
+      "cn_efectivo": 48.2,
+      "q2_33": 0,
+      "q100": 4.41
+     },
+     "II": {
+      "cn_efectivo": 68.1,
+      "q2_33": 12.68,
+      "q100": 77.26
+     },
+     "III": {
+      "cn_efectivo": 84,
+      "q2_33": 70.3,
+      "q100": 196.06
+     }
+    }
+   },
+   "correspondencia": {
+    "corresponde": false,
+    "motivo": "no corresponde a ninguna subcuenca del POMCA: la de mayor solape, 2701-01-136 Q. SANTA ELENA, comparte el 98.54 % de la cuenca de HidroFlow y el 77.66 % de la subcuenca (mínimos 90 % y 90 %)",
+    "area_cuenca_hidroflow_km2": 35.1171,
+    "candidatos": [
+     {
+      "nombre": "Q. SANTA ELENA",
+      "codigo_nss": "2701-01-136",
+      "consecutivo": 35,
+      "area_subcuenca_km2": 44.5607,
+      "interseccion_km2": 34.6057,
+      "fraccion_cuenca_hidroflow_pct": 98.54,
+      "fraccion_subcuenca_pomca_pct": 77.66
+     },
+     {
+      "nombre": "Q. PIEDRAS BLANCAS",
+      "codigo_nss": "2701-01-154",
+      "consecutivo": 36,
+      "area_subcuenca_km2": 42.332,
+      "interseccion_km2": 0.3484,
+      "fraccion_cuenca_hidroflow_pct": 0.99,
+      "fraccion_subcuenca_pomca_pct": 0.82
+     },
+     {
+      "nombre": "Q. LA PRESIDENTA",
+      "codigo_nss": "2701-01-130",
+      "consecutivo": 34,
+      "area_subcuenca_km2": 13.3607,
+      "interseccion_km2": 0.0249,
+      "fraccion_cuenca_hidroflow_pct": 0.07,
+      "fraccion_subcuenca_pomca_pct": 0.19
+     },
+     {
+      "nombre": "DIRECTOS R. ABURRÁ A COPACABANA",
+      "codigo_nss": "2701-01-53",
+      "consecutivo": 53,
+      "area_subcuenca_km2": 54.454,
+      "interseccion_km2": 0.007,
+      "fraccion_cuenca_hidroflow_pct": 0.02,
+      "fraccion_subcuenca_pomca_pct": 0.01
+     }
+    ]
+   },
+   "contraste": null
+  }
+ },
+ "iguana_cn88": {
+  "nota": "CN 88 manual (--cn 88 --impermeable 15 --amc II), mismos métodos de diseño. Fuera de la condición (b): la corrida no usa el CN de cn.json. Contraste con el mismo cálculo (contraste_pomca.tabla_contraste)",
+  "duracion_min": 96.298,
+  "dt_min": 1.50465625,
+  "qp_diseno": {
+   "2.33": 168.71,
+   "5": 213.05,
+   "10": 250.3,
+   "25": 298.55,
+   "50": 335.05,
+   "100": 371.72
+  },
+  "contraste": {
+   "subcuenca": {
+    "codigo_nss": "2701-01-076",
+    "nombre": "Q. LA IGUANÁ",
+    "consecutivo": 20
+   },
+   "filas": [
+    {
+     "tr": 2.33,
+     "q_pomca_m3s": 8.45,
+     "q_hidroflow_m3s": 168.71,
+     "razon": 19.966,
+     "diferencia_pct": 1896.6,
+     "advertencia": true
+    },
+    {
+     "tr": 5,
+     "q_pomca_m3s": 11.09,
+     "q_hidroflow_m3s": 213.05,
+     "razon": 19.211,
+     "diferencia_pct": 1821.1,
+     "advertencia": true
+    },
+    {
+     "tr": 10,
+     "q_pomca_m3s": 13.28,
+     "q_hidroflow_m3s": 250.3,
+     "razon": 18.848,
+     "diferencia_pct": 1784.8,
+     "advertencia": true
+    },
+    {
+     "tr": 50,
+     "q_pomca_m3s": 18.22,
+     "q_hidroflow_m3s": 335.05,
+     "razon": 18.389,
+     "diferencia_pct": 1738.9,
+     "advertencia": true
+    },
+    {
+     "tr": 100,
+     "q_pomca_m3s": 20.37,
+     "q_hidroflow_m3s": 371.72,
+     "razon": 18.249,
+     "diferencia_pct": 1724.9,
+     "advertencia": true
+    }
+   ],
+   "tr_sin_valor_pomca": [
+    25
+   ],
+   "advertencias": [
+    "Tr 2.33: Q HidroFlow 168.71 m³/s / Q POMCA 8.45 m³/s = 19.97 (fuera de 0.5-2)",
+    "Tr 5: Q HidroFlow 213.05 m³/s / Q POMCA 11.09 m³/s = 19.21 (fuera de 0.5-2)",
+    "Tr 10: Q HidroFlow 250.30 m³/s / Q POMCA 13.28 m³/s = 18.85 (fuera de 0.5-2)",
+    "Tr 50: Q HidroFlow 335.05 m³/s / Q POMCA 18.22 m³/s = 18.39 (fuera de 0.5-2)",
+    "Tr 100: Q HidroFlow 371.72 m³/s / Q POMCA 20.37 m³/s = 18.25 (fuera de 0.5-2)"
+   ],
+   "razon_advertencia": {
+    "maxima": 2.0,
+    "minima": 0.5
+   },
+   "tipo_caudal_pomca": "maximo_instantaneo_anual",
+   "comparabilidad": "pico instantáneo contra pico instantáneo: sin conversión (Tomo II, tabla 81)"
+  }
+ }
+}

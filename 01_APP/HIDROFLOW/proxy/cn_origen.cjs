@@ -9,9 +9,14 @@
  *                en las filas urbanas de TR-55); --impermeable → error. Un cn.json "provisional" solo entra
  *                con --aceptar-cn-provisional (decisión 7). Se verifican los SHA-256 que declara cn.json
  *                (tablas gobernadas, HF_CN_CONDICIONES_D31 incluida, y hsg_cn.json) antes de usarlo.
- *                Decisión 31 (R4-C3-6): el estado se vuelve a evaluar con HF_CN_CONDICIONES_D31.json y
- *                HF_FUENTES_CN.json ya verificados; "admisible" solo con las cuatro condiciones cumplidas.
- *                Un cn.json cuyo estado o faltantes no coincidan con esa evaluación → error.
+ *                Decisión 31 (R4-C3-6) y decisión 32 (R4-C3-7): el estado de cada condición se CALCULA,
+ *                nunca se declara. Aquí se vuelve a calcular con los criterios de HF_CN_CONDICIONES_D31.json
+ *                y las evidencias ya verificadas por SHA-256: (a) HF_FUENTES_CN; (b) la copia de
+ *                tormenta_diseno.json junto a cn.json (ARC I/II/III, 6 Tr, D y Δt de diseño, tabla ARC
+ *                gobernada, mismo CN); (c) HF_EVENTOS_QP_OBSERVADOS; (d) la correspondencia registrada por
+ *                producir_cn contra HF_POMCA_CAUDALES_MAX y el contraste Q POMCA / Q HidroFlow.
+ *                "admisible" solo con las cuatro. Un cn.json cuyo estado, faltantes o estado de una
+ *                condición no coincidan con ese cálculo → error.
  * Sin --cn y sin --cn-json → error (no hay CN 88 por defecto).
  * AMC: II si no se pasa, declarado como "por_defecto"; I y III solo explícitos.
  *
@@ -23,6 +28,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PRODUCTO_CN = 'HF_CN_CUENCA';
+const TABLAS_REQUERIDAS = ['HF_CN_CATALOGO_TR55', 'HF_CN_MAPEO_CORINE_N3', 'HF_HSG_UCS', 'HF_FUENTES_CN',
+  'HF_CN_CONDICIONES_D31', 'HF_POMCA_CAUDALES_MAX', 'HF_EVENTOS_QP_OBSERVADOS', 'HF_ARC_NEH630_T10_1'];
+const ESTADOS_D31 = ['cumplida', 'pendiente', 'no_disponible_demostrado'];
+const MOTIVO_C_SIN_EVENTOS = 'pendiente: sin eventos registrados';
 const ESTADOS = ['provisional', 'admisible'];
 const AMC_VALIDOS = ['I', 'II', 'III'];
 const CN_MIN = 30;
@@ -85,7 +94,7 @@ function cargarCnJson(ruta) {
   }
   const dir = dirDatosGobernados();
   const tablas = doc.tablas || {};
-  for (const id of ['HF_CN_CATALOGO_TR55', 'HF_CN_MAPEO_CORINE_N3', 'HF_HSG_UCS', 'HF_FUENTES_CN', 'HF_CN_CONDICIONES_D31']) {
+  for (const id of TABLAS_REQUERIDAS) {
     if (!tablas[id]) throw new CNError('CN_JSON_INVALIDO', `${ruta}: no declara la tabla ${id}`);
   }
   for (const [id, t] of Object.entries(tablas)) {
@@ -111,47 +120,174 @@ function cargarCnJson(ruta) {
   return { doc, d31, sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
 }
 
+/** 2.33 → "2.33", 5 → "5" (forma de los Tr en los criterios; igual que condiciones_d31.tr_txt). */
+const trTxt = (tr) => String(Number(tr));
+const redondear = (x, n) => Math.round(x * 10 ** n) / 10 ** n;
+
 /**
- * Decisión 31: vuelve a evaluar las cuatro condiciones con los archivos ya verificados por SHA-256.
- * (a) cobertura principal o de respaldo admisible en HF_FUENTES_CN; (b), (c) "cumplida";
- * (d) "cumplida", o "no_disponible" con aceptacion_no_disponible de Ingeniería BIAR.
+ * Condición (b), decisiones 37 y 41: sensibilidad ARC I/II/III de una corrida del motor con este CN.
+ * `torm`: tormenta_diseno.json ya leído (la copia verificada junto a cn.json) o null.
+ * Devuelve { estado, motivo, q_por_arc }. Mismo cálculo que hf_geo.condiciones_d31.evaluar_b.
+ */
+function evaluarB(k, torm, cn4d, arcDoc) {
+  if (!torm) {
+    return { estado: 'pendiente', motivo: `sin ${k.archivo} de una corrida del motor con este CN`, q_por_arc: null };
+  }
+  const at = torm.arc || {};
+  const conv = at.conversion || {};
+  const ver = conv.verificacion_dato_gobernado || {};
+  const fallos = [];
+  if (!k.duracion_origenes_diseno.includes(torm.duracion_origen)) fallos.push(`D de origen ${torm.duracion_origen}, no la de diseño`);
+  if (!k.dt_origenes_diseno.includes(torm.dt_origen)) fallos.push(`Δt de origen ${torm.dt_origen}, no el de diseño`);
+  if (at.arc_diseno !== k.arc_diseno) fallos.push(`ARC de diseño ${at.arc_diseno}, se esperaba ${k.arc_diseno}`);
+  if (!(conv.id === k.conversion_dato_gobernado && conv.sha256_contenido === ver.sha256_contenido
+    && ver.sha256_contenido === arcDoc.sha256_contenido)) {
+    fallos.push(`la conversión ARC no verifica el dato gobernado ${k.conversion_dato_gobernado}`);
+  }
+  const nd = k.cn_base_igual_a_cn_json_decimales;
+  const cnT = Number(at.cn_base);
+  if (!Number.isFinite(cnT) || !Number.isFinite(cn4d) || redondear(cnT, nd) !== redondear(cn4d, nd)) {
+    fallos.push(`la corrida usó CN ${at.cn_base}, no el de este cn.json (${cn4d})`);
+  }
+  const sens = Object.fromEntries((at.sensibilidad || []).map((x) => [x.arc, x]));
+  const q = {};
+  for (const a of k.arcs) {
+    const x = sens[a];
+    if (!x) { fallos.push(`falta la sensibilidad ARC ${a}`); continue; }
+    const porTr = Object.fromEntries((x.por_tr || []).map((r) => [trTxt(r.Tr), r.Qp_m3s]));
+    const faltan = k.trs.filter((tr) => !Number.isFinite(porTr[tr]));
+    if (faltan.length) { fallos.push(`ARC ${a}: faltan los Tr ${faltan.join(', ')}`); continue; }
+    if ((a === k.arc_diseno) !== (x.es_diseno === true)) fallos.push(`ARC ${a}: es_diseno = ${x.es_diseno}`);
+    q[a] = { cn_efectivo: x.cn_efectivo, q2_33_m3s: porTr['2.33'] ?? null, q100_m3s: porTr['100'] ?? null };
+  }
+  return fallos.length
+    ? { estado: 'pendiente', motivo: `${k.archivo} no cumple: ${fallos.join('; ')}`, q_por_arc: q }
+    : { estado: 'cumplida', motivo: null, q_por_arc: q };
+}
+
+/**
+ * Condición (d): la correspondencia espacial la calcula producir_cn (necesita la geometría); aquí se comprueba
+ * que es coherente con los criterios y con HF_POMCA_CAUDALES_MAX, y se recalcula el contraste de caudales.
+ */
+function evaluarD(k, reg, pomca, b, torm, ruta) {
+  const err = (m) => new CNError('CN_JSON_INVALIDO', `${ruta}: condición (d): ${m}`);
+  const ev = reg?.evidencia || {};
+  if (ev.dato_pomca?.sha256_contenido !== pomca.sha256_contenido) {
+    throw err('el dato POMCA registrado no es HF_POMCA_CAUDALES_MAX verificado');
+  }
+  const corr = ev.correspondencia;
+  if (!corr) return { estado: 'pendiente' };
+  const co = k.correspondencia;
+  if (corr.criterio?.fraccion_min_cuenca_hidroflow_pct !== co.fraccion_min_cuenca_hidroflow_pct
+    || corr.criterio?.fraccion_min_subcuenca_pomca_pct !== co.fraccion_min_subcuenca_pomca_pct) {
+    throw err('la correspondencia se calculó con otro criterio que el de HF_CN_CONDICIONES_D31');
+  }
+  const porCodigo = Object.fromEntries(pomca.subcuencas.map((x) => [x.codigo_nss, x]));
+  for (const c of corr.candidatos || []) {
+    if (!porCodigo[c.codigo_nss] || porCodigo[c.codigo_nss].nombre !== c.nombre) {
+      throw err(`la subcuenca ${c.codigo_nss} ${c.nombre} no está en HF_POMCA_CAUDALES_MAX`);
+    }
+  }
+  const m = (corr.candidatos || [])[0];
+  const corresponde = !!m && m.fraccion_cuenca_hidroflow_pct >= co.fraccion_min_cuenca_hidroflow_pct
+    && m.fraccion_subcuenca_pomca_pct >= co.fraccion_min_subcuenca_pomca_pct;
+  if (corresponde !== corr.corresponde || (corresponde && corr.subcuenca?.codigo_nss !== m.codigo_nss)) {
+    throw err('la correspondencia registrada no se sigue de las fracciones y del criterio');
+  }
+  if (!corresponde) return { estado: 'no_disponible_demostrado' };
+  if (b.estado !== 'cumplida') return { estado: 'pendiente' };
+  const s = porCodigo[m.codigo_nss];
+  const qPo = Object.fromEntries(pomca.tr.map((t, i) => [trTxt(t), s.q_centesimas_m3s[i] / 100]));
+  const filas = (torm.qp_diseno || []).filter((r) => qPo[trTxt(r.Tr)] !== undefined).map((r) => {
+    const qp = qPo[trTxt(r.Tr)];
+    const razon = r.Qp_m3s / qp;
+    return { tr: trTxt(r.Tr), q_pomca_m3s: qp, razon,
+      advertencia: razon > k.razon_advertencia_max_centesimas / 100 || razon < k.razon_advertencia_min_centesimas / 100 };
+  });
+  const reg2 = Object.fromEntries((ev.contraste?.filas || []).map((f) => [trTxt(f.tr), f]));
+  if (!filas.length || filas.length !== Object.keys(reg2).length) throw err('tabla de contraste incompleta');
+  for (const f of filas) {
+    const r = reg2[f.tr];
+    if (!r || r.q_pomca_m3s !== f.q_pomca_m3s || Math.abs(r.razon - f.razon) > 1e-3 || r.advertencia !== f.advertencia) {
+      throw err(`la tabla de contraste no coincide en Tr ${f.tr} (Q POMCA ${f.q_pomca_m3s}, razón ${f.razon.toFixed(3)})`);
+    }
+  }
+  return { estado: 'cumplida' };
+}
+
+/**
+ * Decisiones 31 y 32: vuelve a calcular las cuatro condiciones con los archivos ya verificados por SHA-256.
  * Devuelve { estado, faltantes: [{ id, descripcion, motivo }] }; si cn.json declara otra cosa → error.
  */
 function evaluarD31(doc, dir, ruta) {
   const c31 = doc.condiciones_d31;
-  if (!c31 || !Array.isArray(c31.faltantes) || !c31.cobertura_id) {
+  if (!c31 || !Array.isArray(c31.faltantes) || !c31.cobertura_id || !Array.isArray(c31.condiciones)) {
     throw new CNError('CN_JSON_INVALIDO', `${ruta}: no trae condiciones_d31 (decisión 31). Vuelva a correr hf_geo.producir_cn`);
   }
   const leer = (id) => JSON.parse(fs.readFileSync(path.join(dir, doc.tablas[id].archivo), 'utf-8'));
   const cond = leer('HF_CN_CONDICIONES_D31');
   const fuentes = leer('HF_FUENTES_CN');
-  const faltantes = [];
-  for (const c of cond.condiciones || []) {
-    let motivo = null;
-    if (c.id === 'a') {
-      const cob = c31.cobertura_id;
-      const f = (fuentes.fuentes || []).find((x) => x.id === cob);
-      if (!(c.coberturas_validas || []).includes(cob) || !f) motivo = `cobertura ${cob} no válida para (a)`;
-      else if (!(f.admisible === true && ['principal', 'respaldo'].includes(f.rol))) {
-        motivo = `cobertura ${cob} no admisible (${f.estado}): ${(f.motivos_no_admisible || []).join('; ')}`;
-      }
-    } else if (c.estado === 'cumplida') {
-      motivo = null;
-    } else if (c.id === 'd' && c.estado === 'no_disponible') {
-      motivo = c.aceptacion_no_disponible ? null : 'no_disponible sin aceptación registrada por Ingeniería BIAR';
-    } else {
-      motivo = c.estado;
+  const eventos = leer('HF_EVENTOS_QP_OBSERVADOS');
+  const pomca = leer('HF_POMCA_CAUDALES_MAX');
+  const arcDoc = leer('HF_ARC_NEH630_T10_1');
+  if ((cond.decision_32 || {}).numero !== 32 || (cond.condiciones || []).some((c) => 'estado' in c)) {
+    throw new CNError('CN_JSON_DESACTUALIZADO', `${ruta}: HF_CN_CONDICIONES_D31 no es de la decisión 32 (estados calculados)`);
+  }
+  const reg = Object.fromEntries(c31.condiciones.map((c) => [c.id, c]));
+  // Evidencia de (b): copia de tormenta_diseno.json junto a cn.json, con su SHA-256.
+  let torm = null;
+  const eb = doc.evidencias_d31?.b;
+  if (eb) {
+    const p = path.join(path.dirname(ruta), eb.archivo);
+    if (!fs.existsSync(p)) throw new CNError('CN_JSON_DESACTUALIZADO', `falta ${p} (evidencia de la condición (b))`);
+    const sh = sha256Archivo(p);
+    if (sh !== eb.sha256 || reg.b?.evidencia?.sha256 !== sh) {
+      throw new CNError('CN_JSON_DESACTUALIZADO', `${eb.archivo}: SHA-256 ${sh} distinto del registrado en cn.json (${eb.sha256})`);
     }
-    if (motivo !== null) faltantes.push({ id: c.id, descripcion: c.descripcion, motivo });
+    torm = JSON.parse(fs.readFileSync(p, 'utf-8'));
+  }
+  const k = Object.fromEntries(cond.condiciones.map((c) => [c.id, c.criterios]));
+  const calc = {};
+  // (a)
+  {
+    const cob = c31.cobertura_id;
+    const f = (fuentes.fuentes || []).find((x) => x.id === cob);
+    const ok = (k.a.coberturas_validas || []).includes(cob) && f && (k.a.roles_validos || []).includes(f.rol)
+      && (f.admisible === true || !k.a.exige_admisible);
+    calc.a = ok ? { estado: 'cumplida' } : { estado: 'pendiente',
+      motivo: f ? `cobertura ${cob} no admisible (${f.estado}): ${(f.motivos_no_admisible || []).join('; ')}` : `cobertura ${cob} no válida para (a)` };
+  }
+  calc.b = evaluarB(k.b, torm, Number(doc.cn?.valor_4d), arcDoc);
+  // (c): eventos de esta cuenca; sin criterios de aceptación adoptados nunca se cumple.
+  {
+    const cs = c31.cuenca_sha256;
+    const n = (eventos.eventos || []).filter((e) => cs && e.cuenca_sha256 === cs).length;
+    if (k.c.criterios_aceptacion !== null) {
+      throw new CNError('CN_JSON_INVALIDO', `${ruta}: (c) con criterios de aceptación adoptados sin implementación`);
+    }
+    calc.c = { estado: 'pendiente', motivo: n ? `pendiente: ${n} eventos registrados, pero los criterios de aceptación no están adoptados` : MOTIVO_C_SIN_EVENTOS };
+  }
+  calc.d = evaluarD(k.d, reg.d, pomca, calc.b, torm, ruta);
+  const faltantes = [];
+  for (const c of cond.condiciones) {
+    const r = calc[c.id];
+    if (!ESTADOS_D31.includes(r.estado)) throw new Error(`estado ${r.estado}`);
+    if (reg[c.id]?.estado !== r.estado) {
+      throw new CNError('CN_JSON_INVALIDO', `${ruta}: condición (${c.id}) registrada como ${reg[c.id]?.estado ?? 'ausente'}; `
+        + `calculada con HF_CN_CONDICIONES_D31 y sus evidencias: ${r.estado} (decisión 32)`);
+    }
+    if (!(c.cuenta_como_cumplida || []).includes(r.estado)) {
+      faltantes.push({ id: c.id, descripcion: c.descripcion, motivo: reg[c.id]?.motivo || r.motivo || r.estado });
+    }
   }
   const estado = faltantes.length ? 'provisional' : 'admisible';
   const ids = faltantes.map((f) => f.id);
   if (estado !== doc.estado || JSON.stringify([...c31.faltantes].sort()) !== JSON.stringify([...ids].sort())) {
     throw new CNError('CN_JSON_INVALIDO', `${ruta}: estado ${doc.estado} (faltan ${c31.faltantes.join(', ') || 'ninguna'}) `
-      + `no coincide con la decisión 31 evaluada con HF_CN_CONDICIONES_D31 y HF_FUENTES_CN: ${estado}`
+      + `no coincide con la decisión 31 calculada con HF_CN_CONDICIONES_D31 y sus evidencias: ${estado}`
       + ` (faltan ${ids.join(', ') || 'ninguna'})`);
   }
-  return { estado, faltantes };
+  return { estado, faltantes, condiciones: Object.fromEntries(Object.entries(calc).map(([i, r]) => [i, r.estado])) };
 }
 
 const textoFaltantes = (d31) => d31.faltantes.map((f) => `(${f.id}) ${f.descripcion}: ${f.motivo}`).join(' · ');
@@ -262,5 +398,5 @@ function registroOrigen(sel, { cnEfectivo, retencion }) {
 
 module.exports = {
   CNError, resolverCN, cargarCnJson, registroOrigen, dirDatosGobernados, sha256Archivo,
-  OPCIONES, REGLA_DOBLE_CONTEO, PRODUCTO_CN,
+  OPCIONES, REGLA_DOBLE_CONTEO, PRODUCTO_CN, TABLAS_REQUERIDAS, evaluarB, trTxt,
 };
