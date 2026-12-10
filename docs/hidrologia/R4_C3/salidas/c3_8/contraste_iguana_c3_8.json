@@ -1,0 +1,383 @@
+{
+  "version": "R4-C3-8",
+  "dato": {
+    "archivo": "HF_CONTRASTE_IGUANA.json",
+    "sha256_contenido": "8fb7756ca2788ad53c7430c49fe12d140f42a683ffc343896da36030c977c080"
+  },
+  "origen_qp": "R4_C3_DIAGNOSTICO_CN.md §7.8 (corridas con métodos de diseño; sensibilidad ARC y D registradas)",
+  "cn_c3_69_1476": {
+    "contraste_nube": {
+      "decision": 45,
+      "naturaleza_del_resultado": "contraste (no validación)",
+      "filas": [
+        {
+          "tr": "2.33",
+          "q_hidroflow_m3s": 32.69,
+          "n_nube": 15,
+          "percentil": 26.7,
+          "nube_min_m3s": 15.07,
+          "nube_max_m3s": 141.16,
+          "rango_scs_comparable_m3s": [
+            70.22,
+            141.16
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "5",
+          "q_hidroflow_m3s": 51.84,
+          "n_nube": 13,
+          "percentil": 15.4,
+          "nube_min_m3s": 17.08,
+          "nube_max_m3s": 203.56,
+          "rango_scs_comparable_m3s": [
+            99.19,
+            203.56
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "10",
+          "q_hidroflow_m3s": 69.59,
+          "n_nube": 14,
+          "percentil": 21.4,
+          "nube_min_m3s": 17.68,
+          "nube_max_m3s": 237.26,
+          "rango_scs_comparable_m3s": [
+            116.31,
+            237.26
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "25",
+          "q_hidroflow_m3s": 94.46,
+          "n_nube": 14,
+          "percentil": 21.4,
+          "nube_min_m3s": 17.96,
+          "nube_max_m3s": 315.19,
+          "rango_scs_comparable_m3s": [
+            144.53,
+            315.19
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "50",
+          "q_hidroflow_m3s": 114.5,
+          "n_nube": 13,
+          "percentil": 23.1,
+          "nube_min_m3s": 18.04,
+          "nube_max_m3s": 389.94,
+          "rango_scs_comparable_m3s": [
+            176.14,
+            389.94
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "100",
+          "q_hidroflow_m3s": 135.6,
+          "n_nube": 15,
+          "percentil": 20.0,
+          "nube_min_m3s": 18.08,
+          "nube_max_m3s": 619.99,
+          "rango_scs_comparable_m3s": [
+            199.75,
+            473.56
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        }
+      ],
+      "avisos": [
+        "Tr 2.33: Q HidroFlow 32.69 m³/s fuera del rango SCS-comparable 70.22-141.16 m³/s (percentil 26.7 de la nube)",
+        "Tr 5: Q HidroFlow 51.84 m³/s fuera del rango SCS-comparable 99.19-203.56 m³/s (percentil 15.4 de la nube)",
+        "Tr 10: Q HidroFlow 69.59 m³/s fuera del rango SCS-comparable 116.31-237.26 m³/s (percentil 21.4 de la nube)",
+        "Tr 25: Q HidroFlow 94.46 m³/s fuera del rango SCS-comparable 144.53-315.19 m³/s (percentil 21.4 de la nube)",
+        "Tr 50: Q HidroFlow 114.50 m³/s fuera del rango SCS-comparable 176.14-389.94 m³/s (percentil 23.1 de la nube)",
+        "Tr 100: Q HidroFlow 135.60 m³/s fuera del rango SCS-comparable 199.75-473.56 m³/s (percentil 20.0 de la nube)"
+      ],
+      "definicion_percentil": "rango medio: 100·(n_menores + n_iguales/2)/n sobre la nube completa del Tr",
+      "definicion_scs_comparable": "series con scs_comparable (pérdidas SCS-CN con tormenta de diseño)"
+    },
+    "diseno_normativo": {
+      "decision": 46,
+      "nivel": "I",
+      "anios_registro_caudal": 0,
+      "criterio_nivel": "sin registros de caudal en la microcuenca (métodos poco calibrados; incluye hidrógrafas sintéticas, racional y regionalización)",
+      "sensibilidad_registrada": true,
+      "metodos_motor": [
+        {
+          "id": "hidroflow_scs_cn",
+          "metodo": "SCS-CN con hidrograma unitario sintético (motor HidroFlow)",
+          "naturaleza": "hidrograma_sintetico"
+        }
+      ],
+      "naturalezas_motor": [
+        "hidrograma_sintetico"
+      ],
+      "naturalezas_catalogo": [
+        "analisis_frecuencias",
+        "hidrograma_sintetico",
+        "no_declarada",
+        "racional",
+        "regionalizacion"
+      ],
+      "factor": 2.0,
+      "motivo_factor": "nivel I sin ≥ 2 naturalezas calculadas por el motor (tiene 1): ×2 (p. 3-75)",
+      "cita": "p. 3-75: «cuando esta envolvente no provenga de los resultados de un análisis de sensibilidad con varios métodos, de distinta naturaleza, se considera prudente la aplicación de un factor de seguridad de 2»",
+      "regla": "solo si la envolvente NO proviene de un análisis de sensibilidad con varios métodos de distinta naturaleza; si proviene, envolvente sin factor (×1)",
+      "nube_de_terceros_en_normativo": false,
+      "origen_envolvente": "solo métodos calculados por el motor con entradas gobernadas (decisiones 32 y 46); la nube de terceros es solo contraste (decisión 45)",
+      "filas": [
+        {
+          "tr": "2.33",
+          "estimacion_central_m3s": 32.69,
+          "envolvente_m3s": 32.69,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 65.38
+        },
+        {
+          "tr": "5",
+          "estimacion_central_m3s": 51.84,
+          "envolvente_m3s": 51.84,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 103.68
+        },
+        {
+          "tr": "10",
+          "estimacion_central_m3s": 69.59,
+          "envolvente_m3s": 69.59,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 139.18
+        },
+        {
+          "tr": "25",
+          "estimacion_central_m3s": 94.46,
+          "envolvente_m3s": 94.46,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 188.92
+        },
+        {
+          "tr": "50",
+          "estimacion_central_m3s": 114.5,
+          "envolvente_m3s": 114.5,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 229.0
+        },
+        {
+          "tr": "100",
+          "estimacion_central_m3s": 135.6,
+          "envolvente_m3s": 135.6,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 271.2
+        }
+      ],
+      "nota": "la estimación central valida la condición (c); el diseño normativo no se valida, se adopta"
+    }
+  },
+  "cn_88_control": {
+    "contraste_nube": {
+      "decision": 45,
+      "naturaleza_del_resultado": "contraste (no validación)",
+      "filas": [
+        {
+          "tr": "2.33",
+          "q_hidroflow_m3s": 168.71,
+          "n_nube": 15,
+          "percentil": 100.0,
+          "nube_min_m3s": 15.07,
+          "nube_max_m3s": 141.16,
+          "rango_scs_comparable_m3s": [
+            70.22,
+            141.16
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "5",
+          "q_hidroflow_m3s": 213.05,
+          "n_nube": 13,
+          "percentil": 100.0,
+          "nube_min_m3s": 17.08,
+          "nube_max_m3s": 203.56,
+          "rango_scs_comparable_m3s": [
+            99.19,
+            203.56
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "10",
+          "q_hidroflow_m3s": 250.3,
+          "n_nube": 14,
+          "percentil": 100.0,
+          "nube_min_m3s": 17.68,
+          "nube_max_m3s": 237.26,
+          "rango_scs_comparable_m3s": [
+            116.31,
+            237.26
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": true
+        },
+        {
+          "tr": "25",
+          "q_hidroflow_m3s": 298.55,
+          "n_nube": 14,
+          "percentil": 85.7,
+          "nube_min_m3s": 17.96,
+          "nube_max_m3s": 315.19,
+          "rango_scs_comparable_m3s": [
+            144.53,
+            315.19
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": false
+        },
+        {
+          "tr": "50",
+          "q_hidroflow_m3s": 335.05,
+          "n_nube": 13,
+          "percentil": 84.6,
+          "nube_min_m3s": 18.04,
+          "nube_max_m3s": 389.94,
+          "rango_scs_comparable_m3s": [
+            176.14,
+            389.94
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": false
+        },
+        {
+          "tr": "100",
+          "q_hidroflow_m3s": 371.72,
+          "n_nube": 15,
+          "percentil": 73.3,
+          "nube_min_m3s": 18.08,
+          "nube_max_m3s": 619.99,
+          "rango_scs_comparable_m3s": [
+            199.75,
+            473.56
+          ],
+          "n_scs_comparable": 4,
+          "fuera_rango_scs": false
+        }
+      ],
+      "avisos": [
+        "Tr 2.33: Q HidroFlow 168.71 m³/s fuera del rango SCS-comparable 70.22-141.16 m³/s (percentil 100.0 de la nube)",
+        "Tr 5: Q HidroFlow 213.05 m³/s fuera del rango SCS-comparable 99.19-203.56 m³/s (percentil 100.0 de la nube)",
+        "Tr 10: Q HidroFlow 250.30 m³/s fuera del rango SCS-comparable 116.31-237.26 m³/s (percentil 100.0 de la nube)"
+      ],
+      "definicion_percentil": "rango medio: 100·(n_menores + n_iguales/2)/n sobre la nube completa del Tr",
+      "definicion_scs_comparable": "series con scs_comparable (pérdidas SCS-CN con tormenta de diseño)"
+    },
+    "diseno_normativo": {
+      "decision": 46,
+      "nivel": "I",
+      "anios_registro_caudal": 0,
+      "criterio_nivel": "sin registros de caudal en la microcuenca (métodos poco calibrados; incluye hidrógrafas sintéticas, racional y regionalización)",
+      "sensibilidad_registrada": true,
+      "metodos_motor": [
+        {
+          "id": "hidroflow_scs_cn",
+          "metodo": "SCS-CN con hidrograma unitario sintético (motor HidroFlow)",
+          "naturaleza": "hidrograma_sintetico"
+        }
+      ],
+      "naturalezas_motor": [
+        "hidrograma_sintetico"
+      ],
+      "naturalezas_catalogo": [
+        "analisis_frecuencias",
+        "hidrograma_sintetico",
+        "no_declarada",
+        "racional",
+        "regionalizacion"
+      ],
+      "factor": 2.0,
+      "motivo_factor": "nivel I sin ≥ 2 naturalezas calculadas por el motor (tiene 1): ×2 (p. 3-75)",
+      "cita": "p. 3-75: «cuando esta envolvente no provenga de los resultados de un análisis de sensibilidad con varios métodos, de distinta naturaleza, se considera prudente la aplicación de un factor de seguridad de 2»",
+      "regla": "solo si la envolvente NO proviene de un análisis de sensibilidad con varios métodos de distinta naturaleza; si proviene, envolvente sin factor (×1)",
+      "nube_de_terceros_en_normativo": false,
+      "origen_envolvente": "solo métodos calculados por el motor con entradas gobernadas (decisiones 32 y 46); la nube de terceros es solo contraste (decisión 45)",
+      "filas": [
+        {
+          "tr": "2.33",
+          "estimacion_central_m3s": 168.71,
+          "envolvente_m3s": 168.71,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 337.42
+        },
+        {
+          "tr": "5",
+          "estimacion_central_m3s": 213.05,
+          "envolvente_m3s": 213.05,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 426.1
+        },
+        {
+          "tr": "10",
+          "estimacion_central_m3s": 250.3,
+          "envolvente_m3s": 250.3,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 500.6
+        },
+        {
+          "tr": "25",
+          "estimacion_central_m3s": 298.55,
+          "envolvente_m3s": 298.55,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 597.1
+        },
+        {
+          "tr": "50",
+          "estimacion_central_m3s": 335.05,
+          "envolvente_m3s": 335.05,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 670.1
+        },
+        {
+          "tr": "100",
+          "estimacion_central_m3s": 371.72,
+          "envolvente_m3s": 371.72,
+          "envolvente_metodo": "hidroflow_scs_cn",
+          "n_metodos": 1,
+          "factor": 2.0,
+          "q_diseno_normativo_m3s": 743.44
+        }
+      ],
+      "nota": "la estimación central valida la condición (c); el diseño normativo no se valida, se adopta"
+    }
+  }
+}

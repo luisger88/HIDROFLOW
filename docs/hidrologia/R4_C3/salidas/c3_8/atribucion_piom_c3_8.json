@@ -1,0 +1,217 @@
+{
+  "version": "R4-C3-8",
+  "decision": 47,
+  "etiqueta": "atribución con forzante sustituto (NO es reproducción PIOM)",
+  "dato": {
+    "archivo": "HF_CONTRASTE_IGUANA.json",
+    "sha256_contenido": "8fb7756ca2788ad53c7430c49fe12d140f42a683ffc343896da36030c977c080"
+  },
+  "forzante_sustituto": {
+    "idf": "EPM 2024-11-05 (sha256 658224b9f3e2fa6359def8d7eb9e719ff4c61f448b5b8f4dca180d9cb0f159e7)",
+    "estacion": "SAN CRISTOBAL 2701046",
+    "chicago_r_base": 0.5,
+    "arf_base": 1,
+    "dt_bloque_min": 10,
+    "dt_calculo_min": 0.2,
+    "nota": "sustituye a la IDF EEPPM 1990 (sin registro verificable) y al ARF de Chow p. 464 (sin valor en el PIOM); el ARF de Chow (1994) Fig. 14.1.3 se usa solo para leer el barrido de ARF de la atribución"
+  },
+  "arbol": {
+    "hojas": 27,
+    "residual_km2": 7.43,
+    "residual_fraccion": 0.1457,
+    "cierre_area_rel": 0,
+    "tc_residual_min": 78.55,
+    "tc_residual_origen": "Kirpich (= California Culverts (1942) del motor: L = Lcp_div 15.6665 km, H = 1662.9 m) del cauce principal (motor, parametros_IGUANA.json): derivado, no dato del PIOM"
+  },
+  "47a": {
+    "estado": "prueba",
+    "verificacion_del_motor": true,
+    "prueba": "proxy/tests/reproduccion_piom_c3_8.test.cjs (motor frente a referencia independiente)"
+  },
+  "47b": {
+    "estado": "cerrada_fuente_historica_no_disponible",
+    "ejecutable": false,
+    "motivo": "La IDF San Cristóbal 2701046 (EEPPM, 1990) está citada en el PIOM pero no tiene registro verificable disponible; sin ella la reproducción numérica no es ejecutable. No es objetivo de HidroFlow; la verificación del motor es 47a.",
+    "cita": "PIOM La Iguaná, parte 2, p. 2-74: IDF San Cristóbal 2701046 (EEPPM, 1990)",
+    "q100_piom_m3s": 473.56,
+    "no_publicado_en_fuente": [
+      "coeficientes de la IDF San Cristóbal 2701046 (EEPPM, 1990)",
+      "factor de reducción por área (Chow 1994, p. 464)",
+      "posición del pico de la tormenta de Chicago (r)",
+      "volumen adicional por sedimentos de la corrida 3 (p. 2-82)",
+      "parámetros de los elementos Intermedia e Iguana_* de la figura 2.57",
+      "intervalo de cálculo del HEC-HMS",
+      "tiempos de tránsito del cauce principal entre confluencias"
+    ],
+    "criterio_que_habria_aplicado": "Q100 mín ≤ 473,56 ≤ Q100 máx·(1 + tolerancia), con las bandas de CN/Ia sin dato y la IDF y el ARF de la fuente; resultado \"sin sedimentos\" (el volumen de la p. 2-82 no tiene cifra) y sin tránsito del cauce principal. Queda solo como registro: la 47b está cerrada.",
+    "tolerancia_discretizacion": 0.059826,
+    "tolerancia_justificacion": "máxima diferencia relativa de Q100 al pasar el Δt de cálculo de 0,2 min a 1, 2, 5 y 10 min (el intervalo de cálculo del HEC-HMS no está en la fuente; el del hietograma es 10 min)",
+    "con_forzante_sustituto": {
+      "etiqueta": "atribución con forzante sustituto (NO es reproducción PIOM)",
+      "q100_min_m3s": 361.49,
+      "q100_max_m3s": 418.15,
+      "q100_piom_dentro": false
+    }
+  },
+  "atribucion": {
+    "etiqueta": "atribución con forzante sustituto (NO es reproducción PIOM)",
+    "acumulada": [
+      {
+        "paso": "base",
+        "cambio": "Caso base: entradas del PIOM con forzante sustituto (Chicago 2 h, bloques 10 min, r 0,5, ARF 1,0; CN vacíos 70 y residual CN 89 / Ia 6,5 mm, centros de banda)",
+        "q100_m3s": 384.96,
+        "delta_m3s": null,
+        "delta_pct": null
+      },
+      {
+        "paso": "ia",
+        "cambio": "Ia fija del PIOM (5-8 mm) → Ia = 0,2·S",
+        "q100_m3s": 259.83,
+        "delta_m3s": -125.13,
+        "delta_pct": -32.51
+      },
+      {
+        "paso": "cn",
+        "cambio": "CN del PIOM por subcuenca → CN gobernado 69.1476 (CN de C3 La Iguaná 69,1476 (provisional, decisión 31; R4_C3_DIAGNOSTICO_CN.md §7.8))",
+        "q100_m3s": 264.52,
+        "delta_m3s": 4.69,
+        "delta_pct": 1.81
+      },
+      {
+        "paso": "agregado",
+        "cambio": "Semidistribuido (27 hojas + intercuenca residual, tránsito Lag) → cuenca única de 50,99 km² con Tc Kirpich de la tabla 2.15 (L 16,57 km, ΔH 1670 m)",
+        "q100_m3s": 199.25,
+        "delta_m3s": -65.27,
+        "delta_pct": -24.68
+      },
+      {
+        "paso": "area",
+        "cambio": "Área PIOM 50,99 km² → área HidroFlow 50.6718 km² (parametros.json)",
+        "q100_m3s": 198,
+        "delta_m3s": -1.24,
+        "delta_pct": -0.62
+      },
+      {
+        "paso": "tc",
+        "cambio": "Tc Kirpich 83.68 min → Tc gobernado HidroFlow 96.3 min (promedio de métodos, provisional por la decisión 42)",
+        "q100_m3s": 178.55,
+        "delta_m3s": -19.45,
+        "delta_pct": -9.83
+      },
+      {
+        "paso": "tormenta",
+        "cambio": "Chicago 2 h / Δt 10 min → GT-AS-004 tabla 4 con D = Tc (decisiones 34 y 38)",
+        "q100_m3s": 133.45,
+        "delta_m3s": -45.1,
+        "delta_pct": -25.26
+      }
+    ],
+    "individuales_desde_base": [
+      {
+        "sustitucion": "ia",
+        "cambio": "Ia fija → 0,2·S",
+        "q100_m3s": 259.83,
+        "delta_m3s": -125.13,
+        "delta_pct": -32.51
+      },
+      {
+        "sustitucion": "cn",
+        "cambio": "CN PIOM → CN gobernado 69.1476",
+        "q100_m3s": 384.78,
+        "delta_m3s": -0.18,
+        "delta_pct": -0.05
+      },
+      {
+        "sustitucion": "tormenta",
+        "cambio": "Chicago → GT-AS-004 tabla 4 (misma D = 120 min)",
+        "q100_m3s": 227.22,
+        "delta_m3s": -157.74,
+        "delta_pct": -40.97
+      },
+      {
+        "sustitucion": "agregado",
+        "cambio": "Semidistribuido → agregado (CN e Ia ponderados por área, Tc Kirpich de la tabla 2.15)",
+        "q100_m3s": 286.62,
+        "delta_m3s": -98.34,
+        "delta_pct": -25.55
+      },
+      {
+        "sustitucion": "sin_transito",
+        "cambio": "Con tránsito Lag → sin tránsito",
+        "q100_m3s": 430.34,
+        "delta_m3s": 45.39,
+        "delta_pct": 11.79
+      }
+    ]
+  },
+  "sensibilidades": {
+    "arf": [
+      {
+        "arf": 0.8,
+        "q100_m3s": 258.21
+      },
+      {
+        "arf": 0.85,
+        "q100_m3s": 288.49
+      },
+      {
+        "arf": 0.9,
+        "q100_m3s": 319.74
+      },
+      {
+        "arf": 0.95,
+        "q100_m3s": 351.92
+      },
+      {
+        "arf": 1,
+        "q100_m3s": 384.96
+      }
+    ],
+    "chicago_r": [
+      {
+        "r": 0.3,
+        "q100_m3s": 339.02
+      },
+      {
+        "r": 0.4,
+        "q100_m3s": 360.83
+      },
+      {
+        "r": 0.5,
+        "q100_m3s": 384.96
+      },
+      {
+        "r": 0.6,
+        "q100_m3s": 410.25
+      }
+    ],
+    "discretizacion": [
+      {
+        "dt_calculo_min": 0.2,
+        "q100_m3s": 384.96
+      },
+      {
+        "dt_calculo_min": 1,
+        "q100_m3s": 383.53
+      },
+      {
+        "dt_calculo_min": 2,
+        "q100_m3s": 381.59
+      },
+      {
+        "dt_calculo_min": 5,
+        "q100_m3s": 374.92
+      },
+      {
+        "dt_calculo_min": 10,
+        "q100_m3s": 361.93
+      }
+    ],
+    "bandas": {
+      "q100_min_m3s": 361.49,
+      "q100_max_m3s": 418.15,
+      "min": "CN vacíos 60, residual CN 80 / Ia 8 mm",
+      "max": "CN vacíos 80, residual CN 98 / Ia 5 mm"
+    }
+  }
+}

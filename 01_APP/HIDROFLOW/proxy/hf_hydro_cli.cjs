@@ -6,6 +6,14 @@
  *     (--cn 88 --impermeable 15 | --cn-json cn.json [--aceptar-cn-provisional]) [--amc II]
  *     (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
  *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min] [--hu neh630|legado] [--hietograma tabla|polinomio]
+ *     [--contraste-iguana [--cuenca-sha256 SHA]]
+ *
+ * R4-C3-8 (decisiones 45 y 46): --contraste-iguana escribe contraste_caudales.json (percentil de cada Tr en la
+ * nube de HF_CONTRASTE_IGUANA, aviso fuera del rango SCS-comparable, y caudal de diseño normativo = envolvente de
+ * los métodos que calcula el motor × factor del §3.6.2 del PIOM con el nivel calculado; la nube no entra en el
+ * normativo). Contraste, no validación. Sin la opción, nada cambia.
+ * La reproducción de la corrida 3 del PIOM (decisión 47: Chicago, Ia explícita, subcuencas) vive aparte, en
+ * src/dominio/reproduccionPiom.js y proxy/reproduccion_piom.cjs: nunca son valores por defecto de esta CLI.
  *
  * R4-C4-3 (decisión 38): hietograma por defecto = tabla 4 de EPM GT-AS-004 con interpolación lineal (dato
  * gobernado HF_DIST_EPM_GT_AS_004_T4, src/dominio/distEpmGtAs004.js); el polinomio EPM_Q1 (Ecuación 2 del
@@ -40,6 +48,7 @@ const tormenta = require('./tormenta_c4.cjs');
 const { verificarTablaARC, ARCGobernadoError } = require('./arc_gobernado.cjs');
 const { verificarTablaHU, HUGobernadoError } = require('./hu_gobernado.cjs');
 const { verificarTablaDist, DistGobernadoError } = require('./dist_gobernado.cjs');
+const { evaluarContraste } = require('./contraste_iguana.cjs');
 
 // ═══════════════════════════════════════════════════════
 // IDF
@@ -653,6 +662,18 @@ async function main() {
   };
   const tormentaPath = path.join(path.dirname(salidaPath), 'tormenta_diseno.json');
   fs.writeFileSync(tormentaPath, JSON.stringify(trazaTormenta, null, 2), 'utf-8');
+
+  // ── R4-C3-8 (decisiones 45 y 46): contraste con la nube de La Iguaná y caudal de diseño normativo ──
+  // Solo con --contraste-iguana; va en contraste_caudales.json (ContratoCuenca y tormenta_diseno no cambian).
+  if (args.includes('--contraste-iguana')) {
+    const contraste = evaluarContraste({ qpDiseno: trazaTormenta.qp_diseno, tormentaDoc: trazaTormenta,
+      cuencaSha256: getArg('cuenca-sha256', null) });
+    const contrastePath = path.join(path.dirname(salidaPath), 'contraste_caudales.json');
+    fs.writeFileSync(contrastePath, JSON.stringify(contraste, null, 2), 'utf-8');
+    const dn = contraste.diseno_normativo;
+    console.log(`  Contraste La Iguaná (decisión 45, no validación): ${contraste.contraste_nube.avisos.length} avisos · `
+      + `diseño normativo (decisión 46): nivel ${dn.nivel}, ×${dn.factor}, Q100${dn.filas.find(f => f.tr === '100')?.q_diseno_normativo_m3s} m³/s · ${contrastePath}`);
+  }
 
   console.log(`ContratoCuenca generado: ${salidaPath}`);
   console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo} · origen ${cnSel.origen} (${cnSel.estado}`
