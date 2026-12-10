@@ -45,7 +45,13 @@ MODOS_MOSAICO = ("base", "primero70", "ultimo70")
 
 ROLES = ("principal", "respaldo", "secundaria", "contraste", "historica", "descartada")
 COMPONENTES = ("cobertura", "suelo")
-ESTADOS = ("admisible", "admisible_con_condiciones", "pendiente", "no_admisible", "historica", "descartada")
+ESTADOS = ("admisible", "admisible_con_condiciones", "pendiente", "solicitada", "no_admisible", "historica",
+           "descartada")
+# Estado "solicitada" (R4-C3-9): la fuente se pidió formalmente a la entidad. Exige el registro de la solicitud
+# (entidad, radicado y fecha); nunca guarda credenciales de consulta (PIN, clave, token).
+CAMPOS_SOLICITUD = ("entidad", "radicado", "fecha")
+CAMPOS_SOLICITUD_PROHIBIDOS = ("pin", "pin_consulta", "clave", "contrasena", "token")
+RX_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RX_SHA = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -234,6 +240,19 @@ def validar_fuentes(doc: dict) -> None:
                 raise FuentesCNError(f"fuente {fid!r}: rol {f['rol']!r} con estado {f['estado']!r} "
                                      "(el estado de una fuente histórica o descartada es su rol)")
             continue
+        sol = f.get("solicitud")
+        if f["estado"] == "solicitada" or sol is not None:
+            if not isinstance(sol, dict) or not all(isinstance(sol.get(k), str) and sol[k].strip()
+                                                    for k in CAMPOS_SOLICITUD):
+                raise FuentesCNError(f"fuente {fid!r}: estado 'solicitada' exige solicitud con {CAMPOS_SOLICITUD}")
+            if not RX_FECHA.match(sol["fecha"]):
+                raise FuentesCNError(f"fuente {fid!r}: solicitud.fecha {sol['fecha']!r} no es AAAA-MM-DD")
+            prohibidos = [k for k in sol if k.lower() in CAMPOS_SOLICITUD_PROHIBIDOS]
+            if prohibidos:
+                raise FuentesCNError(f"fuente {fid!r}: la solicitud no registra credenciales de consulta {prohibidos}")
+            if f["estado"] != "solicitada" and not f["admisible"]:
+                raise FuentesCNError(f"fuente {fid!r}: tiene solicitud registrada y estado {f['estado']!r} "
+                                     "(debe ser 'solicitada' hasta que la fuente sea admisible)")
         if f["admisible"] and f["estado"] not in ("admisible", "admisible_con_condiciones"):
             raise FuentesCNError(f"fuente {fid!r}: admisible con estado {f['estado']!r}")
         if not f["admisible"] and f["estado"] in ("admisible", "admisible_con_condiciones"):

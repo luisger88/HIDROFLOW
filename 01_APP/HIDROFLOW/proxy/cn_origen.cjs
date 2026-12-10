@@ -13,7 +13,8 @@
  *                nunca se declara. Aquí se vuelve a calcular con los criterios de HF_CN_CONDICIONES_D31.json
  *                y las evidencias ya verificadas por SHA-256: (a) HF_FUENTES_CN; (b) la copia de
  *                tormenta_diseno.json junto a cn.json (ARC I/II/III, 6 Tr, D y Δt de diseño, tabla ARC
- *                gobernada, mismo CN); (c) HF_EVENTOS_QP_OBSERVADOS; (d) la correspondencia registrada por
+ *                gobernada, mismo CN); (c) HF_EVENTOS_QP_OBSERVADOS con los criterios de aceptación de la
+ *                decisión 44 (R4-C3-9, evaluarC); (d) la correspondencia registrada por
  *                producir_cn contra HF_POMCA_CAUDALES_MAX y el contraste Q POMCA / Q HidroFlow.
  *                "admisible" solo con las cuatro. Un cn.json cuyo estado, faltantes o estado de una
  *                condición no coincidan con ese cálculo → error.
@@ -165,6 +166,125 @@ function evaluarB(k, torm, cn4d, arcDoc) {
     : { estado: 'cumplida', motivo: null, q_por_arc: q };
 }
 
+const Z_0_95 = 1.6448536269514722;
+
+/** Cuantil t(0,95; gl): tabla gobernada hasta 30 gl; Cornish-Fisher después (igual que condiciones_d31.t_student). */
+function tStudent(ka, gl) {
+  if (gl < 1) throw new Error(`t de Student con ${gl} grados de libertad`);
+  if (gl <= 30) return ka.t_student_milesimas.gl_1_a_30[gl - 1] / 1000;
+  const z = Z_0_95;
+  return z + (z ** 3 + z) / (4 * gl) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * gl ** 2);
+}
+
+/** 'AAAA-MM-DDTHH:MM' (hora local, sin zona) → minutos; solo se usan diferencias. */
+const minutos = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)) / 60000;
+const entero = (v) => Number.isInteger(v) && typeof v === 'number';
+
+function faltasEventoC(e, ka) {
+  const f = [];
+  const qc = e.qp_observado_milesimas_m3s;
+  const qmin = e.qp_observado_min_milesimas_m3s;
+  const qmax = e.qp_observado_max_milesimas_m3s;
+  if (!(entero(qmin) && entero(qmax) && qmin > 0 && qmin <= qc && qc <= qmax)) {
+    f.push('banda de la curva nivel-caudal (qp_observado_min/max_milesimas_m3s, 0 < min ≤ Qp ≤ max)');
+  }
+  const s = e.simulacion;
+  if (!s || typeof s !== 'object') return f.concat(['simulación del motor (simulacion)']);
+  if (!(entero(s.qp_simulado_milesimas_m3s) && s.qp_simulado_milesimas_m3s >= 0)) f.push('simulacion.qp_simulado_milesimas_m3s');
+  if (s.lluvia_origen !== ka.simulacion.lluvia_origen) f.push(`simulacion.lluvia_origen = '${ka.simulacion.lluvia_origen}'`);
+  if (s.arc_origen !== ka.simulacion.arc_origen || !AMC_VALIDOS.includes(s.arc_antecedente)) {
+    f.push(`ARC antecedente calculada (simulacion.arc_origen = '${ka.simulacion.arc_origen}' y arc_antecedente I/II/III)`);
+  }
+  if (!(dado(s.archivo) && /^[0-9a-f]{64}$/.test(String(s.sha256 || '')))) f.push('simulacion.archivo y simulacion.sha256 (salida del motor)');
+  return f;
+}
+
+/**
+ * Decisión 44 sobre eventos completos de una cuenca. Mismo cálculo que hf_geo.condiciones_d31.evaluar_aceptacion_c:
+ * independencia por factor_tc·Tc o retorno a flujo base; eᵢ = (Qsim − Qobs)/Qobs; un evento cumple el umbral solo
+ * con el peor caso de la banda de la curva; IC del sesgo = ē ± √[(t·s/√n)² + ū²] (ū: semiancho medio de la banda).
+ */
+function evaluarAceptacionC(ka, eventos, qUmbral, tcMin) {
+  const orden = [...eventos].sort((a, b) => (a.inicio < b.inicio ? -1 : a.inicio > b.inicio ? 1 : (a.id < b.id ? -1 : 1)));
+  const contados = [];
+  const noIndep = [];
+  let finPrev = null;
+  for (const e of orden) {
+    let indep = finPrev === null || (minutos(e.inicio) - finPrev) >= ka.separacion.factor_tc * tcMin;
+    const s = e.separacion;
+    if (!indep && s && s.criterio === ka.separacion.alternativa) {
+      indep = entero(s.q_inicio_milesimas_m3s) && entero(s.q_base_previo_milesimas_m3s)
+        && s.q_inicio_milesimas_m3s >= 0 && s.q_inicio_milesimas_m3s <= s.q_base_previo_milesimas_m3s;
+    }
+    if (indep) { contados.push(e); finPrev = minutos(e.fin); } else noIndep.push(e.id);
+  }
+  const filas = contados.map((e) => {
+    const sim = e.simulacion.qp_simulado_milesimas_m3s;
+    const qc = e.qp_observado_milesimas_m3s;
+    const qmin = e.qp_observado_min_milesimas_m3s;
+    const qmax = e.qp_observado_max_milesimas_m3s;
+    const ec = (sim - qc) / qc;
+    const eLo = (sim - qmax) / qmax;
+    const eHi = (sim - qmin) / qmin;
+    const peor = Math.max(Math.abs(eLo), Math.abs(eHi));
+    return { id: e.id, error: ec, error_banda: [eLo, eHi], error_peor_caso: peor,
+      sobre_q_umbral: qc / 1000 >= qUmbral, dentro_umbral: peor <= ka.error_evento_max_pct / 100 };
+  });
+  const n = filas.length;
+  const fallos = [];
+  if (n < ka.eventos_min) fallos.push(`${n} eventos independientes < ${ka.eventos_min}`);
+  const nSobre = filas.filter((f) => f.sobre_q_umbral).length;
+  if (nSobre < ka.eventos_min_sobre_q_umbral) {
+    fallos.push(`${nSobre} eventos con Qp ≥ Q${ka.tr_umbral} (${qUmbral} m³/s) < ${ka.eventos_min_sobre_q_umbral}`);
+  }
+  const met = { n_eventos_independientes: n, no_independientes: noIndep, n_sobre_q_umbral: nSobre };
+  if (n >= 2) {
+    let suma = 0;
+    for (const f of filas) suma += f.error;
+    const media = suma / n;
+    let sc = 0;
+    for (const f of filas) sc += (f.error - media) ** 2;
+    const s = Math.sqrt(sc / (n - 1));
+    const t = tStudent(ka, n - 1);
+    let su = 0;
+    for (const f of filas) su += (f.error_banda[1] - f.error_banda[0]) / 2;
+    const u = su / n;
+    const semi = Math.sqrt((t * s / Math.sqrt(n)) ** 2 + u ** 2);
+    const ic = [media - semi, media + semi];
+    const nOk = filas.filter((f) => f.dentro_umbral).length;
+    const fr = ka.fraccion_min_eventos;
+    Object.assign(met, { sesgo_medio: media, desviacion: s, t, semiancho_curva: u, ic, n_dentro_umbral: nOk });
+    if (Math.abs(media) > ka.sesgo_max_pct / 100) fallos.push(`|sesgo medio| ${(Math.abs(media) * 100).toFixed(1)} % > ${ka.sesgo_max_pct} %`);
+    if (ka.ic_debe_contener_cero && !(ic[0] <= 0 && 0 <= ic[1])) {
+      fallos.push(`el IC ${ka.nivel_confianza_pct} % del sesgo [${(ic[0] * 100).toFixed(1)} %; ${(ic[1] * 100).toFixed(1)} %] no contiene 0`);
+    }
+    if (nOk * fr.denominador < fr.numerador * n) {
+      fallos.push(`${nOk}/${n} eventos con |error| ≤ ${ka.error_evento_max_pct} % en toda la banda de la curva (< ${fr.numerador}/${fr.denominador})`);
+    }
+  }
+  return { cumple: fallos.length === 0, fallos, metricas: met, eventos: filas };
+}
+
+/** Condición (c), decisión 44. Tc (D de diseño) y Q umbral salen de la evidencia de (b). */
+function evaluarC(ka, ev, b, torm) {
+  if (!ev.length) return { estado: 'pendiente', motivo: MOTIVO_C_SIN_EVENTOS };
+  const n = ev.length;
+  if (b.estado !== 'cumplida' || !torm) {
+    return { estado: 'pendiente', motivo: `pendiente: ${n} eventos registrados; falta la evidencia de (b) (Tc y Q${ka.tr_umbral} de diseño de una corrida del motor con este CN)` };
+  }
+  const inc = ev.map((e) => [e.id, faltasEventoC(e, ka)]).filter(([, f]) => f.length);
+  if (inc.length) {
+    return { estado: 'pendiente', motivo: `pendiente: ${n} eventos registrados; sin los datos que exige la decisión 44: `
+      + inc.map(([id, f]) => `${id}: falta ${f.join(', ')}`).join('; ') };
+  }
+  const sens = torm.arc.sensibilidad.find((s) => s.arc === ka.arc_umbral);
+  const qUmbral = Number(sens.por_tr.find((x) => trTxt(x.Tr) === ka.tr_umbral).Qp_m3s);
+  const r = evaluarAceptacionC(ka, ev, qUmbral, Number(torm.duracion_min));
+  return r.cumple
+    ? { estado: 'cumplida', motivo: null, aceptacion: r }
+    : { estado: 'pendiente', motivo: `pendiente: no cumple la decisión 44: ${r.fallos.join('; ')}`, aceptacion: r };
+}
+
 /**
  * Condición (d): la correspondencia espacial la calcula producir_cn (necesita la geometría); aquí se comprueba
  * que es coherente con los criterios y con HF_POMCA_CAUDALES_MAX, y se recalcula el contraste de caudales.
@@ -258,14 +378,14 @@ function evaluarD31(doc, dir, ruta) {
       motivo: f ? `cobertura ${cob} no admisible (${f.estado}): ${(f.motivos_no_admisible || []).join('; ')}` : `cobertura ${cob} no válida para (a)` };
   }
   calc.b = evaluarB(k.b, torm, Number(doc.cn?.valor_4d), arcDoc);
-  // (c): eventos de esta cuenca; sin criterios de aceptación adoptados nunca se cumple.
+  // (c): eventos de esta cuenca con los criterios de aceptación de la decisión 44.
   {
-    const cs = c31.cuenca_sha256;
-    const n = (eventos.eventos || []).filter((e) => cs && e.cuenca_sha256 === cs).length;
-    if (k.c.criterios_aceptacion !== null) {
-      throw new CNError('CN_JSON_INVALIDO', `${ruta}: (c) con criterios de aceptación adoptados sin implementación`);
+    const ka = k.c.criterios_aceptacion;
+    if (!ka || ka.decision !== 44) {
+      throw new CNError('CN_JSON_DESACTUALIZADO', `${ruta}: HF_CN_CONDICIONES_D31 sin los criterios de aceptación de (c) de la decisión 44`);
     }
-    calc.c = { estado: 'pendiente', motivo: n ? `pendiente: ${n} eventos registrados, pero los criterios de aceptación no están adoptados` : MOTIVO_C_SIN_EVENTOS };
+    const cs = c31.cuenca_sha256;
+    calc.c = evaluarC(ka, (eventos.eventos || []).filter((e) => cs && e.cuenca_sha256 === cs), calc.b, torm);
   }
   calc.d = evaluarD(k.d, reg.d, pomca, calc.b, torm, ruta);
   const faltantes = [];
@@ -399,4 +519,5 @@ function registroOrigen(sel, { cnEfectivo, retencion }) {
 module.exports = {
   CNError, resolverCN, cargarCnJson, registroOrigen, dirDatosGobernados, sha256Archivo,
   OPCIONES, REGLA_DOBLE_CONTEO, PRODUCTO_CN, TABLAS_REQUERIDAS, evaluarB, trTxt,
+  evaluarC, evaluarAceptacionC, tStudent,
 };

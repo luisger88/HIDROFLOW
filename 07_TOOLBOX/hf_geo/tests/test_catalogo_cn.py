@@ -214,7 +214,7 @@ def test_catalogo_invalido_se_rechaza(cat, tmp_path, mutar, mensaje):
 
 @pytest.mark.parametrize("fid, componente, rol, estado, admisible", [
     ("cobertura_amva_2022_2023", "cobertura", "principal", "pendiente", False),
-    ("cobertura_ideam_clc_2024", "cobertura", "respaldo", "pendiente", False),
+    ("cobertura_ideam_clc_2024", "cobertura", "respaldo", "solicitada", False),     # R4-C3-9
     ("cobertura_esri_io_lulc_2024", "cobertura", "contraste", "pendiente", False),
     ("cobertura_siata_lclu_2019_2026", "cobertura", "contraste", "admisible_con_condiciones", True),
     ("cobertura_sinchi_2023_amazonia", "cobertura", "descartada", "descartada", False),
@@ -272,6 +272,35 @@ def test_decision_19_respaldo_clc_2024(fuentes):
         cc.fuente(fuentes, "cobertura_ideam_clc_2020")
     assert any(c["decision"] == "19" for c in fuentes["cambios"])
     assert "2024" in fuentes["admisibilidad"]["combinada"] and "CLC 2020" not in fuentes["admisibilidad"]["combinada"]
+
+
+def test_c3_9_ideam_2024_solicitada_con_radicado(fuentes):
+    """R4-C3-9: la cobertura IDEAM 2024 pasa a 'solicitada' con el radicado IDEAM; no se registra el PIN de consulta
+    y la admisibilidad no cambia (sigue faltando documento, CRS y SHA-256)."""
+    assert fuentes["version"] == "1.4"
+    f = cc.fuente(fuentes, "cobertura_ideam_clc_2024")
+    assert f["estado"] == "solicitada" and f["admisible"] is False
+    assert f["ficha_catalogo"]["uuid"] == "65d97271-149f-4b75-a5d0-34f86cb7518a"
+    s = f["solicitud"]
+    assert (s["entidad"], s["radicado"], s["fecha"]) == ("IDEAM", "20269910199724", "2026-12-09")
+    assert not {k.lower() for k in s} & set(cc.CAMPOS_SOLICITUD_PROHIBIDOS)
+    texto = json.dumps(fuentes, ensure_ascii=False).lower()
+    assert '"pin' not in texto                                         # ningún campo de PIN en el manifiesto
+    assert any(c["version"] == "1.4" and "20269910199724" in c["cambio"] for c in fuentes["cambios"])
+
+
+@pytest.mark.parametrize("cambio,mensaje", [
+    (lambda f: f.pop("solicitud"), "exige solicitud"),
+    (lambda f: f["solicitud"].update(radicado=""), "exige solicitud"),
+    (lambda f: f["solicitud"].update(fecha="09/12/2026"), "no es AAAA-MM-DD"),
+    (lambda f: f["solicitud"].update(pin_consulta="1234"), "credenciales de consulta"),
+    (lambda f: f.update(estado="pendiente"), "debe ser 'solicitada'"),
+])
+def test_c3_9_solicitada_validada(fuentes, cambio, mensaje):
+    d = copy.deepcopy(fuentes)
+    cambio(cc.fuente(d, "cobertura_ideam_clc_2024"))
+    with pytest.raises(cc.FuentesCNError, match=mensaje):
+        cc.validar_fuentes(d)
 
 
 def test_sinchi_descartada_fuera_del_dominio(fuentes):

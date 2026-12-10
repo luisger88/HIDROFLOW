@@ -4,9 +4,11 @@ Archivo gobernado 07_TOOLBOX/datos_gobernados/HF_EVENTOS_QP_OBSERVADOS.json (con
 se asocia a una cuenca de HidroFlow por el SHA-256 de su cuenca.geojson (`cuenca_sha256`). Hoy no hay eventos.
 SIATA está permitido para validar eventos (OT-0022 a OT-0030), no para justificar caudales de diseño.
 
-Los criterios de aceptación de la validación (número de eventos, métrica de Qp y umbrales) NO están adoptados:
-la propuesta está en docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.8. Mientras no se adopten, (c) no puede
-cumplirse aunque haya eventos.
+Los criterios de aceptación de la validación están en HF_CN_CONDICIONES_D31.json v2.1 (decisión 44, R4-C3-9) y
+los aplica hf_geo.condiciones_d31.evaluar_c. Además del esquema de abajo, la decisión 44 exige a cada evento la
+banda de la curva nivel-caudal (qp_observado_min/max_milesimas_m3s), la simulación del motor con lluvia observada
+y ARC antecedente calculada (simulacion) y, si no se separa por 2·Tc, el retorno a flujo base (separacion).
+Diagnóstico de datos SIATA de R4-C3-9: hoy no hay caudal ni curva nivel-caudal publicados (§7.10).
 
 Uso: python -m hf_geo.eventos_observados
 """

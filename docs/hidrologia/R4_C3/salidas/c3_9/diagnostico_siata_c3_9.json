@@ -1,0 +1,878 @@
+{
+ "unidad": "R4-C3-9",
+ "fecha": "2026-12-09",
+ "fuente": "Repositorio de Datos SIATA (Dataverse, https://datos.siata.gov.co), consultado por su API pública el 2026-12-09",
+ "metadatos_red": {
+  "Estaciones_nivel.tab": {
+   "datafile_id": 86734,
+   "sha256": "d38c5a67ebc613a1ab809f67e3702528050ca749eaa9ea86571272f5cc67ad8b"
+  },
+  "Estaciones_pluviometro.tab": {
+   "datafile_id": 86733,
+   "sha256": "f006e22051655c0cc6db61f04674be90929f70731bb6cad600e32496cc7d673d"
+  },
+  "Estaciones_velocidad.tab": {
+   "datafile_id": 86735,
+   "sha256": "7ee225e864e3647ead4939ad2fd8256ab100c8e6ea386feb75d3d5c4deecc84b"
+  },
+  "Generalidades_Nivel.pdf": {
+   "datafile_id": 75421,
+   "sha256": "d4450415784c794eca9ab1874c9e0d99728d18432aa0fd8efc056420ea6f03dc",
+   "codigo": "P-GAA-SIATA-110 v01"
+  },
+  "Generalidades_Pluviometros.pdf": {
+   "datafile_id": 78214,
+   "sha256": "28342e3ea6460e897d29208f0c1b5033298bd7d111a9b5f59b00d418181a6731"
+  },
+  "Generalidades_VelocidadSuperficialCauces.pdf": {
+   "datafile_id": 2216,
+   "sha256": "9c52f71596d58c7e73f014af7c111f6e3262b9ec532b02db4c903386368e4e77",
+   "codigo": "P-GAA-SIATA-109 v01"
+  }
+ },
+ "variables_publicadas": {
+  "nivel": "cm, 1 min, 'dato procesado' = distancia sensor-fondo menos distancia sensor-lámina; columna calidad (1/2 confiable; 151, 15xx, 251, 25xx dudosa)",
+  "velocidad": "m/s, 1 min, 'dato crudo' de velocidad superficial Doppler; 999 = faltante",
+  "pluviometro": "mm, 1 min desde 2012 (5 min 2010-2012), dos sensores por punto",
+  "caudal": "no publicado; búsqueda 'caudal', 'curva', 'aforo', 'sección', 'batimetría', 'topografía', 'transversal', 'calibración' en conjuntos y archivos: 0 resultados",
+  "radar": "no descargable en el repositorio: 'radar' solo devuelve estaciones situadas en el cerro del radar (pluviómetro 578, disdrómetro 417, meteorológicas 542 y 751)",
+  "rezago": "los datos llegan hasta dos meses antes del mes actual (último mes publicado: 2026-06)"
+ },
+ "metodo_area_drenada": "Diagnóstico, no gobernado: DEM Copernicus GLO-30 (00_BASE, solo lectura) reproyectado a EPSG:32618 a 30 m, breach + D8 (WhiteboxTools); área = celdas × 900 m² en la celda de mayor acumulación a ≤ 60 m de la estación. Control: en el punto de cierre da 50,68 / 5,02 / 35,04 km² frente a 50,67 / 5,02 / 35,12 de C3",
+ "cuencas": {
+  "IGUANA": {
+   "nombre": "La Iguana",
+   "cuenca_sha256": "61e290d6ca6b27071d4a107c7ce6f498adb4107382ae21162a1223101eccf43e",
+   "area_km2": 50.6718,
+   "tc_min": 96.3,
+   "estaciones_nivel": [
+    {
+     "codigo": 754,
+     "nombre": "Q. La Iguana - Los Colores",
+     "lat": 6.265248,
+     "lon": -75.587415,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 50.348,
+     "fraccion_area_cuenca_pct": 99.4,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/Q4BTUM"
+      ],
+      "primer_mes": "2024-12",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 19
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 238,
+     "nombre": "Q. La Iguana - El Pesebre",
+     "lat": 6.276224,
+     "lon": -75.605383,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 42.146,
+     "fraccion_area_cuenca_pct": 83.2,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/CARUO6"
+      ],
+      "primer_mes": "2017-09",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 106
+     },
+     "velocidad": {
+      "doi": [
+       "doi:10.83041/0FUUL9"
+      ],
+      "primer_mes": "2019-10",
+      "ultimo_mes": "2026-03",
+      "meses_publicados": 78
+     },
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 479,
+     "nombre": "Quebrada La Iguaná - San Cristobal",
+     "lat": 6.276719,
+     "lon": -75.638392,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 30.239,
+     "fraccion_area_cuenca_pct": 59.7,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/SYHFVX"
+      ],
+      "primer_mes": "2020-12",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 67
+     },
+     "velocidad": {
+      "doi": [
+       "doi:10.83041/YXNXU7"
+      ],
+      "primer_mes": "2026-03",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 4
+     },
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 474,
+     "nombre": "Q. La Iguana - El Uvito",
+     "lat": 6.291416,
+     "lon": -75.648783,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 13.782,
+     "fraccion_area_cuenca_pct": 27.2,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/BLJ1GP"
+      ],
+      "primer_mes": "2024-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 30
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 723,
+     "nombre": "Q. La Iguana - Av. Regional",
+     "lat": 6.2595,
+     "lon": -75.5752,
+     "dentro_de_la_cuenca": false,
+     "area_drenada_km2": 51.147,
+     "fraccion_area_cuenca_pct": 100.9,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/IZT1S4"
+      ],
+      "primer_mes": "2024-07",
+      "ultimo_mes": "2024-07",
+      "meses_publicados": 1
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    }
+   ],
+   "pluviometros": [
+    {
+     "codigo": 10,
+     "nombre": "Escuela Rural El Boqueron",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1034.3,
+     "registro": {
+      "doi": [
+       "doi:10.83041/LKPXFG"
+      ],
+      "primer_mes": "2014-07",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 144
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 11,
+     "nombre": "Escuela Rural Fabio Zuluaga",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1164.0,
+     "registro": {
+      "doi": [
+       "doi:10.83041/JSJDBU"
+      ],
+      "primer_mes": "2014-03",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 148
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 20,
+     "nombre": "Fundacion Hogares Claret",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1167.7,
+     "registro": {
+      "doi": [
+       "doi:10.83041/UMP8OZ"
+      ],
+      "primer_mes": "2014-07",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 144
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 21,
+     "nombre": "Escuela Rural San Jose de la Montana",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1561.4,
+     "registro": {
+      "doi": [
+       "doi:10.83041/ZHOPKX"
+      ],
+      "primer_mes": "2014-07",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 144
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 456,
+     "nombre": "Arenys de Mar - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 422.7,
+     "registro": {
+      "doi": [
+       "doi:10.83041/MDOJJS"
+      ],
+      "primer_mes": "2020-07",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 72
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 612,
+     "nombre": "Vereda Naranjal - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1333.6,
+     "registro": {
+      "doi": [
+       "doi:10.83041/DZO6HD"
+      ],
+      "primer_mes": "2022-06",
+      "ultimo_mes": "2025-07",
+      "meses_publicados": 38
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 765,
+     "nombre": "Vereda Los Patios - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 2003.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/L0TZCM"
+      ],
+      "primer_mes": "2025-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 18
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 767,
+     "nombre": "Vereda Pedregal Alto - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1946.1,
+     "registro": {
+      "doi": [
+       "doi:10.83041/PTIPVL"
+      ],
+      "primer_mes": "2025-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 18
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 798,
+     "nombre": "La Palma - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1072.7,
+     "registro": {
+      "doi": [
+       "doi:10.83041/TUCISU"
+      ],
+      "primer_mes": "2025-02",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 16
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 23,
+     "nombre": "Instituto Jorge Robledo",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 492.7,
+     "registro": {
+      "doi": [
+       "doi:10.83041/5VJ15G"
+      ],
+      "primer_mes": "2013-09",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 154
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 60,
+     "nombre": "Torre SIATA",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 146.8,
+     "registro": {
+      "doi": [
+       "doi:10.83041/LX2KLR"
+      ],
+      "primer_mes": "2012-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 165
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 769,
+     "nombre": "I.E Rodrigo Arenas - Pluviometro",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 398.6,
+     "registro": null,
+     "resolucion_min": 1
+    }
+   ]
+  },
+  "V1": {
+   "nombre": "V1 (Q. La Presidenta)",
+   "cuenca_sha256": "b4707a1f07fc98377cfa10b0620787bd820dde3c53f35991cdc2c551bc301d34",
+   "area_km2": 5.0202,
+   "tc_min": 40.6,
+   "estaciones_nivel": [
+    {
+     "codigo": 333,
+     "nombre": "Q. La Presidenta - Vizcaya",
+     "lat": 6.20774,
+     "lon": -75.56356,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 4.901,
+     "fraccion_area_cuenca_pct": 97.6,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/PS1ILX"
+      ],
+      "primer_mes": "2018-09",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 94
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 187,
+     "nombre": "Q. La Sanin - Las Palmas",
+     "lat": 6.203,
+     "lon": -75.5461,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 2.455,
+     "fraccion_area_cuenca_pct": 48.9,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/0H1NDK"
+      ],
+      "primer_mes": "2017-06",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 104
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 101,
+     "nombre": "Q. La Presidenta -  Parque Lineal La Presidenta",
+     "lat": 6.20779,
+     "lon": -75.56938,
+     "dentro_de_la_cuenca": false,
+     "area_drenada_km2": 7.177,
+     "fraccion_area_cuenca_pct": 143.0,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/JEO98W"
+      ],
+      "primer_mes": "2013-12",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 151
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    }
+   ],
+   "pluviometros": [
+    {
+     "codigo": 189,
+     "nombre": "Q. La Sanin - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 185.9,
+     "registro": {
+      "doi": [
+       "doi:10.83041/OXSLVM"
+      ],
+      "primer_mes": "2018-08",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 90
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 41,
+     "nombre": "Comisaria El Poblado",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 129.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/8E02OC"
+      ],
+      "primer_mes": "2011-12",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 152
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 578,
+     "nombre": "Santa Elena Radar - Pluviometro",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 0.9,
+     "registro": null,
+     "resolucion_min": 1
+    }
+   ]
+  },
+  "V2": {
+   "nombre": "V2 (Q. Santa Elena)",
+   "cuenca_sha256": "26ccc5f5c35d8a5c8bc134c726984a9d85547fcc72fa3f4246634c243993a043",
+   "area_km2": 35.1171,
+   "tc_min": 78.99,
+   "estaciones_nivel": [
+    {
+     "codigo": 859,
+     "nombre": "Quebrada Santa Elena - La Estrechura",
+     "lat": 6.2365,
+     "lon": -75.5423,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 32.852,
+     "fraccion_area_cuenca_pct": 93.5,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/RMG1Z6"
+      ],
+      "primer_mes": "2026-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 6
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 858,
+     "nombre": "Quebrada Santa Elena - La Paz",
+     "lat": 6.2329,
+     "lon": -75.5391,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 31.784,
+     "fraccion_area_cuenca_pct": 90.5,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/PGRQXU"
+      ],
+      "primer_mes": "2026-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 6
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 804,
+     "nombre": "Q. Santa Elena - Las Estancias",
+     "lat": 6.2318,
+     "lon": -75.5358,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 25.765,
+     "fraccion_area_cuenca_pct": 73.4,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/IPBIRY"
+      ],
+      "primer_mes": "2025-04",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 15
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 402,
+     "nombre": "Q. Santa Elena - 8 de Marzo",
+     "lat": 6.230167,
+     "lon": -75.529722,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 23.389,
+     "fraccion_area_cuenca_pct": 66.6,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/FETQUP"
+      ],
+      "primer_mes": "2019-10",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 81
+     },
+     "velocidad": {
+      "doi": [
+       "doi:10.83041/SRDH2J"
+      ],
+      "primer_mes": "2020-05",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 74
+     },
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 404,
+     "nombre": "Q. Santa Elena - Km11",
+     "lat": 6.212111,
+     "lon": -75.502083,
+     "dentro_de_la_cuenca": true,
+     "area_drenada_km2": 6.719,
+     "fraccion_area_cuenca_pct": 19.1,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/ZZJ5VR"
+      ],
+      "primer_mes": "2019-10",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 81
+     },
+     "velocidad": null,
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    },
+    {
+     "codigo": 182,
+     "nombre": "Quebrada Santa Elena",
+     "lat": 6.243174,
+     "lon": -75.553866,
+     "dentro_de_la_cuenca": false,
+     "area_drenada_km2": 37.482,
+     "fraccion_area_cuenca_pct": 106.7,
+     "nivel": {
+      "doi": [
+       "doi:10.83041/VLT4JM"
+      ],
+      "primer_mes": "2016-11",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 116
+     },
+     "velocidad": {
+      "doi": [
+       "doi:10.83041/F8ZHCZ"
+      ],
+      "primer_mes": "2024-02",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 29
+     },
+     "resolucion_min": 1,
+     "caudal_publicado": false,
+     "curva_nivel_caudal": false,
+     "seccion_documentada": false
+    }
+   ],
+   "pluviometros": [
+    {
+     "codigo": 5,
+     "nombre": "I.E Santa Elena",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 725.1,
+     "registro": {
+      "doi": [
+       "doi:10.83041/BQCMJU"
+      ],
+      "primer_mes": "2013-09",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 154
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 26,
+     "nombre": "Escuela Rural El Plan",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1012.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/3FSOS1"
+      ],
+      "primer_mes": "2013-09",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 154
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 44,
+     "nombre": "I.E Villa Turbay",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1399.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/UD0KUH"
+      ],
+      "primer_mes": "2013-08",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 155
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 289,
+     "nombre": "Seminario Redemptoris - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 811.0,
+     "registro": {
+      "doi": [
+       "doi:10.83041/SYJZLV"
+      ],
+      "primer_mes": "2018-03",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 100
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 551,
+     "nombre": "Villatina - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 749.1,
+     "registro": {
+      "doi": [
+       "doi:10.83041/TGXZQQ"
+      ],
+      "primer_mes": "2021-09",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 58
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 619,
+     "nombre": "Cabana Musical - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 206.6,
+     "registro": {
+      "doi": [
+       "doi:10.83041/PCBO0B"
+      ],
+      "primer_mes": "2022-06",
+      "ultimo_mes": "2026-01",
+      "meses_publicados": 39
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 759,
+     "nombre": "El Noral Via Santa Elena - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 552.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/BKUWXB"
+      ],
+      "primer_mes": "2024-12",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 19
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 763,
+     "nombre": "Villatina La Torre - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 961.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/6XO4JM"
+      ],
+      "primer_mes": "2025-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 18
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 775,
+     "nombre": "Vereda El Mazo - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 223.1,
+     "registro": {
+      "doi": [
+       "doi:10.83041/KGZ3II"
+      ],
+      "primer_mes": "2025-02",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 17
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 816,
+     "nombre": "La Cascada - Santa Elena - Pluviometro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1667.4,
+     "registro": {
+      "doi": [
+       "doi:10.83041/FWVXHZ"
+      ],
+      "primer_mes": "2025-05",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 14
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 862,
+     "nombre": "Villa Sierra - Pluviómetro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1262.4,
+     "registro": {
+      "doi": [
+       "doi:10.83041/FGUVGZ"
+      ],
+      "primer_mes": "2026-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 6
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 863,
+     "nombre": "Acueducto Multiveredal Santa Elena - Pluviómetro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 1015.5,
+     "registro": {
+      "doi": [
+       "doi:10.83041/HBKCOI"
+      ],
+      "primer_mes": "2026-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 6
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 867,
+     "nombre": "Sol de Oriente - Pluviómetro",
+     "dentro_de_la_cuenca": true,
+     "distancia_borde_m": 448.7,
+     "registro": {
+      "doi": [
+       "doi:10.83041/VUE1WA"
+      ],
+      "primer_mes": "2026-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 6
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 42,
+     "nombre": "Escuela Rural Piedras Gordas",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 19.6,
+     "registro": null,
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 129,
+     "nombre": "Colegio Divino Salvador",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 12.1,
+     "registro": {
+      "doi": [
+       "doi:10.83041/TVEIT7"
+      ],
+      "primer_mes": "2015-04",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 135
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 184,
+     "nombre": "Miraflores",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 70.8,
+     "registro": {
+      "doi": [
+       "doi:10.83041/XKPEBU"
+      ],
+      "primer_mes": "2016-01",
+      "ultimo_mes": "2026-06",
+      "meses_publicados": 115
+     },
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 499,
+     "nombre": "El Pacifico - Pluviometro",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 201.7,
+     "registro": null,
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 578,
+     "nombre": "Santa Elena Radar - Pluviometro",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 449.7,
+     "registro": null,
+     "resolucion_min": 1
+    },
+    {
+     "codigo": 762,
+     "nombre": "Altos de La Torre - Pluviometro",
+     "dentro_de_la_cuenca": false,
+     "distancia_borde_m": 265.0,
+     "registro": null,
+     "resolucion_min": 1
+    }
+   ]
+  }
+ }
+}

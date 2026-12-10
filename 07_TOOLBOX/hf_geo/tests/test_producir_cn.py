@@ -290,7 +290,7 @@ def test_d31_d_sin_correspondencia_demostrada(tmp_path, tabla, cat, mapeo, fuent
 
 
 def test_d31_admisible_solo_si_las_cuatro_cuentan(tmp_path, tabla, cat, mapeo, fuentes, monkeypatch):
-    monkeypatch.setattr(cd, "evaluar_c", lambda k, e, s: ("cumplida", "", {}))
+    monkeypatch.setattr(cd, "evaluar_c", lambda *a: ("cumplida", "", {}))
     _ejecutar(tmp_path, "o", tabla, cat, mapeo, _fuentes_a(fuentes), tormenta=_tormenta(tmp_path))
     cn = _leer(tmp_path, "o")
     assert cn["estado"] == "admisible" and cn["motivo_estado"] == [] and cn["condiciones_d31"]["faltantes"] == []

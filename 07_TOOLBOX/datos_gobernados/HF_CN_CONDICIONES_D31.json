@@ -1,8 +1,8 @@
 {
   "identificador": "HF_CN_CONDICIONES_D31",
-  "version": "2.0",
-  "unidad": "R4-C3-7",
-  "fecha": "2026-12-07",
+  "version": "2.1",
+  "unidad": "R4-C3-7; revisión R4-C3-9 (decisión 44)",
+  "fecha": "2026-12-09",
   "decision": {
     "numero": 31,
     "fecha": "2026-12-07",
@@ -91,8 +91,92 @@
         "archivo_eventos": "HF_EVENTOS_QP_OBSERVADOS.json",
         "clave_cuenca": "cuenca_sha256",
         "uso_siata": "SIATA está permitido para validar eventos (OT-0022 a OT-0030), no para justificar caudales de diseño",
-        "criterios_aceptacion": null,
-        "criterios_aceptacion_estado": "no adoptados: propuesta en docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.8 (R4-C3-7), pendiente de decisión de Ingeniería BIAR"
+        "criterios_aceptacion": {
+          "decision": 44,
+          "eventos_min": 5,
+          "eventos_min_sobre_q_umbral": 2,
+          "tr_umbral": "2.33",
+          "arc_umbral": "II",
+          "q_umbral": "Qp de diseño de la evidencia de (b) para tr_umbral y arc_umbral (Q2,33 de diseño, ARC II)",
+          "separacion": {
+            "factor_tc": 2,
+            "alternativa": "flujo_base",
+            "tc": "duracion_min de la evidencia de (b): D de diseño = Tc (decisiones 34 y 41)",
+            "regla": "En orden de inicio, un evento es independiente si empieza al menos factor_tc·Tc después del fin del último evento contado, o si declara separacion.criterio 'flujo_base' con q_inicio_milesimas_m3s ≤ q_base_previo_milesimas_m3s (el hidrograma volvió al flujo base). Los no independientes no cuentan"
+          },
+          "simulacion": {
+            "lluvia_origen": "observada",
+            "arc_origen": "calculada",
+            "regla": "Cada evento se simula con el motor con la lluvia observada del evento (no con la tormenta de diseño) y con la ARC antecedente calculada (no supuesta). La salida del motor se registra en el evento con su archivo y SHA-256"
+          },
+          "metrica": "Error relativo del pico por evento: eᵢ = (Qsim − Qobs)/Qobs, con Qobs central de la curva nivel-caudal",
+          "sesgo_max_pct": 25,
+          "nivel_confianza_pct": 90,
+          "ic_debe_contener_cero": true,
+          "error_evento_max_pct": 30,
+          "fraccion_min_eventos": {
+            "numerador": 2,
+            "denominador": 3
+          },
+          "incertidumbre_curva": {
+            "nivel_banda_pct": 90,
+            "banda": "qp_observado_min_milesimas_m3s y qp_observado_max_milesimas_m3s de cada evento: intervalo del 90 % del caudal pico según la curva nivel-caudal",
+            "regla_error_evento": "peor_caso_banda",
+            "regla_error_evento_texto": "El evento cumple |eᵢ| ≤ error_evento_max_pct solo si lo cumple con Qobs en los dos extremos de la banda",
+            "regla_sesgo": "cuadratura_sistematica",
+            "regla_sesgo_texto": "IC del sesgo medio = ē ± √[(t·s/√n)² + ū²], con t de Student de n−1 grados de libertad y ū el semiancho medio de la banda expresado en eᵢ. La incertidumbre de la curva es sistemática (misma curva en todos los eventos) y no se reduce con n"
+          },
+          "t_student_milesimas": {
+            "probabilidad": "0.95",
+            "gl_1_a_30": [
+              6314,
+              2920,
+              2353,
+              2132,
+              2015,
+              1943,
+              1895,
+              1860,
+              1833,
+              1812,
+              1796,
+              1782,
+              1771,
+              1761,
+              1753,
+              1746,
+              1740,
+              1734,
+              1729,
+              1725,
+              1721,
+              1717,
+              1714,
+              1711,
+              1708,
+              1706,
+              1703,
+              1701,
+              1699,
+              1697
+            ],
+            "gl_mayor_30": "cornish_fisher",
+            "fuente": "Cuantiles t(0,95; gl) de la distribución t de Student (tabla estándar, tres decimales); para gl > 30, expansión de Cornish-Fisher alrededor de z(0,95) = 1,644854"
+          },
+          "campos_evento": {
+            "qp_observado_min_milesimas_m3s": "entero > 0, ≤ qp_observado_milesimas_m3s",
+            "qp_observado_max_milesimas_m3s": "entero ≥ qp_observado_milesimas_m3s",
+            "simulacion": "{qp_simulado_milesimas_m3s (entero ≥ 0), lluvia_origen 'observada', arc_origen 'calculada', arc_antecedente I | II | III, archivo, sha256}",
+            "separacion": "opcional: {criterio 'flujo_base', q_inicio_milesimas_m3s, q_base_previo_milesimas_m3s}"
+          },
+          "base": [
+            "ASCE Task Committee (1993), Criteria for evaluation of watershed models, J. Irrig. Drain. Eng. 119(3): eventos independientes de calibración y verificación",
+            "Hjelmfelt (1991), J. Irrig. Drain. Eng. 117(5), y Hawkins (1993), J. Irrig. Drain. Eng. 119(2): dispersión del CN inferido con pocas muestras",
+            "Moriasi et al. (2007), Trans. ASABE 50(3), y Moriasi et al. (2015), Trans. ASABE 58(6): PBIAS de caudal ±25 % satisfactorio",
+            "Bennett et al. (2013), Environ. Model. Softw. 40; McCuen et al. (2006), J. Hydrol. Eng. 11(6): varias métricas con su incertidumbre y muestras pequeñas",
+            "Los mínimos de eventos y los umbrales son decisión de ingeniería (decisión 44), no cifras de esas fuentes"
+          ]
+        }
       },
       "cuenta_como_cumplida": [
         "cumplida"
@@ -142,7 +226,21 @@
       "fecha": "2026-12-07",
       "decision": "32",
       "cambio": "Solo criterios y versiones: se quitan estado, evidencia, fecha y aceptacion_no_disponible de (b)-(d). (b) por la evidencia de tormenta_diseno.json (decisiones 37 y 41); (c) por HF_EVENTOS_QP_OBSERVADOS.json (sin criterios de aceptación adoptados); (d) por correspondencia espacial con las subcuencas del POMCA y HF_POMCA_CAUDALES_MAX; 'no_disponible_demostrado' cuenta como cumplida para (d)"
+    },
+    {
+      "version": "2.1",
+      "unidad": "R4-C3-9",
+      "fecha": "2026-12-09",
+      "decision": "44",
+      "cambio": "(c): criterios de aceptación adoptados y versionados (decisión 44): ≥ 5 eventos independientes por cuenca (2·Tc o retorno a flujo base), ≥ 2 con Qp ≥ Q2,33 de diseño, simulación del motor con lluvia observada y ARC antecedente calculada, |sesgo medio| ≤ 25 % con IC 90 % que contenga 0, ≥ 2/3 de eventos con |error| ≤ 30 %; la banda de la curva nivel-caudal entra en el error. El estado de (c) lo calculan hf_geo.condiciones_d31 y proxy/cn_origen.cjs"
     }
   ],
-  "sha256_contenido": "d33cc2799aefb42c54318cf8ee3318fc451654891a83ede01c91f38a36a14062"
+  "sha256_contenido": "f6babc8186b658f9548a88459fc3fc4932c9062e0f09dfbf42b71b0da97438d4",
+  "decision_44": {
+    "numero": 44,
+    "fecha": "2026-12-09",
+    "responsable": "Ingeniería BIAR",
+    "regla": "Criterios de aceptación de la condición (c): se registran como criterios versionados; el motor calcula el resultado, nadie lo declara",
+    "documento": "docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.1 (decisión 44) y §7.10"
+  }
 }
