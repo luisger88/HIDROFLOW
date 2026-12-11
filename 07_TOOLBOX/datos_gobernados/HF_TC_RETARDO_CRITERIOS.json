@@ -1,0 +1,264 @@
+{
+  "identificador": "HF_TC_RETARDO_CRITERIOS",
+  "version": "1.1",
+  "unidad": "R4-TC-1",
+  "fecha": "2026-12-11",
+  "decision": {
+    "numero": 42,
+    "texto": "Tc que define D: promedio de los 7 métodos, PROVISIONAL hasta una unidad de Tc",
+    "documento": "docs/hidrologia/R4_C4_DIAGNOSTICO.md §8.4 (fila 42) y docs/hidrologia/R4_C3_DIAGNOSTICO_CN.md §7.11"
+  },
+  "fijados_antes_de_resultados": {
+    "declaracion": "Todos los umbrales de este archivo se fijaron antes de descargar las series de nivel y lluvia. Al fijarlos solo se habían leído los metadatos de red de SIATA y las fichas técnicas P-GAA-SIATA-107 y P-GAA-SIATA-110. Cambiar un umbral exige una versión nueva de este archivo y recalcular todo; los resultados con una versión anterior se conservan como historia.",
+    "series_leidas_al_fijar": 0,
+    "aclaraciones_posteriores": [
+      {
+        "version": "1.1",
+        "fecha": "2026-12-11",
+        "responsable": "Ingeniería BIAR",
+        "texto": "Aclaración de ambigüedades detectadas después de la v1.0, al resolver las pruebas: (1) qué parte de los minutos de borde entra en el núcleo; (2) los nombres de los estados de la regla común; (3) sobre qué serie (suavizada, mediana móvil centrada de 5 min) se miden el pico, su tiempo y la subida. Ningún umbral cambia. La definición del núcleo se eligió por su sentido físico (masa entre el 10 % y el 90 %), no por el ajuste a los datos ni por lo que hacía el código. Los resultados con la v1.0 se conservan en docs/hidrologia/R4_TC/salidas/historia_v1_0/."
+      }
+    ]
+  },
+  "supuestos": [
+    {
+      "id": "S1",
+      "texto": "La relación nivel-caudal en cada estación es monótona: el tiempo del pico de nivel es el del pico de caudal. No se usa caudal."
+    },
+    {
+      "id": "S2",
+      "texto": "Sin remanso ni histéresis en la estación. Se revisa por estación (distancia y desnivel hasta el cauce receptor en el DEM); las estructuras (coberturas, puentes) no se ven en el DEM y quedan por verificar en sitio o con SIATA."
+    },
+    {
+      "id": "S3",
+      "texto": "Nivel y lluvia de SIATA están en la misma hora local; fecha_hora marca el FIN del minuto (error máximo ±1 min en tL, declarado)."
+    },
+    {
+      "id": "S4",
+      "texto": "tL = 0,6·Tc (NEH-630 cap. 15, citado en cap. 16 ec. 16A-9, p. 16A-2; el cap. 15 no está en disco)."
+    },
+    {
+      "id": "S5",
+      "texto": "tL observado se mide desde el centroide de la lluvia TOTAL del núcleo, no de la lluvia efectiva (no observable). Sesgo esperado: tL observado por exceso, porque la abstracción inicial quita lluvia del principio. Se cuantifica con la sensibilidad de abajo, no se corrige."
+    }
+  ],
+  "estaciones": [
+    {
+      "codigo": 333,
+      "cuenca_diseno": "V1"
+    },
+    {
+      "codigo": 238,
+      "cuenca_diseno": "IGUANA"
+    },
+    {
+      "codigo": 754,
+      "cuenca_diseno": "IGUANA"
+    },
+    {
+      "codigo": 182,
+      "cuenca_diseno": "V2"
+    }
+  ],
+  "control_calidad": {
+    "calendario": "1 registro por minuto: días del mes × 1440. Minuto sin registro = faltante. Marca repetida con valores iguales: se conserva uno; con valores distintos: el minuto es faltante. Marca fuera del mes del archivo: se descarta. Todo va a la bitácora con su cuenta.",
+    "nivel": {
+      "calidad_confiable": [
+        1,
+        2
+      ],
+      "faltante": "valor -999, no numérico, negativo o calidad distinta de 1 y 2"
+    },
+    "lluvia": {
+      "faltante_valor": -999,
+      "sensores_validos_por_calidad": {
+        "1": [
+          "p1",
+          "p2"
+        ],
+        "2": [
+          "p1",
+          "p2"
+        ],
+        "1511": [
+          "p2"
+        ],
+        "2511": [
+          "p2"
+        ],
+        "15110": [
+          "p2"
+        ],
+        "25110": [
+          "p2"
+        ],
+        "1512": [
+          "p1"
+        ],
+        "2512": [
+          "p1"
+        ],
+        "15120": [
+          "p1"
+        ],
+        "25120": [
+          "p1"
+        ],
+        "151": [],
+        "251": [],
+        "1510": [],
+        "2510": []
+      },
+      "calidad_no_listada": "faltante (bitácora)",
+      "combinacion": "promedio de los sensores válidos del minuto (valor ≥ 0 y distinto de -999); sin sensor válido el minuto es faltante"
+    },
+    "imputacion": "ninguna: un minuto faltante nunca se toma como 0"
+  },
+  "lluvia_areal": {
+    "ponderacion": "Thiessen sobre los pluviómetros dentro de la cuenca de la estación, recortado a la cuenca (EPSG:32618)",
+    "red_de_referencia": "pluviómetros dentro de la cuenca con archivo publicado en el mes del evento",
+    "por_evento": "Thiessen recalculado solo con los pluviómetros que cumplen la cobertura del evento",
+    "fraccion_peso_minima_milesimas": 750,
+    "regla_fraccion": "la suma de pesos (Thiessen de la red de referencia) de los pluviómetros usados debe ser ≥ 0,750",
+    "deteccion": "para detectar tormentas candidatas se usa, minuto a minuto, el Thiessen de los pluviómetros con dato válido en ese minuto"
+  },
+  "tc_de_separacion": {
+    "regla": "máximo de los métodos de Tc del motor en la cuenca de la estación",
+    "motivo": "no depende del método que se quiere evaluar y es el más conservador para separar eventos"
+  },
+  "tormenta": {
+    "tiempo_seco_entre_tormentas_min": 60,
+    "lluvia_areal_minima_centesimas_mm": 500,
+    "ventana_previa_min_minima": 360,
+    "ventana_previa_factor_tc": 2,
+    "regla_ventana_previa": "max(360 min, 2·Tc de separación) antes del inicio de la tormenta",
+    "lluvia_previa_maxima_centesimas_mm": 30,
+    "regla_aislada": "lluvia areal en la ventana previa ≤ 0,30 mm ('nula': por debajo de dos basculadas)"
+  },
+  "respuesta": {
+    "ventana": "desde el inicio de la tormenta hasta su fin + 1·Tc de separación",
+    "otra_lluvia_maxima_centesimas_mm": 30,
+    "regla_otra_lluvia": "lluvia areal entre el fin de la tormenta y el fin de la ventana ≤ 0,30 mm",
+    "linea_base": "mediana del nivel en los 30 min anteriores al inicio de la tormenta",
+    "linea_base_min": 30,
+    "suavizado": "mediana móvil centrada de 5 min (solo minutos válidos; con menos de 3 válidos, sin valor)",
+    "suavizado_min": 5,
+    "subida_minima_mm": 50,
+    "prominencia_relativa_milesimas": 200,
+    "regla_un_pico": "exactamente un máximo local en la ventana con prominencia ≥ 0,200·(pico − línea base)",
+    "margen_final_min": 10,
+    "regla_margen": "el pico no puede caer en los últimos 10 min de la ventana (respuesta truncada)",
+    "tiempo_pico": "primer minuto en que la serie suavizada alcanza su máximo",
+    "serie_del_pico": "El pico de nivel, su tiempo y la subida se miden sobre la serie SUAVIZADA, no sobre la cruda. Método de suavizado: mediana móvil CENTRADA (no causal) de 5 min: el valor suavizado del minuto t es la mediana de los valores válidos de los minutos t−2, t−1, t, t+1 y t+2; con menos de 3 válidos el minuto queda sin valor suavizado. Pico = máximo de la serie suavizada en la ventana de respuesta; tiempo_pico = primer minuto en que la serie suavizada alcanza ese máximo; subida = pico suavizado − línea base, y la línea base es la mediana del nivel CRUDO en los 30 min anteriores al inicio de la tormenta. La regla_un_pico cuenta los máximos locales sobre la misma serie suavizada, omitiendo (sin rellenar) los minutos sin valor suavizado. La cobertura de ±10 min alrededor del pico (cobertura.regla_nivel) se exige sobre el nivel crudo"
+  },
+  "cobertura": {
+    "pluviometro_tormenta_milesimas": 1000,
+    "pluviometro_ventana_previa_milesimas": 950,
+    "nivel_ventana_milesimas": 950,
+    "nivel_alrededor_pico_min": 10,
+    "regla_nivel": "≥ 95 % de minutos válidos desde 30 min antes de la tormenta hasta el fin de la ventana y 100 % en ±10 min del pico"
+  },
+  "separacion": {
+    "factor_tc": 2,
+    "regla": "en orden de inicio, un evento cuenta si su tormenta empieza ≥ 2·Tc de separación después del fin de la tormenta del último evento contado"
+  },
+  "metrica": {
+    "nucleo_inicio_milesimas": 100,
+    "nucleo_fin_milesimas": 900,
+    "regla_nucleo": "masa de lluvia areal entre el 10 % y el 90 % de la acumulada de la tormenta. Con la convención S3 (fecha_hora = fin del minuto), el minuto i lleva la lluvia del tramo (A(i−1), A(i)] de la acumulada A; su peso en el núcleo es la parte de ese tramo dentro de [0,10·P; 0,90·P]: w(i) = max(0; min(A(i); 0,90·P) − max(A(i−1); 0,10·P)). En un minuto de borde entra solo la fracción de su lluvia dentro del rango; la suma de pesos es 0,80·P",
+    "centroide": "media de los tiempos de los minutos (fecha_hora, S3) ponderada por su peso w(i) en el núcleo",
+    "tl_observado": "tiempo del pico de nivel − centroide del núcleo",
+    "tl_no_positivo": "evento rechazado con motivo (no se corrige)",
+    "ejemplos_nucleo": [
+      {
+        "lluvia_por_minuto_decimas_mm": [
+          0,
+          10,
+          20,
+          40,
+          20,
+          10,
+          0
+        ],
+        "pesos_decimas_mm": [
+          0,
+          0,
+          20,
+          40,
+          20,
+          0,
+          0
+        ],
+        "nota": "acumulada 0,1,3,7,9,10 mm: umbrales 1 y 9 caen en el límite de un minuto; núcleo = minutos 2..4"
+      },
+      {
+        "lluvia_por_minuto_decimas_mm": [
+          20,
+          20,
+          20,
+          20,
+          20
+        ],
+        "pesos_decimas_mm": [
+          10,
+          20,
+          20,
+          20,
+          10
+        ],
+        "nota": "acumulada 2,4,6,8,10 mm: umbrales 1 y 9 caen a mitad del minuto 0 y del 4; entra la mitad de cada uno"
+      }
+    ]
+  },
+  "sensibilidad_sesgo": {
+    "variantes": [
+      "centroide de toda la tormenta",
+      "centroide de la lluvia por encima de Ia = 0,05·S",
+      "centroide de la lluvia por encima de Ia = 0,20·S"
+    ],
+    "cn_arc_ii_diezmilesimas": {
+      "IGUANA": 691476,
+      "V1": 673863,
+      "V2": 681101
+    },
+    "cn_fuente": "CN de C3 por cuenca de diseño (R4_C3_DIAGNOSTICO_CN.md §7.8); solo para la sensibilidad",
+    "uso": "informativo: no entra en la regla de compatibilidad"
+  },
+  "estadistica": {
+    "estadistico": "mediana de tL observado por estación",
+    "intervalo": "IC del 90 % de la mediana, libre de distribución (estadísticos de orden, binomial(n; 0,5)): el par simétrico (k, n+1−k) con k máximo tal que P(k ≤ B ≤ n−k) ≥ 0,90",
+    "confianza_milesimas": 900,
+    "n_minimo": 8
+  },
+  "compatibilidad": {
+    "candidatos": "cada método de Tc del motor con valor y el promedio actual (decisión 42)",
+    "regla_metodo": "un candidato es compatible en una estación si 0,6·Tc_candidato está dentro del IC 90 % de la mediana de tL observado",
+    "coeficiente": "k = tL observado / (0,6·Tc_candidato): mediana e IC 90 % (los extremos del IC divididos por 0,6·Tc_candidato)",
+    "estacion_admisible": "n ≥ n_minimo y al menos 2 pluviómetros dentro de su cuenca",
+    "cuenca_diseno_admisible": "al menos una estación admisible; un candidato es compatible en la cuenca si lo es en todas sus estaciones admisibles (238 y 754 están anidadas: son la misma cuenca de diseño, no dos)",
+    "regla_comun": "con ≥ 2 cuencas de diseño admisibles: (i) candidatos compatibles en todas; (ii) para cada candidato, intersección de los IC de k de todas las estaciones admisibles; no vacía → intervalo común de k",
+    "sin_datos": "con menos de 2 cuencas de diseño admisibles el estado es 'insuficiente', con cuántas hay y por qué las demás no son admisibles",
+    "nadie_declara_ganador": "el motor calcula compatibilidad; la adopción para la decisión 42 la hace el responsable",
+    "estados_regla_comun": {
+      "regla_comun_encontrada": "al menos un candidato (método, o método con coeficiente común) compatible en todas las cuencas admisibles",
+      "sin_regla_comun_incompatible": "al menos 2 cuencas admisibles y ningún candidato compatible en todas (ni con coeficiente común)",
+      "insuficiente": "menos de 2 cuencas admisibles; se indica cuántas hay y por qué las demás no son admisibles"
+    },
+    "estado_lo_calcula": "el motor; nunca se declara"
+  },
+  "cambios": [
+    {
+      "version": "1.0",
+      "unidad": "R4-TC-1",
+      "fecha": "2026-12-09",
+      "cambio": "Creación, antes de descargar series"
+    },
+    {
+      "version": "1.1",
+      "unidad": "R4-TC-1",
+      "fecha": "2026-12-11",
+      "cambio": "Aclaración: núcleo por masa continua y lista cerrada de estados de la regla común. Aclaración (respuesta.serie_del_pico): el pico, su tiempo y la subida se miden sobre la serie suavizada con mediana móvil centrada de 5 min (t−2..t+2), tal como lo hace el código. Umbrales sin cambio"
+    }
+  ],
+  "sha256_contenido": "0ff2cfae1c75c1d1a86c26f791e3442140ebfd08c5560d56ef656a0d2b27becc"
+}

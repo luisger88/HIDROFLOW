@@ -1,0 +1,147 @@
+{
+  "identificador": "HF_TC_RETARDO_COMPARACION_V1_0_V1_1",
+  "oficial": "v1_1",
+  "eventos_v1_0_sha256_contenido": "66e2a7488dc230ab5c05152f867cd99caa8afebcf8c3dab581db34ff4b928214",
+  "eventos_v1_1_sha256_contenido": "c764de5a2eace656aed4f9179b21a13293c619186efdd1a79f51687005cf65cf",
+  "criterios_vigentes_sha256_contenido": "0ff2cfae1c75c1d1a86c26f791e3442140ebfd08c5560d56ef656a0d2b27becc",
+  "estaciones": [
+    {
+      "codigo": 333,
+      "cuenca_diseno": "V1",
+      "v1_0": {
+        "n": 183,
+        "mediana_min": 22.4,
+        "ic90_min": [
+          19.7,
+          24.7
+        ],
+        "compatibles": [
+          "Promedio de métodos (decisión 42, provisional)"
+        ]
+      },
+      "v1_1": {
+        "n": 183,
+        "mediana_min": 22.3,
+        "ic90_min": [
+          19.8,
+          24.7
+        ],
+        "compatibles": [
+          "Promedio de métodos (decisión 42, provisional)"
+        ]
+      },
+      "cambia_compatibilidad": false
+    },
+    {
+      "codigo": 238,
+      "cuenca_diseno": "IGUANA",
+      "v1_0": {
+        "n": 197,
+        "mediana_min": 82.5,
+        "ic90_min": [
+          76,
+          88.2
+        ],
+        "compatibles": []
+      },
+      "v1_1": {
+        "n": 197,
+        "mediana_min": 82.4,
+        "ic90_min": [
+          75.9,
+          88.1
+        ],
+        "compatibles": []
+      },
+      "cambia_compatibilidad": false
+    },
+    {
+      "codigo": 754,
+      "cuenca_diseno": "IGUANA",
+      "v1_0": {
+        "n": 21,
+        "mediana_min": 74.7,
+        "ic90_min": [
+          50.7,
+          96
+        ],
+        "compatibles": [
+          "Giandotti (1990)",
+          "Johnstone y Cross (1949)",
+          "Promedio de métodos (decisión 42, provisional)"
+        ]
+      },
+      "v1_1": {
+        "n": 21,
+        "mediana_min": 74.5,
+        "ic90_min": [
+          49.5,
+          95.8
+        ],
+        "compatibles": [
+          "Giandotti (1990)",
+          "Johnstone y Cross (1949)",
+          "Promedio de métodos (decisión 42, provisional)"
+        ]
+      },
+      "cambia_compatibilidad": false
+    },
+    {
+      "codigo": 182,
+      "cuenca_diseno": "V2",
+      "v1_0": {
+        "n": 159,
+        "mediana_min": 24.3,
+        "ic90_min": [
+          20.4,
+          27.8
+        ],
+        "compatibles": [
+          "Bransby-Williams",
+          "Pérez-Monteagudo (1985)"
+        ]
+      },
+      "v1_1": {
+        "n": 160,
+        "mediana_min": 23.95,
+        "ic90_min": [
+          20.7,
+          27.8
+        ],
+        "compatibles": [
+          "Bransby-Williams",
+          "Pérez-Monteagudo (1985)"
+        ]
+      },
+      "cambia_compatibilidad": false
+    }
+  ],
+  "por_cuenca_diseno": [
+    {
+      "cuenca_diseno": "IGUANA",
+      "v1_0": [],
+      "v1_1": []
+    },
+    {
+      "cuenca_diseno": "V1",
+      "v1_0": null,
+      "v1_1": null
+    },
+    {
+      "cuenca_diseno": "V2",
+      "v1_0": [
+        "Bransby-Williams",
+        "Pérez-Monteagudo (1985)"
+      ],
+      "v1_1": [
+        "Bransby-Williams",
+        "Pérez-Monteagudo (1985)"
+      ]
+    }
+  ],
+  "regla_comun": {
+    "v1_0": "sin_regla_comun_incompatible",
+    "v1_1": "sin_regla_comun_incompatible"
+  },
+  "cambia_alguna_conclusion": false
+}

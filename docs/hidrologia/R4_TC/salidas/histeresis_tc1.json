@@ -1,0 +1,60 @@
+{
+  "metodo": "Jones: Q = Qn(h)·√(1 + ḣ/(S0·c)), Qn ∝ h^(5/3); Δ = t_pico_nivel − t_pico_Q",
+  "celeridad_m_s": 1.0,
+  "eventos_sha256_contenido": "c764de5a2eace656aed4f9179b21a13293c619186efdd1a79f51687005cf65cf",
+  "estructuras_locales": {
+    "estado": "pendiente_sin_fuente",
+    "motivo": "Overpass (OpenStreetMap) devolvió 502 en overpass-api.de y error en overpass.kumi.systems (un intento en cada uno, sin reintento). Coberturas, vertederos y puentes no se ven en el DEM",
+    "fuente_alternativa": "ficha de sitio de SIATA (solicitud.datos@siata.gov.co) de 333, 238, 754 y 182"
+  },
+  "estaciones": {
+    "333": {
+      "S0_m_m": 0.0383,
+      "n_eventos": 183,
+      "delta_min": {
+        "mediana": 0.0,
+        "p95": 0.0,
+        "maximo": 4
+      },
+      "correccion_maxima_de_Q_mediana_pct": 0.68,
+      "tl_mediano_min": 22.3,
+      "delta_mediano_sobre_tl_pct": 0.0
+    },
+    "238": {
+      "S0_m_m": 0.0254,
+      "n_eventos": 197,
+      "delta_min": {
+        "mediana": 0.0,
+        "p95": 1.0,
+        "maximo": 3
+      },
+      "correccion_maxima_de_Q_mediana_pct": 0.81,
+      "tl_mediano_min": 82.4,
+      "delta_mediano_sobre_tl_pct": 0.0
+    },
+    "754": {
+      "S0_m_m": 0.0155,
+      "n_eventos": 21,
+      "delta_min": {
+        "mediana": 0.0,
+        "p95": 0.0,
+        "maximo": 1
+      },
+      "correccion_maxima_de_Q_mediana_pct": 4.21,
+      "tl_mediano_min": 74.5,
+      "delta_mediano_sobre_tl_pct": 0.0
+    },
+    "182": {
+      "S0_m_m": 0.0173,
+      "n_eventos": 160,
+      "delta_min": {
+        "mediana": 0.0,
+        "p95": 2.0,
+        "maximo": 29
+      },
+      "correccion_maxima_de_Q_mediana_pct": 3.26,
+      "tl_mediano_min": 23.95,
+      "delta_mediano_sobre_tl_pct": 0.0
+    }
+  }
+}

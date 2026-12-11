@@ -1,0 +1,38 @@
+{
+  "criterio": "primera celda aguas abajo con acumulación ≥ 5× la de la estación (D8, DEM GLO-30)",
+  "estructuras": "no detectables con el DEM: por verificar en sitio o con SIATA",
+  "estaciones": {
+    "182": {
+      "resultado": "confluencia",
+      "acumulacion_estacion_celdas": 41737,
+      "acumulacion_receptor_celdas": 467095,
+      "distancia_m": 3511.6,
+      "desnivel_m": 60.9,
+      "pendiente_media_m_m": 0.0173
+    },
+    "238": {
+      "resultado": "confluencia",
+      "acumulacion_estacion_celdas": 46834,
+      "acumulacion_receptor_celdas": 524251,
+      "distancia_m": 4433.5,
+      "desnivel_m": 112.7,
+      "pendiente_media_m_m": 0.0254
+    },
+    "333": {
+      "resultado": "confluencia",
+      "acumulacion_estacion_celdas": 5459,
+      "acumulacion_receptor_celdas": 336465,
+      "distancia_m": 2235.8,
+      "desnivel_m": 85.6,
+      "pendiente_media_m_m": 0.0383
+    },
+    "754": {
+      "resultado": "confluencia",
+      "acumulacion_estacion_celdas": 55961,
+      "acumulacion_receptor_celdas": 524251,
+      "distancia_m": 1731.0,
+      "desnivel_m": 26.8,
+      "pendiente_media_m_m": 0.0155
+    }
+  }
+}

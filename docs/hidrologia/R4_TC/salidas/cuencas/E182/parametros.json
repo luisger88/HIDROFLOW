@@ -1,0 +1,32 @@
+{
+  "hf_geo_version": "1.0.0",
+  "fuente_cauce_principal": "trazado_d8_flowdir (sin longest_flowpath)",
+  "cuenca": {
+    "area_km2": 37.5633,
+    "perimetro_km": 30.5532,
+    "longitud_cuenca_km": 8.73,
+    "ancho_cuenca_km": 8.07,
+    "kc": 1.4063,
+    "f_forma": 0.4929,
+    "n_pixeles": 41737
+  },
+  "cauce_principal": {
+    "lcp_km": 12.88,
+    "pendiente_cauce_m_m": 0.08948,
+    "cota_max_cauce_msnm": 2674.4,
+    "cota_min_cauce_msnm": 1521.9,
+    "dh_cauce_m": 1152.5,
+    "n_pixeles_cauce": 374
+  },
+  "relieve": {
+    "hmax_msnm": 2804.7,
+    "hmin_msnm": 1521.9,
+    "hmed_msnm": 2271.5,
+    "dh_msnm": 1282.9
+  },
+  "red_hidrografica": {
+    "dd_km_km2": 0.8506,
+    "umbral_acumulacion_celdas": 500,
+    "n_pixeles_streams_cuenca": 1065
+  }
+}

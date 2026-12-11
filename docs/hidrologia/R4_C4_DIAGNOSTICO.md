@@ -408,6 +408,8 @@ Sensibilidad ARC (Q2,33 / Q100; CN efectivo entre paréntesis):
 | 41 | Alcance de la sensibilidad ARC que da por cumplida (b) | En cada corrida, con la D y el Δt de diseño y los 6 Tr (ya está en `tormenta_diseno.json → arc.sensibilidad`). Con la decisión 32, el motor marca (b) cumplida cuando ese bloque existe y su fuente de conversión verifica el dato gobernado |
 | 42 | Tc que define D | Mantener el promedio de los 7 métodos hasta que una unidad de Tc defina la regla de adopción (competencia por método y descarte de extremos). La Iguana va de 38,9 a 226,1 min: conviene que esa unidad vaya antes de la línea base R4 |
 
+> **Nota sobre la fila 42 (R4-TC-1, 2026-12-11).** El Tc del motor se contrastó con el retardo observado lluvia → nivel en 4 estaciones SIATA (criterios `HF_TC_RETARDO_CRITERIOS` v1.1, eventos `HF_EVENTOS_RETARDO_TC` v1.1). Estado de la regla común calculado por el motor: **`sin_regla_comun_incompatible`** (La Iguana sin candidatos compatibles en 238; V2 compatible con Bransby-Williams y Pérez-Monteagudo; V1 no admisible). El promedio sigue **provisional**; la adopción es del responsable. Detalle en `R4_C3_DIAGNOSTICO_CN.md` §7.11 y reproducción en `R4_TC/README.md`.
+
 **Pendiente sin número.** La antigua 35 de §6 (ARC con `--cn` manual y `--impermeable`: convertir solo la parte permeable o el CN compuesto) no quedó en la renumeración. R4-C4-1 conserva lo actual (parte permeable, y el 15 % impermeable sigue en 98). Con CN 88 / 15 %: ARC I 78,5 frente a 77,0 si se convierte el compuesto 89,5; ARC III 95,5 frente a 96,0. Propuesta: mantener lo actual, porque la superficie impermeable no cambia con la humedad antecedente.
 
 ### 8.5 Estado del repositorio (R4-C4-1)

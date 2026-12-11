@@ -1,0 +1,502 @@
+{
+  "identificador": "HF_TC_RETARDO_COMPATIBILIDAD",
+  "criterios": {
+    "version": "1.1",
+    "sha256_contenido": "0ff2cfae1c75c1d1a86c26f791e3442140ebfd08c5560d56ef656a0d2b27becc"
+  },
+  "eventos": {
+    "version": "1.1",
+    "sha256_contenido": "c764de5a2eace656aed4f9179b21a13293c619186efdd1a79f51687005cf65cf"
+  },
+  "por_estacion": [
+    {
+      "codigo": 333,
+      "cuenca_diseno": "V1",
+      "admisible": false,
+      "motivos_no_admisible": [
+        "1 pluviómetro en la cuenca (< 2)"
+      ],
+      "n": 183,
+      "candidatos": [
+        {
+          "metodo": "Témez (1978)",
+          "tc_milesimas_min": 92017,
+          "tl_candidato_centesimas_min": 5521,
+          "k_mediana_milesimas": 404,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            359,
+            447
+          ]
+        },
+        {
+          "metodo": "California Culverts (1942)",
+          "tc_milesimas_min": 26558,
+          "tl_candidato_centesimas_min": 1593,
+          "k_mediana_milesimas": 1399,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1243,
+            1550
+          ]
+        },
+        {
+          "metodo": "Giandotti (1990)",
+          "tc_milesimas_min": 41336,
+          "tl_candidato_centesimas_min": 2480,
+          "k_mediana_milesimas": 899,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            799,
+            995
+          ]
+        },
+        {
+          "metodo": "SCS-Ranser (1958)",
+          "tc_milesimas_min": 29072,
+          "tl_candidato_centesimas_min": 1744,
+          "k_mediana_milesimas": 1278,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1136,
+            1416
+          ]
+        },
+        {
+          "metodo": "Johnstone y Cross (1949)",
+          "tc_milesimas_min": 46829,
+          "tl_candidato_centesimas_min": 2810,
+          "k_mediana_milesimas": 794,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            705,
+            879
+          ]
+        },
+        {
+          "metodo": "Bransby-Williams",
+          "tc_milesimas_min": 14054,
+          "tl_candidato_centesimas_min": 843,
+          "k_mediana_milesimas": 2645,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            2349,
+            2929
+          ]
+        },
+        {
+          "metodo": "Pérez-Monteagudo (1985)",
+          "tc_milesimas_min": 20683,
+          "tl_candidato_centesimas_min": 1241,
+          "k_mediana_milesimas": 1797,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1596,
+            1990
+          ]
+        },
+        {
+          "metodo": "Promedio de métodos (decisión 42, provisional)",
+          "tc_milesimas_min": 38650,
+          "tl_candidato_centesimas_min": 2319,
+          "k_mediana_milesimas": 962,
+          "compatible": true,
+          "k_ic90_milesimas": [
+            854,
+            1065
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": 238,
+      "cuenca_diseno": "IGUANA",
+      "admisible": true,
+      "motivos_no_admisible": [],
+      "n": 197,
+      "candidatos": [
+        {
+          "metodo": "Témez (1978)",
+          "tc_milesimas_min": 184994,
+          "tl_candidato_centesimas_min": 11100,
+          "k_mediana_milesimas": 742,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            684,
+            793
+          ]
+        },
+        {
+          "metodo": "California Culverts (1942)",
+          "tc_milesimas_min": 61877,
+          "tl_candidato_centesimas_min": 3713,
+          "k_mediana_milesimas": 2219,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            2045,
+            2372
+          ]
+        },
+        {
+          "metodo": "Giandotti (1990)",
+          "tc_milesimas_min": 87302,
+          "tl_candidato_centesimas_min": 5238,
+          "k_mediana_milesimas": 1573,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1449,
+            1681
+          ]
+        },
+        {
+          "metodo": "SCS-Ranser (1958)",
+          "tc_milesimas_min": 63928,
+          "tl_candidato_centesimas_min": 3836,
+          "k_mediana_milesimas": 2148,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1979,
+            2296
+          ]
+        },
+        {
+          "metodo": "Johnstone y Cross (1949)",
+          "tc_milesimas_min": 84261,
+          "tl_candidato_centesimas_min": 5056,
+          "k_mediana_milesimas": 1630,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1502,
+            1742
+          ]
+        },
+        {
+          "metodo": "Bransby-Williams",
+          "tc_milesimas_min": 34915,
+          "tl_candidato_centesimas_min": 2095,
+          "k_mediana_milesimas": 3933,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            3624,
+            4205
+          ]
+        },
+        {
+          "metodo": "Pérez-Monteagudo (1985)",
+          "tc_milesimas_min": 41966,
+          "tl_candidato_centesimas_min": 2518,
+          "k_mediana_milesimas": 3272,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            3015,
+            3498
+          ]
+        },
+        {
+          "metodo": "Promedio de métodos (decisión 42, provisional)",
+          "tc_milesimas_min": 79892,
+          "tl_candidato_centesimas_min": 4794,
+          "k_mediana_milesimas": 1719,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1584,
+            1837
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": 754,
+      "cuenca_diseno": "IGUANA",
+      "admisible": true,
+      "motivos_no_admisible": [],
+      "n": 21,
+      "candidatos": [
+        {
+          "metodo": "Témez (1978)",
+          "tc_milesimas_min": 219992,
+          "tl_candidato_centesimas_min": 13200,
+          "k_mediana_milesimas": 564,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            376,
+            725
+          ]
+        },
+        {
+          "metodo": "California Culverts (1942)",
+          "tc_milesimas_min": 75994,
+          "tl_candidato_centesimas_min": 4560,
+          "k_mediana_milesimas": 1634,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1086,
+            2101
+          ]
+        },
+        {
+          "metodo": "Giandotti (1990)",
+          "tc_milesimas_min": 96932,
+          "tl_candidato_centesimas_min": 5816,
+          "k_mediana_milesimas": 1281,
+          "compatible": true,
+          "k_ic90_milesimas": [
+            852,
+            1647
+          ]
+        },
+        {
+          "metodo": "SCS-Ranser (1958)",
+          "tc_milesimas_min": 78116,
+          "tl_candidato_centesimas_min": 4687,
+          "k_mediana_milesimas": 1590,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1057,
+            2043
+          ]
+        },
+        {
+          "metodo": "Johnstone y Cross (1949)",
+          "tc_milesimas_min": 97839,
+          "tl_candidato_centesimas_min": 5870,
+          "k_mediana_milesimas": 1269,
+          "compatible": true,
+          "k_ic90_milesimas": [
+            844,
+            1631
+          ]
+        },
+        {
+          "metodo": "Bransby-Williams",
+          "tc_milesimas_min": 38565,
+          "tl_candidato_centesimas_min": 2314,
+          "k_mediana_milesimas": 3220,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            2140,
+            4140
+          ]
+        },
+        {
+          "metodo": "Pérez-Monteagudo (1985)",
+          "tc_milesimas_min": 50019,
+          "tl_candidato_centesimas_min": 3001,
+          "k_mediana_milesimas": 2482,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            1650,
+            3192
+          ]
+        },
+        {
+          "metodo": "Promedio de métodos (decisión 42, provisional)",
+          "tc_milesimas_min": 93922,
+          "tl_candidato_centesimas_min": 5635,
+          "k_mediana_milesimas": 1322,
+          "compatible": true,
+          "k_ic90_milesimas": [
+            879,
+            1699
+          ]
+        }
+      ]
+    },
+    {
+      "codigo": 182,
+      "cuenca_diseno": "V2",
+      "admisible": true,
+      "motivos_no_admisible": [],
+      "n": 160,
+      "candidatos": [
+        {
+          "metodo": "Témez (1978)",
+          "tc_milesimas_min": 192311,
+          "tl_candidato_centesimas_min": 11539,
+          "k_mediana_milesimas": 208,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            180,
+            240
+          ]
+        },
+        {
+          "metodo": "California Culverts (1942)",
+          "tc_milesimas_min": 65930,
+          "tl_candidato_centesimas_min": 3956,
+          "k_mediana_milesimas": 605,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            524,
+            702
+          ]
+        },
+        {
+          "metodo": "Giandotti (1990)",
+          "tc_milesimas_min": 91793,
+          "tl_candidato_centesimas_min": 5508,
+          "k_mediana_milesimas": 435,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            376,
+            504
+          ]
+        },
+        {
+          "metodo": "SCS-Ranser (1958)",
+          "tc_milesimas_min": 69839,
+          "tl_candidato_centesimas_min": 4190,
+          "k_mediana_milesimas": 572,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            494,
+            663
+          ]
+        },
+        {
+          "metodo": "Johnstone y Cross (1949)",
+          "tc_milesimas_min": 90002,
+          "tl_candidato_centesimas_min": 5400,
+          "k_mediana_milesimas": 444,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            384,
+            514
+          ]
+        },
+        {
+          "metodo": "Bransby-Williams",
+          "tc_milesimas_min": 35682,
+          "tl_candidato_centesimas_min": 2141,
+          "k_mediana_milesimas": 1119,
+          "compatible": true,
+          "k_ic90_milesimas": [
+            967,
+            1298
+          ]
+        },
+        {
+          "metodo": "Pérez-Monteagudo (1985)",
+          "tc_milesimas_min": 43648,
+          "tl_candidato_centesimas_min": 2619,
+          "k_mediana_milesimas": 915,
+          "compatible": true,
+          "k_ic90_milesimas": [
+            791,
+            1061
+          ]
+        },
+        {
+          "metodo": "Promedio de métodos (decisión 42, provisional)",
+          "tc_milesimas_min": 84172,
+          "tl_candidato_centesimas_min": 5050,
+          "k_mediana_milesimas": 474,
+          "compatible": false,
+          "k_ic90_milesimas": [
+            410,
+            550
+          ]
+        }
+      ]
+    }
+  ],
+  "por_cuenca_diseno": [
+    {
+      "cuenca_diseno": "IGUANA",
+      "estaciones": [
+        238,
+        754
+      ],
+      "estaciones_admisibles": [
+        238,
+        754
+      ],
+      "admisible": true,
+      "candidatos_compatibles": []
+    },
+    {
+      "cuenca_diseno": "V1",
+      "estaciones": [
+        333
+      ],
+      "estaciones_admisibles": [],
+      "admisible": false,
+      "candidatos_compatibles": null
+    },
+    {
+      "cuenca_diseno": "V2",
+      "estaciones": [
+        182
+      ],
+      "estaciones_admisibles": [
+        182
+      ],
+      "admisible": true,
+      "candidatos_compatibles": [
+        "Bransby-Williams",
+        "Pérez-Monteagudo (1985)"
+      ]
+    }
+  ],
+  "regla_comun": {
+    "estado": "sin_regla_comun_incompatible",
+    "cuencas_diseno_admisibles": [
+      "IGUANA",
+      "V2"
+    ],
+    "n_cuencas_admisibles": 2,
+    "minimo_cuencas": 2,
+    "no_admisibles": [
+      {
+        "cuenca_diseno": "V1",
+        "motivos": [
+          "333: 1 pluviómetro en la cuenca (< 2)"
+        ]
+      }
+    ],
+    "compatibles_en_todas": [],
+    "coeficiente_comun": [
+      {
+        "metodo": "Témez (1978)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "California Culverts (1942)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "Giandotti (1990)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "SCS-Ranser (1958)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "Johnstone y Cross (1949)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "Bransby-Williams",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "Pérez-Monteagudo (1985)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      },
+      {
+        "metodo": "Promedio de métodos (decisión 42, provisional)",
+        "interseccion_vacia": true,
+        "k_comun_milesimas": null
+      }
+    ]
+  },
+  "nota": "Cálculo de compatibilidad con reglas versionadas; la adopción para la decisión 42 la hace el responsable."
+}

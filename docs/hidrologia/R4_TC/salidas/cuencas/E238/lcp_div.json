@@ -1,0 +1,23 @@
+{
+  "caso": "E238",
+  "contraste_lcp_main_km": 12.34,
+  "contraste_lcp_main_n_celdas": 356,
+  "cota_max_camino_msnm": 3134.9,
+  "cota_min_camino_msnm": 1570.7,
+  "crs": "EPSG:32618",
+  "definicion": "HF_LCP_DIV_DEFINITION_001",
+  "identificador": "Lcp_div",
+  "mdt": "HF_MDT_OPERATIVO_001 (DEM_Copernicus_GLO30_Aburra.tif)",
+  "metodo": "camino hidraulico de mayor longitud (longest flow path, D8)",
+  "n_celdas_camino": 359,
+  "outlet_flowacc": 46834,
+  "outlet_row_col": [
+    1013,
+    907
+  ],
+  "reproducible": true,
+  "resolucion_m": 30.0,
+  "unidad": "km",
+  "valor_km": 12.5045,
+  "variable": "Lcp_div (longitud de cauce principal hasta divisoria)"
+}

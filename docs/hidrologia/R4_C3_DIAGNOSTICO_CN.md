@@ -1174,6 +1174,40 @@ Como el veredicto no lo permite, **no se creó la estructura de eventos ni se de
 - El PIN de consulta no se registra: el validador rechaza campos de credenciales en `solicitud`.
 - La admisibilidad no cambia (falta el documento fuente, el CRS y el SHA-256 de los archivos), así que (a) sigue pendiente.
 
+### 7.11 Resultado de R4-TC-1: Tc contrastado con el retardo observado lluvia → nivel (decisión 42, 2026-12-11)
+
+**Qué se hizo.** Sin caudal ni curva nivel-caudal (§7.10), el Tc del motor se contrasta con el **retardo observado** tL entre el centroide del núcleo de la lluvia areal y el pico de nivel en 4 estaciones SIATA, con tL = 0,6·Tc (supuesto S4, NEH-630). Reproducción y archivos: `docs/hidrologia/R4_TC/README.md`.
+
+**Criterios** (`07_TOOLBOX/datos_gobernados/HF_TC_RETARDO_CRITERIOS.json`):
+- **v1.0** fijada el 2026-12-10T04:00:51Z, antes de descargar series (`sha256_contenido 3d2fd1cb…6d08`, copia en `R4_TC/salidas/historia_v1_0/`).
+- **v1.1 vigente** (`sha256_contenido 0ff2cfae1c75c1d1a86c26f791e3442140ebfd08c5560d56ef656a0d2b27becc`). Aclara tres ambigüedades **sin cambiar umbrales** (lo comprueba `test_v1_1_solo_aclara_respecto_de_v1_0`):
+  1. **Núcleo por masa continua:** w(i) = max(0; min(A(i); 0,9·P) − max(A(i−1); 0,1·P)); el centroide es la media de `fecha_hora` ponderada por w.
+  2. **Lista cerrada de estados de la regla común:** `regla_comun_encontrada`, `sin_regla_comun_incompatible`, `insuficiente`. Los calcula el motor.
+  3. **Serie del pico** (`respuesta.serie_del_pico`, 2026-12-11): pico, tiempo del pico, subida y conteo de máximos se miden sobre la serie **suavizada con mediana móvil centrada (no causal) de 5 min** (t−2..t+2, con ≥ 3 válidos). Subida = pico suavizado − línea base (mediana del nivel crudo en los 30 min previos). Transcribe lo que ya hacía el código: la reconstrucción sale idéntica en tL, n, medianas e IC 90 %. La prueba `test_ventana_de_suavizado_texto_igual_al_codigo` comprueba que el texto y el código usan la misma ventana.
+- **Supuestos:** S1 nivel-caudal monótona; S2 sin remanso ni histéresis; S3 `fecha_hora` = fin del minuto; S4 tL = 0,6·Tc; S5 sesgo por usar la lluvia total.
+
+**Datos.** `D:\HidroFlow\01_DEM_HIDRO\SIATA_EVENTOS\` (excepción autorizada, ignorada por git): 1 969 archivos (2,8 GB), 0 errores, cada uno contra el MD5 del Dataverse; un `MANIFIESTO_SHA256.csv` por carpeta. Cuencas de estación con `hf_geo.cli delimitar` (`R4_TC/salidas/cuencas/`).
+
+**Eventos** (`HF_EVENTOS_RETARDO_TC.json` v1.1, `sha256_contenido c764de5a2eace656aed4f9179b21a13293c619186efdd1a79f51687005cf65cf`):
+
+| Estación (cuenca de diseño) | Área (km²) | Pluviómetros | Tc promedio del motor (min) | n · mediana tL · IC 90 % (min) | Compatibles |
+|---|---|---|---|---|---|
+| 333 (V1) | 4,91 | 1 | 38,65 | 183 · 22,30 · [19,80; 24,70] | Promedio (k = 0,962). **No admisible: 1 pluviómetro** |
+| 238 (La Iguana) | 42,15 | 8 | 79,89 | 197 · 82,40 · [75,90; 88,10] | ninguno (promedio k = 1,719 [1,584; 1,837]) |
+| 754 (La Iguana) | 50,36 | 9 | 93,92 | 21 · 74,50 · [49,50; 95,80] | Giandotti, Johnstone y Cross, Promedio |
+| 182 (V2) | 37,56 | 17 | 84,17 | 160 · 23,95 · [20,70; 27,80] | Bransby-Williams, Pérez-Monteagudo (promedio k = 0,474) |
+
+En 182 hay un evento (2020-10-23 22:15) con tL = +0,037 min, que se guarda como 0 décimas: los criterios solo rechazan tL ≤ 0 sin redondear.
+
+**Compatibilidad calculada por el motor** (`proxy/tc_retardo.cjs evaluar` → `R4_TC/salidas/compatibilidad_tc1.json`, con paridad Python-JS): La Iguana sin candidatos compatibles (238 no tiene ninguno); V2 con Bransby-Williams y Pérez-Monteagudo; V1 no admisible. **Regla común: `sin_regla_comun_incompatible`** (2 cuencas admisibles, intersección de k vacía en los 8 candidatos). Comparada con la v1.0 no cambia ninguna conclusión (`comparacion_v1_0_v1_1.json`). El promedio de la decisión 42 queda por encima del retardo observado en La Iguana-238 (k ≈ 1,7) y por debajo en V2 (k ≈ 0,47): ningún coeficiente único lo corrige. Nadie declara ganador: la adopción es del responsable.
+
+**Supuesto S2 (remanso e histéresis).**
+- **Receptor** (`remanso_tc1.json`): hasta el cauce receptor hay 85,6 m en 2 236 m (333), 112,7 m en 4 434 m (238), 26,8 m en 1 731 m (754) y 60,9 m en 3 512 m (182). Un remanso desde el río Medellín es poco plausible.
+- **Histéresis, cota de Jones** (`histeresis_tc1.json`; Q = Qn(h)·√(1 + ḣ/(S0·c)), Qn ∝ h^(5/3), c = 1 m/s, conservador): Δ = t_pico_nivel − t_pico_Q tiene **mediana 0 min en las 4 estaciones** (p95: 0 / 1 / 0 / 2 min en 333 / 238 / 754 / 182). La corrección máxima de Q, en mediana, es 0,7 % / 0,8 % / 4,2 % / 3,3 %. Máximo de Δ: 4 / 3 / 1 / **29** min; el de 29 min en 182 es un evento aislado y no mueve la mediana. La histéresis no cambia el resultado.
+- **Estructuras locales** (coberturas, vertederos, puentes): **`pendiente_sin_fuente`**. Overpass (OSM) falló en los dos servidores y no se reintentó. Fuente alternativa: ficha de sitio de SIATA (`solicitud.datos@siata.gov.co`) de 333, 238, 754 y 182; en 182 (tramo urbano) es lo más urgente.
+
+**Pruebas.** `hf_geo/tests/test_retardo_tc.py` (25) y `proxy/tests/tc_retardo_tc_1.test.cjs` (9, paridad incluida). Esperados calculados a mano desde la definición sellada.
+
 ---
 
 ## 8. Propuesta de unidades C3
