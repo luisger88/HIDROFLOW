@@ -39,6 +39,28 @@ La norma es el PDF con SHA-256 `f2d6f9e3428015ebc3b39b4181fcb2bcfbcc9c06edc34d05
 - fuentes: guía MADS de rondas 2018, Resolución 957, Decreto 2245, guía de modelación y radicado AMVA 020738;
 - traspaso: `docs/hidrologia/R4_C3/TRASPASO_NM_2.md`.
 
+## R4-PR-1 · El motor recibe el propósito de la obra
+
+`hf_hydro_cli.cjs --proposito <id>` (lista cerrada de `HF_MARCO_NORMATIVO_PROPOSITO`). Con él, `ContratoCuenca.json` lleva un bloque `marco_normativo`, que arma `proxy/marco_normativo.cjs`. Sin la opción, la salida no cambia (byte a byte).
+
+| Propósito | Qué agrega el motor |
+|---|---|
+| `ocupacion_cauce_natural` | Tr 100 exigido (OC-03), Tr 15 de la mancha (OC-04) y Tr 100 de referencia (OC-05), con Q15 y Q100. `no_establecido_en_fuentes` para captaciones y presas (OC-06), obras de protección (OC-07) y ocupación que no afecta la ronda (OC-02). Reglas que el motor no cumple, por remisión. Sensibilidad ARC III |
+| `acotamiento_ronda_hidrica` | Tr 15 (AR-T2 permite, AR-T5 exige) y al menos Tr 100 (AR-T4), con Q15 y Q100. AR-T3 sin Tr en las fuentes. Reglas que el motor no cumple: calibración (AR-C1), series ≥ 15 años (AR-I1, AR-I3), varias distribuciones con bondad de ajuste (AR-F1), entre otras. Sensibilidad ARC III (AR-M3) |
+| `alcantarillado_pluvial_epm` | `fuera_de_dominio_norma_epm` si A ≥ 80 ha; si no, `metodo_racional_no_implementado` (R03, R04). Sin caudales |
+
+Reglas del cálculo:
+- **Tr 15:** la IDF gobernada está tabulada por Tr. Su intensidad se interpola linealmente en la variable de Gumbel entre Tr 10 y Tr 25, y el caudal se marca `interpolado_idf`.
+- **ARC III:** es sensibilidad. Nunca reemplaza el caudal de diseño, que sigue con ARC II.
+- **Errores:** un propósito inválido da código 2; un dato gobernado alterado (marco o norma EPM), código 1.
+
+Resultado en La Iguaná: `R4_C3_DIAGNOSTICO_CN.md` §7.12. Traspaso: `docs/hidrologia/R4_C3/TRASPASO_PR_1.md`.
+
+```
+cd 01_APP/HIDROFLOW
+node --test proxy/tests/marco_normativo_pr_1.test.cjs
+```
+
 ## Uso
 
 ```

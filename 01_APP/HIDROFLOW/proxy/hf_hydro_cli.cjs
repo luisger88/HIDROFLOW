@@ -7,6 +7,13 @@
  *     (--estacion "SAN CRISTOBAL" | --pesos-idf pesos_idf.json)
  *     [--duracion-min D] [--dt Δt] [--dt-minimo Δt_min] [--hu neh630|legado] [--hietograma tabla|polinomio]
  *     [--contraste-iguana [--cuenca-sha256 SHA]]
+ *     [--proposito ocupacion_cauce_natural|acotamiento_ronda_hidrica|alcantarillado_pluvial_epm]
+ *
+ * R4-PR-1: --proposito (lista cerrada de HF_MARCO_NORMATIVO_PROPOSITO) agrega a ContratoCuenca el bloque
+ * marco_normativo (marco_normativo.cjs): Tr exigidos y permitidos con su cita, sus caudales (Tr 15 con la IDF
+ * interpolada en la variable de Gumbel entre 10 y 25), reglas que el motor no cumple, casos sin Tr de diseño
+ * en las fuentes y, para ocupación y ronda, sensibilidad ARC III (AR-M3) que no reemplaza el diseño (ARC II).
+ * Propósito inválido → código 2. Sin la opción, nada cambia.
  *
  * R4-C3-8 (decisiones 45 y 46): --contraste-iguana escribe contraste_caudales.json (percentil de cada Tr en la
  * nube de HF_CONTRASTE_IGUANA, aviso fuera del rango SCS-comparable, y caudal de diseño normativo = envolvente de
@@ -49,12 +56,19 @@ const { verificarTablaARC, ARCGobernadoError } = require('./arc_gobernado.cjs');
 const { verificarTablaHU, HUGobernadoError } = require('./hu_gobernado.cjs');
 const { verificarTablaDist, DistGobernadoError } = require('./dist_gobernado.cjs');
 const { evaluarContraste } = require('./contraste_iguana.cjs');
+// R4-PR-1: propósito de la obra y marco normativo gobernado (solo se usa con --proposito).
+const marcoNormativo = require('./marco_normativo.cjs');
+const { MarcoNormativoError } = marcoNormativo;
 
 // ═══════════════════════════════════════════════════════
 // IDF
 // ═══════════════════════════════════════════════════════
-/** Intensidad de una estación (mm/h). Tr fuera de tabla: interpolación log-log entre Tr vecinos. */
-function idfI(est, d_min, Tr) {
+/**
+ * Intensidad de una estación (mm/h). Tr fuera de tabla: interpolación log-log entre Tr vecinos; con
+ * interp = 'gumbel' (R4-PR-1, D1: solo para los Tr del marco normativo, p. ej. 15), lineal en la variable
+ * reducida de Gumbel y = −ln(−ln(1 − 1/T)) entre los Tr tabulados vecinos (10 y 25 para Tr 15).
+ */
+function idfI(est, d_min, Tr, interp = 'loglog') {
   const d_h = d_min / 60;
   const keys = Object.keys(est.params).map(Number).sort((a,b) => a - b);
   if (est.params[String(Tr)]) {
@@ -67,6 +81,7 @@ function idfI(est, d_min, Tr) {
   const {k: k1, n: n1, c: c1} = est.params[String(lo)];
   const {k: k2, n: n2, c: c2} = est.params[String(hi)];
   const I1 = k1 / Math.pow(c1 + d_h, n1), I2 = k2 / Math.pow(c2 + d_h, n2);
+  if (interp === 'gumbel') return marcoNormativo.interpolarGumbel(Tr, lo, I1, hi, I2);
   const f = (Math.log(Tr) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
   return I1 * Math.pow(I2 / I1, f);
 }
@@ -75,8 +90,8 @@ function idfI(est, d_min, Tr) {
  * C2: i(D,T) = Σ w_k · i_k(D,T). Cada estación se evalúa con su propia curva
  * (y su propia interpolación de Tr); nunca se promedian k-n-c.
  */
-function idfPonderada(componentes, d_min, Tr) {
-  return componentes.reduce((s, c) => s + c.peso * idfI(c.est, d_min, Tr), 0);
+function idfPonderada(componentes, d_min, Tr, interp) {
+  return componentes.reduce((s, c) => s + c.peso * idfI(c.est, d_min, Tr, interp), 0);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -86,8 +101,8 @@ function idfPonderada(componentes, d_min, Tr) {
 // Ecuación 2 del mismo documento, el polinomio que antes era distPolyQ1) sale de una sola implementación,
 // src/dominio/distEpmGtAs004.js. Antes la tabla estaba copiada aquí como DIST_TEMPORAL_Q1 (sin uso).
 // pAcumPct: T (%) → P acumulada (%).
-function calcHietograma(componentes, Tr, dur_h, dt_min, distType, pAcumPct) {
-  const Ptotal = idfPonderada(componentes, dur_h * 60, Tr) * dur_h;
+function calcHietograma(componentes, Tr, dur_h, dt_min, distType, pAcumPct, interp) {
+  const Ptotal = idfPonderada(componentes, dur_h * 60, Tr, interp) * dur_h;
   const steps = Math.round(dur_h * 60 / dt_min);
   const data = [];
   for (let i = 0; i <= steps; i++) {
@@ -198,9 +213,9 @@ function resolverMetodo(valor, opciones, nombre, porDefecto, origenDefecto) {
   return { id: v, origen: 'usuario' };
 }
 
-function calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo, metodos) {
+function calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo, metodos, interpIdf) {
   const mh = METODOS_HIETOGRAMA[metodos.hietograma];
-  const hiet = calcHietograma(componentes, Tr, durH, dtMin, mh.distType, metodos.modDist[mh.funcion]);
+  const hiet = calcHietograma(componentes, Tr, durH, dtMin, mh.distType, metodos.modDist[mh.funcion], interpIdf);
   const lluvEfect = engine.calcLluviaEfectiva(hiet, cnEfectivo);
   const hu = metodos.hu === 'legado' ? calcHUSCS(area, tcH, dtMin) : metodos.modHu.construirHUNeh630(area, tcH, dtMin);
   const hidro = calcHidroCompleto(lluvEfect, hu, dtMin);
@@ -301,6 +316,11 @@ async function main() {
   const selHu = resolverMetodo(getArg('hu', null), METODOS_HU, '--hu', 'neh630', 'por_defecto_decision_36');
   const selHiet = resolverMetodo(getArg('hietograma', null), METODOS_HIETOGRAMA, '--hietograma', 'tabla',
     'por_defecto_decision_38');
+  // ── Propósito de la obra (R4-PR-1): lista cerrada de HF_MARCO_NORMATIVO_PROPOSITO; sin --proposito no se
+  // carga el marco y la salida no cambia. Inválido → código 2; dato gobernado alterado → código 1.
+  const hayProposito = args.includes('--proposito');
+  const proposito = hayProposito ? marcoNormativo.resolverProposito(getArg('proposito', null)) : null;
+  const marcoCargado = hayProposito ? marcoNormativo.cargarMarco() : null;
 
   // ── IDF (R4-C2b-2): estación impuesta (w = 1) o pesos de Thiessen ──
   // Se resuelve antes de cualquier cálculo para fallar pronto.
@@ -423,6 +443,50 @@ async function main() {
     }
   }
 
+  // ── R4-PR-1: marco normativo según el propósito (solo con --proposito) ──
+  // D1: Tr del marco que no están en la tabla (15) con la IDF interpolada en la variable de Gumbel.
+  // D3: ARC III como sensibilidad (AR-M3) para ocupación y ronda; el caudal de diseño sigue con ARC II.
+  let bloqueMarco = null;
+  if (proposito) {
+    const peTotal = (lluv) => +(lluv.reduce((s, r) => s + (r.PeIncrem || 0), 0)).toFixed(2);
+    const caudalDiseno = (Tr) => {
+      const r = resumenHidrogramas.find(x => x.Tr === Tr);
+      if (r) return { Qp_m3s: r.Qp_m3s, Ptotal_mm: r.Ptotal_mm, Pe_total_mm: r.Pe_total_mm, idf: 'tabulado', fuente: 'hidrogramas.resumen' };
+      const par = marcoNormativo.TR_INTERPOLADOS[Tr];
+      if (!par) throw new MarcoNormativoError('DATO_INVALIDO', `Tr ${Tr} del marco sin regla de interpolación de la IDF`);
+      const { hiet, lluvEfect, hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnEfectivo, metodos, 'gumbel');
+      const dMin = durH * 60;
+      return {
+        Qp_m3s: hidro.Qpico, Tp_min: hidro.tPico, Vol_m3: hidro.volTotal,
+        Ptotal_mm: hiet.Ptotal, Pe_total_mm: peTotal(lluvEfect),
+        idf: 'interpolado_idf',
+        interpolacion_idf: {
+          metodo: 'lineal en la variable reducida de Gumbel, y = −ln(−ln(1 − 1/T)), sobre la intensidad de cada estación (R4-PR-1, D1)',
+          caso_idf: 'tabulada_por_tr (HF_IDF_RED_EPM_2024: k-n-c por Tr; la ecuación no incluye T)',
+          tr_inferior: par[0], tr_superior: par[1],
+          y_tr: +marcoNormativo.variableGumbel(Tr).toFixed(6),
+          y_inferior: +marcoNormativo.variableGumbel(par[0]).toFixed(6),
+          y_superior: +marcoNormativo.variableGumbel(par[1]).toFixed(6),
+          duracion_min: dMin,
+          intensidad_mm_h: +idfPonderada(componentes, dMin, Tr, 'gumbel').toFixed(6),
+          intensidad_inferior_mm_h: +idfPonderada(componentes, dMin, par[0]).toFixed(6),
+          intensidad_superior_mm_h: +idfPonderada(componentes, dMin, par[1]).toFixed(6),
+        },
+      };
+    };
+    const conArcIII = proposito === 'ocupacion_cauce_natural' || proposito === 'acotamiento_ronda_hidrica';
+    const cnArcIII = esC3
+      ? engine.calcCNdinamico({ amcActual: 'III', cnBase: cnBaseInput, origenCN: engine.ORIGEN_CN_C3 })
+      : engine.calcCNdinamico({ amcActual: 'III', porcentajeImpermeable: pctImpInput, cnBase: cnBaseInput });
+    const caudalArcIII = (Tr) => {
+      const { hidro } = calcularTr(engine, componentes, area, tcH, Tr, durH, dtMin, cnArcIII, metodos, 'gumbel');
+      return { Qp_m3s: hidro.Qpico, cn_efectivo: cnArcIII };
+    };
+    bloqueMarco = marcoNormativo.construirMarco({
+      proposito, cargado: marcoCargado, areaKm2: area, caudalDiseno, caudalArcIII: conArcIII ? caudalArcIII : null,
+    });
+  }
+
   // ── Construir ContratoCuenca ──
   const contrato = {
     version: '1.1.0',
@@ -499,6 +563,8 @@ async function main() {
         },
       } : {}),
     },
+    // R4-PR-1: solo con --proposito (sin él, el contrato conserva su estructura y su huella).
+    ...(bloqueMarco ? { marco_normativo: bloqueMarco } : {}),
   };
 
   // ── Escribir ──
@@ -676,6 +742,12 @@ async function main() {
   }
 
   console.log(`ContratoCuenca generado: ${salidaPath}`);
+  if (bloqueMarco) {
+    const qs = Array.isArray(bloqueMarco.caudales)
+      ? bloqueMarco.caudales.map(c => `Q${c.Tr}=${c.Qp_m3s.toFixed(2)} m3/s (${c.idf})`).join(' · ')
+      : `caudales ${bloqueMarco.caudales} (${bloqueMarco.dominio_epm.estado})`;
+    console.log(`  Marco normativo (R4-PR-1): propósito ${proposito} · ${qs}`);
+  }
   console.log(`  CN: ${cnBaseInput} → efectivo ${cnEfectivo} · origen ${cnSel.origen} (${cnSel.estado}`
     + `${cnSel.aceptado ? ', aceptado' : ''}) · AMC ${amcInput} (${cnSel.amcOrigen}) · %imp mezcla ${pctImpInput}`);
   console.log(`  Trazabilidad del CN: ${origenPath}`);
@@ -1169,6 +1241,10 @@ main().catch(e => {
   if (e instanceof DistGobernadoError) {
     console.error(`ERROR: DISTRIBUCION: ${e.message}`);
     process.exit(1);
+  }
+  if (e instanceof MarcoNormativoError) {
+    console.error(`ERROR: MARCO NORMATIVO: ${e.message}`);
+    process.exit(e.codigo === 'PROPOSITO_INVALIDO' ? 2 : 1);
   }
   console.error('Error:', e.message);
   process.exit(e instanceof EstacionIDFError ? 2 : 1);

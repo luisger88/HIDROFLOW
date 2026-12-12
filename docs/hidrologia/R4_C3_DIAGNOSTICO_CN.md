@@ -1208,6 +1208,41 @@ En 182 hay un evento (2020-10-23 22:15) con tL = +0,037 min, que se guarda como 
 
 **Pruebas.** `hf_geo/tests/test_retardo_tc.py` (25) y `proxy/tests/tc_retardo_tc_1.test.cjs` (9, paridad incluida). Esperados calculados a mano desde la definición sellada.
 
+### 7.12 Resultado de R4-PR-1: el motor recibe el propósito de la obra (2026-12-11)
+
+**Qué se hizo.** El motor tiene un argumento nuevo, `--proposito`, con la lista cerrada del dato gobernado `HF_MARCO_NORMATIVO_PROPOSITO` v1.0 (R4-NM-2): `ocupacion_cauce_natural`, `acotamiento_ronda_hidrica` y `alcantarillado_pluvial_epm`. Con él, `ContratoCuenca.json` lleva un bloque `marco_normativo` (`proxy/marco_normativo.cjs`). **Sin `--proposito` la salida es idéntica byte a byte**: el marco ni se lee. Detalle de archivos y verificación: `R4_C3/TRASPASO_PR_1.md`.
+
+**Decisiones aplicadas (D1-D5):**
+- **D1, Tr 15.** La IDF gobernada (`HF_IDF_RED_EPM_2024`) está **tabulada por Tr**: k-n-c para 2,33, 5, 10, 25, 50 y 100 años, y la ecuación `i = k/(c + d)^n` no incluye T. Por eso la intensidad de Tr 15 se interpola linealmente en la variable reducida de Gumbel, y = −ln(−ln(1 − 1/T)), entre Tr 10 y Tr 25, estación por estación, y el caudal se marca `"interpolado_idf"`. La interpolación log-log que ya tenía `idfI` para Tr fuera de tabla no cambia.
+- **D2, bloque `marco_normativo`.** Incluye:
+  - Tr exigidos, permitidos e informados, cada uno con su cita (regla, documento, numeral, página);
+  - los caudales de esos Tr (15 y 100) con ARC II;
+  - `tr_diseno_por_caso`, con `"no_establecido_en_fuentes"` donde las fuentes no dan un Tr (captaciones y presas, obras de protección, ocupación que no afecta la ronda, AR-T3). En esos casos se reportan Q15 y Q100 con la nota de que la elección es de la autoridad;
+  - `reglas_motor`: `no_cumple_motor` con su razón (AR-C1 calibración, AR-I1 e AR-I3 series de 15 años o más, AR-F1 varias distribuciones con bondad de ajuste, AR-I2, AR-M5, AR-T3 y, por remisión, OC-08, OC-09, OC-11 y OC-12), y `fuera_de_alcance_motor` para la hidráulica (AR-H1, H2, H4, H5 y OC-13).
+- **D3, ARC III.** El diseño sigue con ARC II. Para ocupación y ronda se agrega `sensibilidad_arc_iii` (regla AR-M3; en ocupación, por la remisión de OC-08) con `reemplaza_caudal_de_diseno: false` y la nota de que ARC III con la lluvia de Tr años corresponde a un período de retorno del caudal mayor que Tr.
+- **D4, norma EPM.** Con `alcantarillado_pluvial_epm`, A ≥ 80 ha da `fuera_de_dominio_norma_epm` (R04: Racional con A < 80 ha) y A < 80 ha da `metodo_racional_no_implementado`. No se calculan caudales.
+- **D5, paridad.** No aplica: la IDF y los hidrogramas solo se calculan en JS. `hf_geo` (Python) lee las salidas del motor, pero no evalúa la IDF.
+
+**La Iguaná** (CN 79,07 manual, %imp 0, SAN CRISTOBAL, D = Tc = 96,298 min):
+
+| Tr | IDF | i (mm/h) | P (mm) | Qp ARC II, diseño (m³/s) | Qp ARC III, sensibilidad (m³/s) |
+|---|---|---|---|---|---|
+| 10 | tabulada | 36,0906 | — | 136,62 | — |
+| 15 | `interpolado_idf` (Gumbel 10-25) | 38,0742 | 61,11 | **151,97** | 291,03 (CN 91) |
+| 25 | tabulada | 40,5327 | — | 171,61 | — |
+| 100 | tabulada | — | 75,57 | **226,92** | 391,33 (CN 91) |
+
+- La cuenca (5 067 ha) queda `fuera_de_dominio_norma_epm`.
+- **ARC III casi duplica el caudal** (×1,92 en Tr 15 y ×1,72 en Tr 100). El «escenario promedio más desfavorable» de AR-M3 pesa mucho y su lectura queda para decisión de ingeniería (MARCO_POR_PROPOSITO.md §5, punto 4).
+
+**Pruebas.** `proxy/tests/marco_normativo_pr_1.test.cjs` (13). Cubren:
+- Tr 15 calculado a mano para SAN CRISTOBAL;
+- las tres variantes y la corrida sin propósito, comparada byte a byte;
+- propósito inválido → código 2;
+- ARC III sin cambio del Q de diseño;
+- borde EPM a 79,99 ha y a 80 ha;
+- dato gobernado alterado → error (código 1).
+
 ---
 
 ## 8. Propuesta de unidades C3
