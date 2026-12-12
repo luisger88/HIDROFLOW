@@ -1,0 +1,1370 @@
+{
+  "identificador": "HF_REQUISITOS_NORMA_EPM",
+  "version": "1.0",
+  "unidad": "R4-NM-1",
+  "fecha": "2026-12-11",
+  "descripcion": "Requisitos de la norma EPM GD-AS002 sobre el caudal de diseño pluvial. Solo lectura de la norma; no cambia el motor. Brechas frente al motor: docs/hidrologia/R4_NM/BRECHAS_MOTOR_NORMA.md.",
+  "fuente": {
+    "documento": "Normas de Diseño de Sistemas de Alcantarillado de las Empresas Públicas de Medellín E.S.P.",
+    "codigo": "GD-AS002",
+    "entidad": "Empresas Públicas de Medellín E.S.P., Centros de Excelencia Técnica, Unidad CET Normalización y Laboratorios",
+    "control_de_cambios": [
+      {
+        "version": 0,
+        "revision": 0,
+        "fecha": "2013-01-01",
+        "naturaleza": "Creación"
+      },
+      {
+        "version": 1,
+        "revision": 0,
+        "fecha": "2024-05-08",
+        "naturaleza": "Modificación capítulo 8.6"
+      },
+      {
+        "version": 2,
+        "revision": 0,
+        "fecha": "2025-02-14",
+        "naturaleza": "Actualización Anexo 6.1 y capítulo 8.6"
+      }
+    ],
+    "control_de_cambios_pagina_pdf": 1,
+    "observacion_nombre_archivo": "El nombre del archivo dice «RevB»; la última fila del control de cambios es la Versión 2, Revisión 0. La identidad del documento la fija el SHA-256.",
+    "archivo": "NORMAS_EPM/GD-AS002-NormaDisenoAlcantarillado_RevB.pdf",
+    "sha256": "f2d6f9e3428015ebc3b39b4181fcb2bcfbcc9c06edc34d051329389cac30147f",
+    "bytes": 3316415,
+    "paginas_pdf": 204,
+    "manifiesto": "NORMAS_EPM/MANIFIESTO_SHA256.csv",
+    "paginacion": "La página impresa es «capítulo-número» y el número coincide con la página del PDF, salvo la 88, cuyo encabezado dice 6-103. La tabla de contenido da para el capítulo 6 números una página menores que los reales (p. ej. 6.2.4 en 6-88; está en 6-89).",
+    "lectura": "07_TOOLBOX/datos_gobernados/build_requisitos_norma_epm.py (verifica cada cita en su página con pymupdf); ecuaciones transcritas de la imagen de la página"
+  },
+  "dominios": {
+    "alcantarillado_urbano": "redes de alcantarillado: Racional (A < 80 ha), Tc = tiempo de entrada + tiempo de recorrido, C de la tabla 6-3 y tramos de la tabla 6-1",
+    "canal": "canales de drenaje: numeral 8.7 y filas de la tabla 6-1 para más de 1000 ha",
+    "cuenca_natural": "métodos para áreas donde no aplica el Racional (6.4, 6.5 y Anexo 6.2) y lo que la norma no trata de cuencas naturales o rurales: es el dominio del motor",
+    "general": "aplica a cualquier dominio (IDF, período de retorno general, áreas de drenaje, factores, alcance)"
+  },
+  "reglas": {
+    "dominio": "cada requisito lleva uno de: alcantarillado_urbano, canal, cuenca_natural, general",
+    "no_establecido": "si la norma no establece el requisito: numeral, pagina_pdf y pagina_impresa = 'no_establecido' y cita_textual = null",
+    "cita_textual": "menos de 15 palabras, copiadas del PDF; el resto del requisito, parafraseado",
+    "exigencia": {
+      "exige": "verbo imperativo (debe, se deben, deberá)",
+      "permite": "opción admitida (puede, alternativamente)",
+      "informa": "dato o tabla presentados sin verbo imperativo",
+      "no_establecido": "la norma no lo trata"
+    },
+    "unidades": "enteros: coeficientes en milésimas o centésimas, Tr no enteros en centésimas de año, áreas en ha (centésimas si no son enteras); ecuaciones como texto"
+  },
+  "requisitos": [
+    {
+      "id": "R01",
+      "dominio": "general",
+      "tema": "alcance",
+      "exigencia": "informa",
+      "requisito": "El capítulo 6 fija los parámetros de diseño de las redes de alcantarillado de aguas lluvias que se diseñen y construyan dentro de los sistemas de drenaje urbano de EPM.",
+      "cita_textual": "como parte de los sistemas de drenaje urbano de EPM",
+      "numeral": "6.1",
+      "pagina_pdf": 88,
+      "pagina_impresa": "6-103",
+      "notas": "El encabezado impreso de la página 88 del PDF dice 6-103 (la página siguiente es la 6-89)."
+    },
+    {
+      "id": "R02",
+      "dominio": "general",
+      "tema": "periodo_diseno",
+      "exigencia": "exige",
+      "requisito": "El período de diseño de las redes de aguas lluvias es de 30 años; dentro de él deben considerarse los cambios de impermeabilidad y de producción de escorrentía de la cuenca.",
+      "cita_textual": "El período de diseño de las redes de alcantarillado de aguas lluvias",
+      "numeral": "6.2.1",
+      "pagina_pdf": 88,
+      "pagina_impresa": "6-103",
+      "valores": {
+        "periodo_diseno_anios": 30
+      }
+    },
+    {
+      "id": "R03",
+      "dominio": "alcantarillado_urbano",
+      "tema": "metodo_principal",
+      "exigencia": "exige",
+      "requisito": "El caudal de diseño de las redes de aguas lluvias se calcula con el Método Racional (numeral 6.3), teniendo en cuenta el área y las características de la cuenca.",
+      "cita_textual": "se debe hacer uso del Método Racional, descrito en el numeral 6.3",
+      "numeral": "6.2.4",
+      "pagina_pdf": 89,
+      "pagina_impresa": "6-89"
+    },
+    {
+      "id": "R04",
+      "dominio": "alcantarillado_urbano",
+      "tema": "rango_racional",
+      "exigencia": "exige",
+      "requisito": "Dominio del Método Racional: A < 80 ha.",
+      "cita_textual": "el área de la cuenca de drenaje sea menor que 80 hectáreas",
+      "numeral": "6.3",
+      "pagina_pdf": 92,
+      "pagina_impresa": "6-92",
+      "citas_adicionales": [
+        {
+          "cita_textual": "el método se debe limitar para áreas de máximo 80 hectáreas",
+          "numeral": "6.3",
+          "pagina_pdf": 93,
+          "pagina_impresa": "6-93"
+        }
+      ],
+      "valores": {
+        "dominio_racional": "A < 80 ha",
+        "area_max_ha": 80,
+        "borde": "menor_que",
+        "lecturas": {
+          "pagina_92": "A < 80 ha (menor que 80)",
+          "pagina_93": "A ≤ 80 ha (máximo 80)"
+        }
+      },
+      "notas": "Las dos citas del numeral 6.3 difieren en el borde: «menor que 80» (p. 92) y «máximo 80» (p. 93). Se adopta la lectura en la que ambas coinciden, A < 80 ha; A = 80 ha queda fuera del Racional (decisión de ingeniería de R4-NM-1)."
+    },
+    {
+      "id": "R05",
+      "dominio": "alcantarillado_urbano",
+      "tema": "rango_racional",
+      "exigencia": "informa",
+      "requisito": "Limitaciones declaradas del Racional: solo da el caudal pico; sobrestima en terreno quebrado y complejo; no representa almacenamiento; supone lluvia uniforme y se limita a 80 ha como máximo; puede subestimar con lluvias de pico alto; no es confiable en cuencas de forma irregular.",
+      "cita_textual": "Cuando el terreno se vuelve quebrado y complejo",
+      "numeral": "6.3",
+      "pagina_pdf": 93,
+      "pagina_impresa": "6-93",
+      "notas": "El borde de 80 ha lo fija R04 (A < 80 ha)."
+    },
+    {
+      "id": "R06",
+      "dominio": "cuenca_natural",
+      "tema": "metodos_alternos",
+      "exigencia": "exige",
+      "requisito": "Si la zona no es adecuada para el Racional, se usan los métodos de los numerales 6.4 y 6.5: hietograma de precipitación efectiva con un modelo de infiltración del Anexo 6.2 y luego un modelo lluvia-escorrentía.",
+      "cita_textual": "se deben utilizar los métodos descritos en el Numerales 6.4 y 6.5",
+      "numeral": "6.2.4",
+      "pagina_pdf": 89,
+      "pagina_impresa": "6-89"
+    },
+    {
+      "id": "R07",
+      "dominio": "cuenca_natural",
+      "tema": "metodos_alternos",
+      "exigencia": "exige",
+      "requisito": "Para áreas donde no aplica el Racional, EPM define cuál o cuáles de los métodos del numeral 6.5 debe usar el diseñador.",
+      "cita_textual": "EPM debe establecer cuál o cuáles de los métodos deben ser utilizados",
+      "numeral": "6.5",
+      "pagina_pdf": 99,
+      "pagina_impresa": "6-99"
+    },
+    {
+      "id": "R08",
+      "dominio": "cuenca_natural",
+      "tema": "metodo_swmm",
+      "exigencia": "permite",
+      "requisito": "Se permite calcular los caudales con el método del programa EPA SWMM: cuenca idealizada como canal rectangular (ancho y longitud según captación simétrica o asimétrica), continuidad y Manning, solución por Newton-Raphson. La norma no fija rango de área para este método.",
+      "cita_textual": "se puede utilizar el método desarrollado e implementado en el programa SWMM",
+      "numeral": "6.4",
+      "pagina_pdf": 97,
+      "pagina_impresa": "6-97",
+      "valores": {
+        "rango_area": "no_establecido",
+        "ecuaciones": [
+          "6-13",
+          "6-14",
+          "6-15",
+          "6-16",
+          "6-17",
+          "6-18",
+          "6-19",
+          "6-20"
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "dominio": "cuenca_natural",
+      "tema": "metodo_hu",
+      "exigencia": "permite",
+      "requisito": "Hidrograma unitario de la cuenca por convolución discreta (tabla 6-6), válido entre 0,5 y 2500 ha. Requiere mediciones de campo de la escorrentía directa de un evento y su precipitación efectiva.",
+      "cita_textual": "el método es válido para áreas entre 0.5 y 2500 ha",
+      "numeral": "6.5.1",
+      "pagina_pdf": 99,
+      "pagina_impresa": "6-99",
+      "valores": {
+        "area_min_centesimas_ha": 50,
+        "area_max_ha": 2500,
+        "requiere_caudal_medido": true
+      }
+    },
+    {
+      "id": "R10",
+      "dominio": "cuenca_natural",
+      "tema": "metodo_hu",
+      "exigencia": "exige",
+      "requisito": "Para el hidrograma unitario el diseñador debe tener mediciones de campo de la escorrentía directa.",
+      "cita_textual": "el diseñador debe tener mediciones de campo de la escorrentía directa",
+      "numeral": "6.5.1",
+      "pagina_pdf": 99,
+      "pagina_impresa": "6-99"
+    },
+    {
+      "id": "R11",
+      "dominio": "cuenca_natural",
+      "tema": "metodo_hus",
+      "exigencia": "permite",
+      "requisito": "Hidrograma unitario sintético (forma de Snyder) para puntos de una cuenca con HU disponible en EPM o de una cuenca morfológicamente parecida a una monitoreada. Constantes: C1 = 0,75; C2 = 0,75; Cw = 1,22 (75 %) y 2,14 (50 %); C3 = 5,56; Td = tp/5,5. Ct y Cp salen de una cuenca instrumentada. La norma no fija rango de área propio para el HUS.",
+      "cita_textual": "de una cuenca morfológicamente parecida a una que se encuentre monitoreada",
+      "numeral": "6.5.2.1",
+      "pagina_pdf": 101,
+      "pagina_impresa": "6-101",
+      "valores": {
+        "c1_milesimas": 750,
+        "c2_milesimas": 750,
+        "cw75_centesimas": 122,
+        "cw50_centesimas": 214,
+        "c3_centesimas": 556,
+        "tp_sobre_td_decimas": 55,
+        "rango_area": "no_establecido",
+        "ecuaciones": {
+          "6-22": "tp = 5.5·Td",
+          "6-23": "tp = C1·Ct·(L·Lc)^0.3",
+          "6-24": "qp = C2·Cp/tp",
+          "6-25": "tpR = tp + (tR − Td)/4",
+          "6-26": "qpR = qp·tp/tpR",
+          "6-27": "W = Cw·qpR^−1.08",
+          "6-28": "tb = C3/qpR"
+        }
+      },
+      "notas": "Ct y Cp se describen como basados en cuencas de los montes Apalaches (p. 6-101); para una cuenca no instrumentada se toman de una instrumentada similar (p. 6-102)."
+    },
+    {
+      "id": "R12",
+      "dominio": "cuenca_natural",
+      "tema": "infiltracion",
+      "exigencia": "exige",
+      "requisito": "Con métodos distintos del Racional, la precipitación efectiva se obtiene con uno de los modelos de infiltración del Anexo 6.2: Horton (A.6.2.1), SCS (A.6.2.2) o Green y Ampt (A.6.2.3).",
+      "cita_textual": "el diseñador debe utilizar alguno de los métodos de cálculo de infiltración",
+      "numeral": "Anexo 6.2",
+      "pagina_pdf": 106,
+      "pagina_impresa": "6-106",
+      "valores": {
+        "modelos": [
+          "Horton A.6.2.1",
+          "SCS A.6.2.2",
+          "Green y Ampt A.6.2.3"
+        ]
+      }
+    },
+    {
+      "id": "R13",
+      "dominio": "general",
+      "tema": "envolvente",
+      "exigencia": "no_establecido",
+      "requisito": "La norma no exige calcular más de un método ni adoptar una envolvente de métodos: asigna un método por área (Racional < 80 ha; si no aplica, 6.4 o 6.5 según EPM).",
+      "cita_textual": null,
+      "numeral": "no_establecido",
+      "pagina_pdf": "no_establecido",
+      "pagina_impresa": "no_establecido"
+    },
+    {
+      "id": "R14",
+      "dominio": "cuenca_natural",
+      "tema": "area_mayor_2500_ha",
+      "exigencia": "no_establecido",
+      "requisito": "La norma no establece método para cuencas de más de 2500 ha: el Racional se limita a 80 ha y el hidrograma unitario a 0,5-2500 ha; SWMM y el HUS no tienen rango declarado.",
+      "cita_textual": null,
+      "numeral": "no_establecido",
+      "pagina_pdf": "no_establecido",
+      "pagina_impresa": "no_establecido"
+    },
+    {
+      "id": "R15",
+      "dominio": "general",
+      "tema": "periodo_retorno",
+      "exigencia": "exige",
+      "requisito": "El período de retorno se justifica con un balance costo-daño y lo aprueba EPM; sin ese estudio se usan los de la tabla 6-1.",
+      "cita_textual": "el diseñador debe utilizar los períodos mostrados en la Tabla 6-1",
+      "numeral": "6.2.2",
+      "pagina_pdf": 88,
+      "pagina_impresa": "6-103"
+    },
+    {
+      "id": "R16",
+      "dominio": "alcantarillado_urbano",
+      "tema": "periodo_retorno",
+      "exigencia": "exige",
+      "requisito": "Tabla 6-1, filas de tramos de alcantarillado: Tr 5 años con área tributaria < 10 ha y 10 años entre 10 y 1000 ha. Las filas de canales (> 1000 ha) están en R47; la tabla completa queda en los valores.",
+      "cita_textual": "Tramos de alcantarillado con áreas tributarias menores que 10 ha",
+      "numeral": "6.2.2 (Tabla 6-1)",
+      "pagina_pdf": 89,
+      "pagina_impresa": "6-89",
+      "valores": {
+        "tabla_6_1": [
+          {
+            "obra": "tramo de alcantarillado",
+            "area_tributaria": "< 10 ha",
+            "tr_anios": 5
+          },
+          {
+            "obra": "tramo de alcantarillado",
+            "area_tributaria": "≥ 10 ha y < 1000 ha",
+            "tr_anios": 10
+          },
+          {
+            "obra": "canal abierto en zona plana",
+            "area_tributaria": "> 1000 ha",
+            "tr_anios": 100
+          },
+          {
+            "obra": "canal abierto en zona montañosa o a media ladera",
+            "area_tributaria": "> 1000 ha",
+            "tr_anios": 100
+          }
+        ],
+        "vacios": "tramo de alcantarillado ≥ 1000 ha y canal con área = 1000 ha: no_establecido"
+      }
+    },
+    {
+      "id": "R17",
+      "dominio": "canal",
+      "tema": "periodo_retorno",
+      "exigencia": "exige",
+      "requisito": "En canales de drenaje, el perfil de flujo gradualmente variado del caudal máximo se calcula con el período de retorno que fije la autoridad competente.",
+      "cita_textual": "definido por un período de retorno establecido por la autoridad competente",
+      "numeral": "8.7.3.1",
+      "pagina_pdf": 141,
+      "pagina_impresa": "8-141"
+    },
+    {
+      "id": "R18",
+      "dominio": "general",
+      "tema": "periodo_retorno",
+      "exigencia": "exige",
+      "requisito": "La estructura de una estación elevadora o de bombeo debe protegerse contra la creciente de 50 años.",
+      "cita_textual": "una creciente de un período de retorno de 50 años",
+      "numeral": "9.3.1",
+      "pagina_pdf": 159,
+      "pagina_impresa": "9-159",
+      "valores": {
+        "tr_anios": 50
+      }
+    },
+    {
+      "id": "R19",
+      "dominio": "alcantarillado_urbano",
+      "tema": "periodo_retorno",
+      "exigencia": "exige",
+      "requisito": "En alcantarillado combinado, el caudal de diseño es el de aguas lluvias del período de retorno de diseño más el de aguas residuales.",
+      "cita_textual": "es igual al caudal de diseño de aguas lluvias",
+      "numeral": "7.3",
+      "pagina_pdf": 111,
+      "pagina_impresa": "7-111"
+    },
+    {
+      "id": "R20",
+      "dominio": "general",
+      "tema": "idf_fuente",
+      "exigencia": "exige",
+      "requisito": "El diseñador verifica que existan curvas IDF actualizadas de EPM para la zona (Anexo 6.1). Si no existen o están desactualizadas, debe calcularlas con información pluviográfica de estaciones dentro de la zona o microcuenca del proyecto.",
+      "cita_textual": "El diseñador debe verificar la existencia de curvas IDF actualizadas en EPM",
+      "numeral": "6.3.1",
+      "pagina_pdf": 93,
+      "pagina_impresa": "6-93"
+    },
+    {
+      "id": "R21",
+      "dominio": "general",
+      "tema": "idf_fuente",
+      "exigencia": "permite",
+      "requisito": "Si calcula las IDF: análisis puntual de frecuencia y regional si hay más de una estación pluviográfica en el municipio; puede usar Gumbel u otras distribuciones. Forma i = k/(c + d)^n, i en mm/h y d en horas.",
+      "cita_textual": "puede hacer uso de la distribución de probabilidad de Gumbel",
+      "numeral": "6.3.1",
+      "pagina_pdf": 94,
+      "pagina_impresa": "6-94",
+      "valores": {
+        "forma": "i = k/(c + d)^n",
+        "unidades": {
+          "i": "mm/h",
+          "d": "h"
+        }
+      }
+    },
+    {
+      "id": "R22",
+      "dominio": "general",
+      "tema": "idf_fuente",
+      "exigencia": "exige",
+      "requisito": "Anexo 6.1: coeficientes 2024 de las curvas IDF de 14 estaciones (Gumbel, i = k/(c + d)^n, c = 0,4, Tr = 2,33-100 años); se usa la última actualización de los coeficientes.",
+      "cita_textual": "Se debe utilizar la última actualización de los coeficientes.",
+      "numeral": "Anexo 6.1",
+      "pagina_pdf": 104,
+      "pagina_impresa": "6-104",
+      "valores": {
+        "anio_coeficientes": 2024,
+        "tr_centesimas_anio": [
+          233,
+          500,
+          1000,
+          2500,
+          5000,
+          10000
+        ],
+        "c_decimas": 4,
+        "distribucion": "Gumbel",
+        "estaciones": [
+          {
+            "nombre": "CALDAS",
+            "codigo": "2701036",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "PALMAS",
+            "codigo": "2308023",
+            "periodo": "1996-2023"
+          },
+          {
+            "nombre": "RIONEGRO LA MACARENA",
+            "codigo": "2308027",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "MEDELLIN",
+            "codigo": "2701517",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "ALTO SAN ANDRÉS",
+            "codigo": "2701053",
+            "periodo": "2001-2023"
+          },
+          {
+            "nombre": "AYURÁ",
+            "codigo": "2701093",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "REBOSE PANTANILLO",
+            "codigo": "2308760",
+            "periodo": "2001-2023"
+          },
+          {
+            "nombre": "CHORRILLOS",
+            "codigo": "2701035",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "SAN ANTONIO DE PRADO",
+            "codigo": "2701038",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "MAZO",
+            "codigo": "2701034",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "PLANTA VILLA HERMOSA",
+            "codigo": "2701045",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "SAN CRISTÓBAL",
+            "codigo": "2701046",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "VASCONIA",
+            "codigo": "2308024",
+            "periodo": "2000-2023"
+          },
+          {
+            "nombre": "FABRICATO",
+            "codigo": "2701037",
+            "periodo": "2000-2023"
+          }
+        ],
+        "pagina_coordenadas_pdf": 105
+      },
+      "notas": "Códigos tomados de la tabla de coordenadas de la página 105; nombres y períodos, de la tabla de coeficientes de la página 104."
+    },
+    {
+      "id": "R23",
+      "dominio": "alcantarillado_urbano",
+      "tema": "intensidad",
+      "exigencia": "exige",
+      "requisito": "En el Racional la intensidad es la media de la IDF para el período de retorno de diseño (6.2.2) y una duración igual al tiempo de concentración (6.3.4).",
+      "cita_textual": "una duración de lluvia equivalente al tiempo de concentración de la escorrentía",
+      "numeral": "6.3.2",
+      "pagina_pdf": 94,
+      "pagina_impresa": "6-94"
+    },
+    {
+      "id": "R24",
+      "dominio": "cuenca_natural",
+      "tema": "hietograma",
+      "exigencia": "exige",
+      "requisito": "Para los métodos de infiltración, el diseñador escoge una curva de precipitación para la zona teniendo en cuenta el período de retorno; la norma no fija la distribución temporal.",
+      "cita_textual": "a partir de una curva de precipitación que el diseñador debe escoger",
+      "numeral": "A.6.2.3",
+      "pagina_pdf": 110,
+      "pagina_impresa": "6-110"
+    },
+    {
+      "id": "R25",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc",
+      "exigencia": "exige",
+      "requisito": "Tc = Te + Tt (ecuación 6-7): tiempo de entrada más tiempo de recorrido en la red, en minutos.",
+      "cita_textual": "Para calcular el tiempo de concentración se debe utilizar la",
+      "numeral": "6.3.4",
+      "pagina_pdf": 95,
+      "pagina_impresa": "6-95",
+      "valores": {
+        "ecuacion_6_7": "Tc = Te + Tt (min)"
+      }
+    },
+    {
+      "id": "R26",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc",
+      "exigencia": "exige",
+      "requisito": "Tiempo de entrada con la ecuación de la FAA (6-8): Te = 0,707·(1,1 − C)·L^(1/2)/S^(1/3), Te en min, L longitud máxima de flujo superficial en m, S pendiente en m/m, C coeficiente de escorrentía.",
+      "cita_textual": "el diseñador debe utilizar la siguiente ecuación",
+      "numeral": "6.3.4.1",
+      "pagina_pdf": 95,
+      "pagina_impresa": "6-95",
+      "valores": {
+        "ecuacion_6_8": "Te = 0.707·(1.1 − C)·L^(1/2) / S^(1/3)"
+      }
+    },
+    {
+      "id": "R27",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc",
+      "exigencia": "permite",
+      "requisito": "Solo con aprobación previa de EPM, Te también puede calcularse con la ecuación del SCS (6-9 y 6-10: Te = L/(60·vs), vs = a·S^(1/2), constante a de la tabla 6-4) o con Kerby (6-11: Te = 1,44·(L·m/S^(1/2))^0,467, m de la tabla 6-5). Ambas tablas citan el Título D del RAS 2012.",
+      "cita_textual": "Alternativamente y solo con la aprobación previa de EPM",
+      "numeral": "6.3.4.1",
+      "pagina_pdf": 95,
+      "pagina_impresa": "6-95",
+      "valores": {
+        "ecuacion_6_9": "Te = L/(60·vs)",
+        "ecuacion_6_10": "vs = a·S^(1/2)",
+        "ecuacion_6_11": "Te = 1.44·(L·m / S^(1/2))^0.467",
+        "tabla_6_4_a_centesimas": {
+          "bosque con sotobosque denso": 70,
+          "pastos y patios": 200,
+          "áreas cultivadas en surcos": 270,
+          "suelos desnudos": 315,
+          "áreas pavimentadas y tramos iniciales de quebradas": 650
+        },
+        "tabla_6_5_m_centesimas": {
+          "impermeable": 2,
+          "suelo sin cobertura, compacto y liso": 10,
+          "superficie sin cobertura moderadamente rugosa": 20,
+          "pastos": 30,
+          "terrenos arborizados": 70,
+          "pastos densos": 80
+        }
+      },
+      "notas": "Las tablas 6-4 y 6-5 están en la página 96 (6-96)."
+    },
+    {
+      "id": "R28",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc",
+      "exigencia": "exige",
+      "requisito": "Tiempo de recorrido Tt = L/(60·v) (ecuación 6-12), con la velocidad de flujo uniforme en la tubería (Darcy-Weisbach con Colebrook-White, o Manning).",
+      "cita_textual": "Una vez conocida esta velocidad, el tiempo de recorrido se calcula",
+      "numeral": "6.3.4.2",
+      "pagina_pdf": 97,
+      "pagina_impresa": "6-97",
+      "valores": {
+        "ecuacion_6_12": "Tt = L/(60·v)"
+      }
+    },
+    {
+      "id": "R29",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc_minimo",
+      "exigencia": "exige",
+      "requisito": "Tc mínimo: si en las cámaras iniciales Tc < 3 min se adopta 3 min.",
+      "cita_textual": "se debe adoptar como tiempo de concentración 3 minutos",
+      "numeral": "6.3.4.3",
+      "pagina_pdf": 97,
+      "pagina_impresa": "6-97",
+      "valores": {
+        "tc_minimo_min": 3
+      }
+    },
+    {
+      "id": "R30",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc_maximo",
+      "exigencia": "exige",
+      "requisito": "Tc máximo: 15 min.",
+      "cita_textual": "el tiempo de concentración máximo debe ser 15 minutos",
+      "numeral": "6.3.4.3",
+      "pagina_pdf": 97,
+      "pagina_impresa": "6-97",
+      "valores": {
+        "tc_maximo_min": 15
+      }
+    },
+    {
+      "id": "R31",
+      "dominio": "alcantarillado_urbano",
+      "tema": "tc",
+      "exigencia": "exige",
+      "requisito": "Cálculo iterativo de velocidad, Tc, intensidad y caudal hasta que la velocidad difiera menos de 1 %; en una confluencia se toma el mayor Tc de las tuberías que llegan.",
+      "cita_textual": "el diseñador debe considerar como tiempo de concentración en ese punto",
+      "numeral": "6.3.4.3",
+      "pagina_pdf": 97,
+      "pagina_impresa": "6-97",
+      "valores": {
+        "tolerancia_velocidad_pct": 1
+      }
+    },
+    {
+      "id": "R32",
+      "dominio": "cuenca_natural",
+      "tema": "tc_cuencas_naturales",
+      "exigencia": "no_establecido",
+      "requisito": "La norma no da fórmulas de Tc para cuencas naturales (Kirpich, Témez, Giandotti u otras): solo Te + Tt para el Racional y el retardo del HUS.",
+      "cita_textual": null,
+      "numeral": "no_establecido",
+      "pagina_pdf": "no_establecido",
+      "pagina_impresa": "no_establecido"
+    },
+    {
+      "id": "R33",
+      "dominio": "alcantarillado_urbano",
+      "tema": "coeficiente_escorrentia",
+      "exigencia": "exige",
+      "requisito": "C depende del suelo, la permeabilidad y la pendiente; se estima para el final del período de diseño con el POT y los planes de desarrollo; en áreas mixtas, promedio ponderado por área (ecuación 6-5).",
+      "cita_textual": "calcularse como el promedio ponderado de los coeficientes de escorrentía individuales",
+      "numeral": "6.3.3",
+      "pagina_pdf": 94,
+      "pagina_impresa": "6-94",
+      "valores": {
+        "ecuacion_6_5": "C = Σ(C·A)/ΣA"
+      }
+    },
+    {
+      "id": "R34",
+      "dominio": "alcantarillado_urbano",
+      "tema": "coeficiente_escorrentia",
+      "exigencia": "exige",
+      "requisito": "Coeficientes de impermeabilidad I de la tabla 6-3 (la tabla no cita fuente).",
+      "cita_textual": "El diseñador debe utilizar los coeficientes de impermeabilidad expresados en la Tabla 6-3",
+      "numeral": "6.3.3 (Tabla 6-3)",
+      "pagina_pdf": 94,
+      "pagina_impresa": "6-94",
+      "valores": {
+        "tabla_6_3_i_milesimas": {
+          "cubiertas": 900,
+          "pavimentos asfálticos y superficies de concreto": 900,
+          "vías adoquinadas": 850,
+          "zonas comerciales o industriales": 900,
+          "residencial, con casas contiguas, predominio de zonas duras": 750,
+          "residencial multifamiliar, con bloques contiguos y zonas duras entre éstos": 750,
+          "residencial unifamiliar, con casas contiguas y predominio de jardines": 600,
+          "residencial, con casas rodeadas de jardines o multifamiliares apreciablemente separados": 450,
+          "residencial, con predominio de zonas verdes y parques-cementerios": 300,
+          "laderas sin vegetación": 600,
+          "laderas con vegetación": 300,
+          "parques recreacionales": 300
+        },
+        "fuente_tabla": "no_establecido"
+      },
+      "notas": "La tabla sigue en la página 95 (6-95)."
+    },
+    {
+      "id": "R35",
+      "dominio": "alcantarillado_urbano",
+      "tema": "coeficiente_escorrentia",
+      "exigencia": "exige",
+      "requisito": "C = 0,85·I + 0,15 (ecuación 6-6), con I el coeficiente de impermeabilidad promedio de la cuenca.",
+      "cita_textual": "la fórmula tiene en cuenta el coeficiente de impermeabilidad promedio",
+      "numeral": "6.3.3",
+      "pagina_pdf": 95,
+      "pagina_impresa": "6-95",
+      "valores": {
+        "ecuacion_6_6": "C = 0.85·I + 0.15"
+      }
+    },
+    {
+      "id": "R36",
+      "dominio": "cuenca_natural",
+      "tema": "cn",
+      "exigencia": "exige",
+      "requisito": "Modelo SCS: P = (Pt − 0,2·S)²/(Pt + 0,8·S) (A.6-2), S = 25,4·(1000/CN − 10) (A.6-3); Ia = 0,2·S.",
+      "cita_textual": "El método asigna una Curva Número característica a cada tipo de suelo",
+      "numeral": "A.6.2.2",
+      "pagina_pdf": 106,
+      "pagina_impresa": "6-106",
+      "valores": {
+        "ecuacion_a_6_2": "P = (Pt − 0.2·S)^2 / (Pt + 0.8·S)",
+        "ecuacion_a_6_3": "S = 25.4·(1000/CN − 10)",
+        "lambda_decimas": 2
+      },
+      "notas": "La norma define P, S y Pt en metros, pero la constante 25,4 de A.6-3 da S en milímetros. Ia = 0,2·S figura en el título de la tabla A.6-2 (página 107)."
+    },
+    {
+      "id": "R37",
+      "dominio": "cuenca_natural",
+      "tema": "cn",
+      "exigencia": "informa",
+      "requisito": "Valores de CN para humedad antecedente II en la tabla A.6-2 (usos agrícolas, suburbanos y urbanos por grupo hidrológico A-D), tomada de Ven T. Chow. La norma presenta la tabla sin verbo imperativo.",
+      "cita_textual": "Nota: tabla tomada de Ven T Chow",
+      "numeral": "A.6.2.2 (Tabla A.6-2)",
+      "pagina_pdf": 107,
+      "pagina_impresa": "6-107",
+      "valores": {
+        "fuente_tabla": "Ven T. Chow (Hidrología aplicada)",
+        "cotejo_con_motor": {
+          "regla": "cumple si todas las celdas de las filas que usa el motor coinciden con la tabla A.6-2; si no, se listan las diferencias (decisión de ingeniería de R4-NM-1)",
+          "estado": "no_cumple",
+          "catalogo": {
+            "archivo": "07_TOOLBOX/datos_gobernados/HF_CN_CATALOGO_TR55.json",
+            "version": "1.1",
+            "sha256_contenido": "d53d5322d4ca2dc846c41d49c2344850b37430c1678f6872636dc74daba941c3"
+          },
+          "mapeo": {
+            "archivo": "07_TOOLBOX/datos_gobernados/HF_CN_MAPEO_CORINE_N3.json",
+            "version": "1.1",
+            "sha256_contenido": "d31e14a94add016dee0ebf1803aa52c34ebdc7a614e6a79d3c8edcd7f8cbf137"
+          },
+          "uso": "diseno = fila asignada a una clase CORINE (directa o por equivalencia); sensibilidad = solo como sensibilidad de una equivalencia; no_usada = ninguna clase la asigna",
+          "origen": "La tabla A.6-2 es de Ven T. Chow y su nota 1 remite a Soil Conservation Service 1972, cap. 9; el catálogo del motor es TR-55 (1986). No son la misma edición",
+          "tabla_a_6_2": [
+            {
+              "id": "cultivada_sin_conservacion",
+              "descripcion": "Tierra cultivada sin tratamiento de conservación",
+              "cn": {
+                "A": 72,
+                "B": 81,
+                "C": 88,
+                "D": 91
+              }
+            },
+            {
+              "id": "cultivada_con_conservacion",
+              "descripcion": "Tierra cultivada con tratamiento de conservación",
+              "cn": {
+                "A": 62,
+                "B": 71,
+                "C": 78,
+                "D": 81
+              }
+            },
+            {
+              "id": "pastizales_pobres",
+              "descripcion": "Pastizales, condiciones pobres",
+              "cn": {
+                "A": 68,
+                "B": 79,
+                "C": 86,
+                "D": 89
+              }
+            },
+            {
+              "id": "pastizales_optimas",
+              "descripcion": "Pastizales, condiciones óptimas",
+              "cn": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              }
+            },
+            {
+              "id": "vegas_optimas",
+              "descripcion": "Vegas de ríos, condiciones óptimas",
+              "cn": {
+                "A": 30,
+                "B": 58,
+                "C": 71,
+                "D": 78
+              }
+            },
+            {
+              "id": "bosque_pobre",
+              "descripcion": "Bosques: troncos delgados, cubierta pobre, sin hierbas",
+              "cn": {
+                "A": 45,
+                "B": 66,
+                "C": 77,
+                "D": 83
+              }
+            },
+            {
+              "id": "bosque_buena",
+              "descripcion": "Bosques: cubierta buena",
+              "cn": {
+                "A": 25,
+                "B": 55,
+                "C": 70,
+                "D": 77
+              }
+            },
+            {
+              "id": "abiertas_optimas",
+              "descripcion": "Áreas abiertas, césped, parques: óptimas condiciones (pasto en el 75 % o más)",
+              "cn": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              }
+            },
+            {
+              "id": "abiertas_aceptables",
+              "descripcion": "Áreas abiertas, césped, parques: condiciones aceptables (pasto en el 50 % al 75 %)",
+              "cn": {
+                "A": 49,
+                "B": 69,
+                "C": 79,
+                "D": 84
+              }
+            },
+            {
+              "id": "comercial_85",
+              "descripcion": "Áreas comerciales de negocios (85 % impermeables)",
+              "cn": {
+                "A": 89,
+                "B": 92,
+                "C": 94,
+                "D": 95
+              }
+            },
+            {
+              "id": "industrial_72",
+              "descripcion": "Distritos industriales (72 % impermeables)",
+              "cn": {
+                "A": 81,
+                "B": 88,
+                "C": 91,
+                "D": 93
+              }
+            },
+            {
+              "id": "parqueaderos_techos",
+              "descripcion": "Parqueaderos pavimentados, techos, accesos, etc.",
+              "cn": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              }
+            },
+            {
+              "id": "calles_pavimentadas",
+              "descripcion": "Calles y carreteras pavimentadas con cunetas y alcantarillados",
+              "cn": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              }
+            },
+            {
+              "id": "calles_grava",
+              "descripcion": "Calles y carreteras en grava",
+              "cn": {
+                "A": 76,
+                "B": 85,
+                "C": 89,
+                "D": 91
+              }
+            },
+            {
+              "id": "calles_tierra",
+              "descripcion": "Calles y carreteras en tierra",
+              "cn": {
+                "A": 72,
+                "B": 82,
+                "C": 87,
+                "D": 89
+              }
+            },
+            {
+              "id": "residencial_506",
+              "descripcion": "Residencial, lote de 506 m² o menos (65 % impermeable)",
+              "cn": {
+                "A": 77,
+                "B": 85,
+                "C": 90,
+                "D": 92
+              }
+            },
+            {
+              "id": "residencial_1012",
+              "descripcion": "Residencial, lote de 1012 m² (38 % impermeable)",
+              "cn": {
+                "A": 61,
+                "B": 75,
+                "C": 83,
+                "D": 87
+              }
+            },
+            {
+              "id": "residencial_1349",
+              "descripcion": "Residencial, lote de 1349 m² (30 % impermeable)",
+              "cn": {
+                "A": 57,
+                "B": 72,
+                "C": 81,
+                "D": 86
+              }
+            },
+            {
+              "id": "residencial_2024",
+              "descripcion": "Residencial, lote de 2024 m² (25 % impermeable)",
+              "cn": {
+                "A": 54,
+                "B": 70,
+                "C": 80,
+                "D": 85
+              }
+            },
+            {
+              "id": "residencial_4047",
+              "descripcion": "Residencial, lote de 4047 m² (20 % impermeable)",
+              "cn": {
+                "A": 51,
+                "B": 68,
+                "C": 79,
+                "D": 84
+              }
+            }
+          ],
+          "filas": [
+            {
+              "fila_motor": "urbano_comercial_85",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "comercial_85",
+              "cn_motor": {
+                "A": 89,
+                "B": 92,
+                "C": 94,
+                "D": 95
+              },
+              "cn_a_6_2": {
+                "A": 89,
+                "B": 92,
+                "C": 94,
+                "D": 95
+              },
+              "estado": "coincide"
+            },
+            {
+              "fila_motor": "urbano_industrial_72",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "industrial_72",
+              "cn_motor": {
+                "A": 81,
+                "B": 88,
+                "C": 91,
+                "D": 93
+              },
+              "cn_a_6_2": {
+                "A": 81,
+                "B": 88,
+                "C": 91,
+                "D": 93
+              },
+              "estado": "coincide"
+            },
+            {
+              "fila_motor": "urbano_residencial_65",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "residencial_506",
+              "cn_motor": {
+                "A": 77,
+                "B": 85,
+                "C": 90,
+                "D": 92
+              },
+              "cn_a_6_2": {
+                "A": 77,
+                "B": 85,
+                "C": 90,
+                "D": 92
+              },
+              "estado": "coincide",
+              "nota": "1/8 acre = 506 m², 65 % impermeable"
+            },
+            {
+              "fila_motor": "vial_pavimentada",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "calles_pavimentadas",
+              "cn_motor": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              },
+              "cn_a_6_2": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              },
+              "estado": "coincide"
+            },
+            {
+              "fila_motor": "afloramiento_roca",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "parqueaderos_techos",
+              "cn_motor": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              },
+              "cn_a_6_2": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              },
+              "estado": "coincide",
+              "nota": "analogía del propio catálogo (superficie impermeable)"
+            },
+            {
+              "fila_motor": "bosque_buena",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "bosque_buena",
+              "cn_motor": {
+                "A": 30,
+                "B": 55,
+                "C": 70,
+                "D": 77
+              },
+              "cn_a_6_2": {
+                "A": 25,
+                "B": 55,
+                "C": 70,
+                "D": 77
+              },
+              "estado": "difiere",
+              "diferencias": [
+                {
+                  "grupo": "A",
+                  "motor": 30,
+                  "norma": 25
+                }
+              ]
+            },
+            {
+              "fila_motor": "bosque_pastos_huerto_buena",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": null,
+              "cn_motor": {
+                "A": 32,
+                "B": 58,
+                "C": 72,
+                "D": 79
+              },
+              "estado": "sin_fila_en_a_6_2",
+              "nota": "la A.6-2 no tiene combinación bosque-pastos"
+            },
+            {
+              "fila_motor": "matorral_buena",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": null,
+              "cn_motor": {
+                "A": 30,
+                "B": 48,
+                "C": 65,
+                "D": 73
+              },
+              "estado": "sin_fila_en_a_6_2",
+              "nota": "la A.6-2 no tiene matorral"
+            },
+            {
+              "fila_motor": "pastos_buena",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "pastizales_optimas",
+              "cn_motor": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              },
+              "cn_a_6_2": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              },
+              "estado": "coincide"
+            },
+            {
+              "fila_motor": "pastos_regular",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": null,
+              "cn_motor": {
+                "A": 49,
+                "B": 69,
+                "C": 79,
+                "D": 84
+              },
+              "estado": "sin_fila_en_a_6_2",
+              "nota": "la A.6-2 no tiene pastizales en condición regular; la fila de áreas abiertas en condiciones aceptables tiene los mismos valores, pero es otro uso"
+            },
+            {
+              "fila_motor": "pastos_pobre",
+              "uso_en_motor": "no_usada",
+              "fila_a_6_2": "pastizales_pobres",
+              "cn_motor": {
+                "A": 68,
+                "B": 79,
+                "C": 86,
+                "D": 89
+              },
+              "cn_a_6_2": {
+                "A": 68,
+                "B": 79,
+                "C": 86,
+                "D": 89
+              },
+              "estado": "coincide"
+            },
+            {
+              "fila_motor": "cultivos_hilera_recta_buena",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": "cultivada_sin_conservacion",
+              "cn_motor": {
+                "A": 67,
+                "B": 78,
+                "C": 85,
+                "D": 89
+              },
+              "cn_a_6_2": {
+                "A": 72,
+                "B": 81,
+                "C": 88,
+                "D": 91
+              },
+              "estado": "difiere",
+              "diferencias": [
+                {
+                  "grupo": "A",
+                  "motor": 67,
+                  "norma": 72
+                },
+                {
+                  "grupo": "B",
+                  "motor": 78,
+                  "norma": 81
+                },
+                {
+                  "grupo": "C",
+                  "motor": 85,
+                  "norma": 88
+                },
+                {
+                  "grupo": "D",
+                  "motor": 89,
+                  "norma": 91
+                }
+              ],
+              "nota": "la A.6-2 no distingue condición hidrológica en tierra cultivada"
+            },
+            {
+              "fila_motor": "cultivos_curvas_terrazas_buena",
+              "uso_en_motor": "no_usada",
+              "fila_a_6_2": "cultivada_con_conservacion",
+              "cn_motor": {
+                "A": 62,
+                "B": 71,
+                "C": 78,
+                "D": 81
+              },
+              "cn_a_6_2": {
+                "A": 62,
+                "B": 71,
+                "C": 78,
+                "D": 81
+              },
+              "estado": "coincide",
+              "nota": "la A.6-2 no distingue condición hidrológica en tierra cultivada"
+            },
+            {
+              "fila_motor": "suelo_desnudo",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": null,
+              "cn_motor": {
+                "A": 77,
+                "B": 86,
+                "C": 91,
+                "D": 94
+              },
+              "estado": "sin_fila_en_a_6_2",
+              "nota": "la A.6-2 no tiene barbecho ni suelo desnudo"
+            },
+            {
+              "fila_motor": "agua",
+              "uso_en_motor": "diseno",
+              "fila_a_6_2": null,
+              "cn_motor": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              },
+              "estado": "sin_fila_en_a_6_2",
+              "nota": "la A.6-2 no tiene cuerpos de agua (el catálogo tampoco tiene fila TR-55 para el agua)"
+            }
+          ],
+          "resumen": {
+            "filas_catalogo": 15,
+            "filas_usadas_por_el_motor": 13,
+            "usadas_coinciden": 6,
+            "usadas_difieren": 2,
+            "usadas_sin_fila_en_a_6_2": 5,
+            "celdas_usadas_comparadas": 32,
+            "celdas_usadas_distintas": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "R38",
+      "dominio": "cuenca_natural",
+      "tema": "cn",
+      "exigencia": "exige",
+      "requisito": "Conversión por humedad antecedente: CN I = CN − 2,45·(100 − CN)^0,62 (A.6-4) para suelos muy secos y CN III = CN + 0,6·(100 − CN)^0,953 (A.6-5) para humedad alta.",
+      "cita_textual": "se deben calcular con la Ecuación A.6–4",
+      "numeral": "A.6.2.2",
+      "pagina_pdf": 107,
+      "pagina_impresa": "6-107",
+      "valores": {
+        "ecuacion_a_6_4": "CNI = CN − 2.45·(100 − CN)^0.62",
+        "ecuacion_a_6_5": "CNIII = CN + 0.6·(100 − CN)^0.953"
+      }
+    },
+    {
+      "id": "R39",
+      "dominio": "cuenca_natural",
+      "tema": "cn",
+      "exigencia": "no_establecido",
+      "requisito": "La norma no fija con qué condición de humedad antecedente (I, II o III) se diseña.",
+      "cita_textual": null,
+      "numeral": "no_establecido",
+      "pagina_pdf": "no_establecido",
+      "pagina_impresa": "no_establecido"
+    },
+    {
+      "id": "R40",
+      "dominio": "cuenca_natural",
+      "tema": "cn",
+      "exigencia": "exige",
+      "requisito": "En zona urbana con sectores permeables e impermeables se usa un CN equivalente ponderado por el porcentaje impermeable (A.6-6): CNequi = %I·CNimper/100 + (100 − %I)·CNperm/100.",
+      "cita_textual": "el diseñador debe estimar un valor de Curva Número equivalente",
+      "numeral": "A.6.2.2",
+      "pagina_pdf": 108,
+      "pagina_impresa": "6-108",
+      "valores": {
+        "ecuacion_a_6_6": "CNequi = %I·CNimper/100 + (100 − %I)·CNperm/100",
+        "cn_impermeable": "no_establecido"
+      }
+    },
+    {
+      "id": "R41",
+      "dominio": "cuenca_natural",
+      "tema": "infiltracion",
+      "exigencia": "permite",
+      "requisito": "Horton (A.6-1) con tasas inicial y final de la tabla A.6-1 y Green y Ampt (A.6-7 a A.6-13) con parámetros de la tabla A.6-3; se recomienda medirlos en campo y laboratorio.",
+      "cita_textual": "Los valores de f∞ y fo están definidos para cada tipo de suelo",
+      "numeral": "A.6.2.1",
+      "pagina_pdf": 106,
+      "pagina_impresa": "6-106"
+    },
+    {
+      "id": "R42",
+      "dominio": "general",
+      "tema": "factor_seguridad",
+      "exigencia": "no_establecido",
+      "requisito": "La norma no fija factor de seguridad ni de mayoración para el caudal de diseño pluvial.",
+      "cita_textual": null,
+      "numeral": "no_establecido",
+      "pagina_pdf": "no_establecido",
+      "pagina_impresa": "no_establecido",
+      "notas": "Otros factores de la norma, que no son del caudal pluvial: factor de mayoración F de aguas residuales (numeral 5.2.6, páginas 69-70, F ≥ 1,4) y factor de seguridad Fs = 2 de la capacidad de sumideros (numeral 8.5, página 132)."
+    },
+    {
+      "id": "R43",
+      "dominio": "general",
+      "tema": "areas_drenaje",
+      "exigencia": "exige",
+      "requisito": "Las áreas de drenaje se miden directamente en planos con técnicas SIG, de forma consistente con el drenaje natural del municipio.",
+      "cita_textual": "su delimitación debe ser consistente con el sistema de drenaje natural del municipio",
+      "numeral": "6.2.3",
+      "pagina_pdf": 89,
+      "pagina_impresa": "6-89"
+    },
+    {
+      "id": "R44",
+      "dominio": "general",
+      "tema": "areas_drenaje",
+      "exigencia": "exige",
+      "requisito": "La medición de las áreas usa la información geográfica de EPM o de Planeación Municipal (fuera del Valle de Aburrá).",
+      "cita_textual": "utilizando la información geográfica disponible en EPM",
+      "numeral": "6.2.3",
+      "pagina_pdf": 89,
+      "pagina_impresa": "6-89"
+    },
+    {
+      "id": "R45",
+      "dominio": "general",
+      "tema": "areas_drenaje",
+      "exigencia": "exige",
+      "requisito": "El límite de la cuenca hidrográfica y sanitaria del proyecto lo aprueba EPM antes y debe concordar con el perímetro urbano del POT.",
+      "cita_textual": "debe ser previamente aprobado por EPM",
+      "numeral": "3.3.1",
+      "pagina_pdf": 44,
+      "pagina_impresa": "3-44"
+    },
+    {
+      "id": "R46",
+      "dominio": "cuenca_natural",
+      "tema": "cuencas_rurales",
+      "exigencia": "no_establecido",
+      "requisito": "La norma no tiene exigencias específicas para cuencas rurales o naturales que aportan a la red: no fija método, Tc, coeficiente ni período de retorno propios para ellas.",
+      "cita_textual": null,
+      "numeral": "no_establecido",
+      "pagina_pdf": "no_establecido",
+      "pagina_impresa": "no_establecido",
+      "notas": "Lo más cercano: la tabla 6-1 (canales > 1000 ha, Tr 100), la tabla 6-3 (laderas con y sin vegetación) y la tabla A.6-2 (usos agrícolas y bosques)."
+    },
+    {
+      "id": "R47",
+      "dominio": "canal",
+      "tema": "periodo_retorno",
+      "exigencia": "exige",
+      "requisito": "Tabla 6-1, filas de canales abiertos: Tr 100 años para canales que drenan más de 1000 ha, en zona plana o montañosa (a media ladera).",
+      "cita_textual": "Canales abiertos en zonas planas que drenen áreas mayores que 1000 ha",
+      "numeral": "6.2.2 (Tabla 6-1)",
+      "pagina_pdf": 89,
+      "pagina_impresa": "6-89",
+      "valores": {
+        "area_min_excl_ha": 1000,
+        "tr_anios": 100
+      },
+      "notas": "R16 recoge la misma tabla completa; R47 separa las filas de canales para el dominio canal."
+    }
+  ],
+  "cambios": [
+    {
+      "version": "1.0",
+      "unidad": "R4-NM-1",
+      "fecha": "2026-12-11",
+      "cambio": "Creación: lectura del capítulo 6 y sus anexos, y de los numerales 3.3.1, 5.2.6, 7.3, 8.5, 8.7.3.1 y 9.3.1 de GD-AS002. Incluye los ajustes del responsable previos al commit: dominio de cada requisito (R47 separa las filas de canales de la tabla 6-1), borde del Racional A < 80 ha con las dos citas (R04) y cotejo celda por celda de la tabla A.6-2 con el catálogo CN del motor (R37)."
+    }
+  ],
+  "sha256_contenido": "0956c90776f686bd716f04d994c25458e1a749169cad8544058c7b3aaa442641"
+}
