@@ -1,7 +1,7 @@
 {
   "identificador": "HF_MARCO_NORMATIVO_PROPOSITO",
-  "version": "1.0",
-  "unidad": "R4-NM-2",
+  "version": "1.1",
+  "unidad": "R4-NM-3",
   "fecha": "2026-12-11",
   "descripcion": "Marco normativo del caudal de diseño según el propósito de la obra. Solo lectura de las fuentes; no cambia el motor. Lo que hace hoy el motor y las brechas: docs/hidrologia/R4_NM/MARCO_POR_PROPOSITO.md.",
   "fuentes": {
@@ -70,8 +70,159 @@
       "parrafos_docx": 328,
       "paginacion": "Sin paginación fija: se cita el índice (base 1) del elemento w:p de word/document.xml. El documento no trae fecha de expedición legible en su texto (anio = no_establecido).",
       "manifiesto": "NORMAS_AMVA_RONDAS/MANIFIESTO_SHA256.csv"
+    },
+    "AMVA_F_GAA_11": {
+      "titulo": "Hoja de vida del trámite Permiso de ocupación de cauces, playas y lechos (F-GAA-11, versión 01, fecha del formato 13/09/2023)",
+      "entidad": "Área Metropolitana del Valle de Aburrá",
+      "anio": 2023,
+      "tipo": "pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "archivo": "F-GAA-11_Hoja_de_Vida_Ocupacion_Cauces_2024.pdf",
+      "paginas_pdf": 9,
+      "naturaleza": "normativa",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "paginacion": "Se cita por página del PDF (el pie «Página N de 9» coincide).",
+      "observacion": "Fuente primaria de los requisitos hidrológicos e hidráulicos del trámite. El archivo se llama «2024» pero el formato lleva fecha 13/09/2023.",
+      "sha256": "0743c08f3698b8894ecb8c0ff66c7d069a97e7cdbef3bc1a096b92f0de1df39e",
+      "bytes": 278948,
+      "manifiesto": "NORMAS_AMVA_OCUPACION/MANIFIESTO_SHA256.csv"
+    },
+    "AMVA_HOJA_VIDA_2023": {
+      "titulo": "Hoja de vida del permiso de ocupación de cauces (sin código de formato; versión anterior a F-GAA-11)",
+      "entidad": "Área Metropolitana del Valle de Aburrá",
+      "anio": 2023,
+      "tipo": "pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "archivo": "Hoja_de_Vida_Permiso_Ocupacion_Cauces_AMVA.pdf",
+      "paginas_pdf": 8,
+      "naturaleza": "historica",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "paginacion": "Se cita por página del PDF.",
+      "observacion": "Solo historia: en los requisitos hidrológicos e hidráulicos coincide con F-GAA-11 (se cita como cita adicional donde el texto es el mismo). Difiere en lo administrativo.",
+      "sha256": "c1776900b1d8d69386a1a7ef68530329d818e086be852a0431fca627f5705a62",
+      "bytes": 319479,
+      "manifiesto": "NORMAS_AMVA_OCUPACION/MANIFIESTO_SHA256.csv"
+    },
+    "AMVA_DIRECTRICES_2019": {
+      "titulo": "Directrices y lineamientos para la elaboración de los estudios geológicos, geomorfológicos, hidrológicos, hidráulicos, hidrogeológicos y geotécnicos para intervenciones en zonas de ladera, en el Valle de Aburrá (Documento Técnico del Acuerdo Metropolitano 009 de 2012; edición PDF de 88 páginas)",
+      "entidad": "Área Metropolitana del Valle de Aburrá",
+      "anio": 2019,
+      "tipo": "pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "archivo": "AM009_Directrices_lineamientos_estudios_2019.pdf",
+      "paginas_pdf": 88,
+      "naturaleza": "normativa",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "paginacion": "Se cita por página del PDF (el número impreso al comienzo de la página coincide).",
+      "observacion": "Hace parte del Acuerdo 009 de 2012 (art. 2, parágrafo 1). El año 2019 es el de la edición del PDF según el manifiesto; el Acuerdo es de 2012.",
+      "sha256": "81ae539bc21cf6a9550af5ba254249d1a92c56f38563962b38c98ec04bc72b5a",
+      "bytes": 5125902,
+      "manifiesto": "NORMAS_AMVA_OCUPACION/MANIFIESTO_SHA256.csv"
+    },
+    "AMVA_DIRECTRICES_2012_DOC": {
+      "titulo": "Documento Técnico, directrices y lineamientos, versión REV-DEFINITIVO (.doc)",
+      "entidad": "Área Metropolitana del Valle de Aburrá",
+      "anio": 2012,
+      "tipo": "doc",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "archivo": "AM009_2012_Documento_Tecnico_Directrices_REV_DEFINITIVO.doc",
+      "naturaleza": "normativa",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "solo_identidad": true,
+      "observacion": "Solo se verifica su identidad (SHA-256 y bytes): no se cita. En el cotejo de R4-NM-3, convertido a texto, coincide con el PDF de 2019 en el texto cotejado, salvo la numeración de capítulos (4.x frente a 2.x) y guiones de fin de línea.",
+      "sha256": "ecc95daf2a36591628bf6e7dc22b51b4161e6e0b645dfdbf46f94a06c494024f",
+      "bytes": 531968,
+      "manifiesto": "NORMAS_AMVA_OCUPACION/MANIFIESTO_SHA256.csv"
+    },
+    "AMVA_ACUERDO_009_2012": {
+      "titulo": "Acuerdo Metropolitano 009 de 2012 (25 de mayo de 2012), copia descargada del portal del AMVA",
+      "entidad": "Área Metropolitana del Valle de Aburrá",
+      "anio": 2012,
+      "tipo": "pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "archivo": "ACUERDO_METROPOLITANO_009_2012.pdf",
+      "paginas_pdf": 13,
+      "naturaleza": "normativa",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "solo_identidad": true,
+      "observacion": "Escaneo sin capa de texto (sin OCR): solo se verifica identidad y número de páginas; no se cita. El articulado no aporta reglas cuantitativas de caudal (paginas_hidrologia.csv de la carpeta): remite al Documento Técnico.",
+      "sha256": "5f610d330111c7be23d8c2c4086cf3064073d9d63769c0912d3bcf532b1e858e",
+      "bytes": 568450,
+      "manifiesto": "NORMAS_AMVA_OCUPACION/MANIFIESTO_SHA256.csv"
+    },
+    "AMVA_ACUERDO_009_2012_COPIA_ONEDRIVE": {
+      "titulo": "Acuerdo Metropolitano 009 de 2012, copia de la carpeta de trabajo del AMVA",
+      "entidad": "Área Metropolitana del Valle de Aburrá",
+      "anio": 2012,
+      "tipo": "pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "archivo": "AM009_2012_Acuerdo_copia_OneDrive.pdf",
+      "paginas_pdf": 13,
+      "naturaleza": "normativa",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "solo_identidad": true,
+      "observacion": "Copia del Acuerdo con archivo distinto al anterior (568 459 frente a 568 450 bytes). Su contenido no se comparó con el de la otra copia por costo; las diferencias observadas son de encabezado del PDF (versión, ID del trailer y fecha de modificación). No se cita.",
+      "sha256": "97f5fb9ecc0eaa43e7ef6bdaf3742a44892c8746c20d637a1903da1a3f6bf155",
+      "bytes": 568459,
+      "manifiesto": "NORMAS_AMVA_OCUPACION/MANIFIESTO_SHA256.csv"
     }
   },
+  "fuentes_no_normativas_amva": [
+    {
+      "archivo": "Requisitos_Estudios_basicos_diseno_hidraulico_2018.docx",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "naturaleza": "interna",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "nota": "Documento interno de 2018; pide al menos tres metodologías, lo que contradice las cuatro del Documento Técnico: no se usa para el número de métodos.",
+      "sha256": "dfa4f65edb12500bb0a15d254a592522425fc26322ef480b2ac10992ae1d8dbd",
+      "bytes": 20610
+    },
+    {
+      "archivo": "Requisitos_Ocupacion_cauce_tecnicos_2018.docx",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "naturaleza": "interna",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "nota": "Documento interno de 2018.",
+      "sha256": "9c6efae7cc19c17272b0eea79affb8da55bde484f1085e0d0c5d83724b731fbe",
+      "bytes": 22713
+    },
+    {
+      "archivo": "Requisitos_minimos_2024.docx",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "naturaleza": "interna",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "nota": "Texto con forma de respuesta de un asistente; sin autoría institucional.",
+      "sha256": "19f1130f010b4f5f033cd110069b413c7f90ad97ba728c4c417c3b02e26d8d34",
+      "bytes": 15992
+    },
+    {
+      "archivo": "Anexo2_Propuesta_ocupacion_cauce_2022.pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "naturaleza": "interna",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "nota": "Propuesta de ajuste de trámites (socialización 2022) que agrega Tr 2; es una propuesta, no una norma vigente.",
+      "sha256": "1ead4cdaec117d8673c246f341a18f0ee93f19fff2fde4bc5164d58468130e5a",
+      "bytes": 3529292
+    },
+    {
+      "archivo": "Estandarizacion_permiso_ocupacion_cauce_2021.docx",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "naturaleza": "interna",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "nota": "Lista de enlaces.",
+      "sha256": "bbd9e16dd191f36724b9d5cb574c418f7c898051f2db9718b2bfd14e193b4943",
+      "bytes": 2092749
+    },
+    {
+      "archivo": "Documentacion_solicitud_permiso_2024.pdf",
+      "carpeta": "NORMAS_AMVA_OCUPACION",
+      "naturaleza": "interna",
+      "clasificacion": "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)",
+      "nota": "Oficio dirigido a un solicitante concreto; contiene datos personales y no se cita ni se transcribe.",
+      "sha256": "2b7e96674086de1ee02ed39f651bfe82ab43c476181e6b4aa92989610caf2f56",
+      "bytes": 1368628
+    }
+  ],
   "fuente_excluida": {
     "AMVA_GUIA_RONDAS_CP_2017": {
       "titulo": "Guía técnica de criterios para el acotamiento de las rondas hídricas en Colombia (borrador de consulta pública, Bogotá, mayo de 2017)",
@@ -316,7 +467,388 @@
           "cita": "no_establecido",
           "razon": "Ni la guía MADS 2018, ni la Resolución 957, ni el Decreto 2245, ni la guía de modelación, ni el radicado 020738 lo establecen."
         }
-      ]
+      ],
+      "autoridad_por_jurisdiccion": {
+        "descripcion": "La autoridad que fija el caudal de diseño de la ocupación del cauce depende de dónde está la obra. Las reglas del AMVA van aparte de reglas[] porque no son un propósito distinto: el motor las lee por jurisdicción.",
+        "jurisdicciones": [
+          {
+            "id": "suelo_urbano_amva",
+            "autoridad": "Área Metropolitana del Valle de Aburrá (AMVA)",
+            "aplica": "Obras que ocupan el cauce dentro del perímetro urbano de Medellín, donde el AMVA ejerce como autoridad ambiental.",
+            "regla_de_jurisdiccion": "AMVA-17",
+            "reglas": [
+              {
+                "id": "AMVA-01",
+                "campo": "alcance",
+                "exigencia": "exige",
+                "regla": "Se ocupa el cauce cuando las obras están dentro de la mancha de inundación de Tr 100 años; las obras aéreas con bases fuera de la mancha igual solicitan permiso para verificar el gálibo.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "2. Descripción del Trámite o Servicio",
+                  "cita_textual": "dentro de la mancha de inundación para un período de retorno de 100 años",
+                  "pagina_pdf": 1
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "2. Descripción del Trámite o Servicio",
+                    "cita_textual": "dentro de la mancha de inundación para un período de retorno de 100 años",
+                    "pagina_pdf": 1
+                  }
+                ],
+                "valores": {
+                  "tr_anios": 100,
+                  "uso": "criterio de ocupación del cauce (mancha de inundación)"
+                }
+              },
+              {
+                "id": "AMVA-02",
+                "campo": "tr_diseno",
+                "exigencia": "exige",
+                "regla": "Estudio hidrológico de la cuenca con los caudales de las crecientes de Tr 2,33, 5, 10, 25, 50 y 100 años.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "6.1 Estudios técnicos",
+                  "cita_textual": "crecientes con períodos de retorno de 2.33, 5, 10, 25, 50 y 100 años",
+                  "pagina_pdf": 3
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "6.1. Estudios técnicos",
+                    "cita_textual": "crecientes con períodos de retorno de 2.33, 5, 10, 25, 50 y 100 años",
+                    "pagina_pdf": 3
+                  }
+                ],
+                "valores": {
+                  "tr_anios_lista": [
+                    2.33,
+                    5,
+                    10,
+                    25,
+                    50,
+                    100
+                  ]
+                },
+                "notas": "El segundo viñeto de 6.1 pide el análisis hidrológico para «2,33; 10, 25, 50 y 100 años» y omite el Tr 5 de este estudio (inconsistencia interna de F-GAA-11 y de la hoja de 2023)."
+              },
+              {
+                "id": "AMVA-03",
+                "campo": "tr_adicional",
+                "exigencia": "exige",
+                "regla": "Sección característica del cauce y tipo de flujo, con el análisis hidrológico de las condiciones para Tr 2,33, 10, 25, 50 y 100 años, considerando la proyección de la ocupación.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "6.1 Estudios técnicos",
+                  "cita_textual": "periodo de retorno de 2,33; 10, 25, 50 y 100 años",
+                  "pagina_pdf": 3
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "6.1. Estudios técnicos",
+                    "cita_textual": "periodo de retorno de 2,33; 10, 25, 50 y 100 años",
+                    "pagina_pdf": 3
+                  }
+                ],
+                "valores": {
+                  "tr_anios_lista": [
+                    2.33,
+                    10,
+                    25,
+                    50,
+                    100
+                  ]
+                }
+              },
+              {
+                "id": "AMVA-04",
+                "campo": "tr_diseno",
+                "exigencia": "exige",
+                "regla": "Obras hidráulicas en cauces: los estudios hidrológicos deben garantizar que el canal tenga capacidad para evacuar, al menos, el caudal de Tr 100 años.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Consideraciones específicas para intervención de cauces",
+                  "cita_textual": "al menos, el caudal correspondiente a un periodo de retorno de 100 años",
+                  "pagina_pdf": 48
+                },
+                "valores": {
+                  "tr_minimo_anios": 100,
+                  "obras": "obras hidráulicas en cauces"
+                }
+              },
+              {
+                "id": "AMVA-05",
+                "campo": "tr_diseno",
+                "exigencia": "exige",
+                "regla": "En cauces torrenciales, los caudales de Tr 100 años se mayoran en un 40 % (criterio del POMCA).",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "deben ser mayorados en un 40%",
+                  "pagina_pdf": 43
+                },
+                "valores": {
+                  "tr_anios": 100,
+                  "mayoracion_porcentaje": 40,
+                  "condicion": "cauces con características torrenciales"
+                },
+                "notas": "La misma mayoración aparece en la p. 48 («En cauces con comportamiento torrencial se debe mayorar en 40%») y en la delimitación de zonas de inundación de amenaza alta."
+              },
+              {
+                "id": "AMVA-06",
+                "campo": "tr_adicional",
+                "exigencia": "exige",
+                "regla": "Delimitación de zonas de inundación: cauce a banca llena con Tr 10 años; amenaza hídrica alta con Tr 100 años (mayorado 40 % en cauces torrenciales); amenaza moderada con Tr 500 años.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "amenaza hídrica alta, periodo de retorno de 100 años",
+                  "pagina_pdf": 43
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_DIRECTRICES_2019",
+                    "numeral": "Estudio hidrológico",
+                    "cita_textual": "Cauce a banca llena, periodo de retorno de 10 años",
+                    "pagina_pdf": 43
+                  },
+                  {
+                    "fuente": "AMVA_DIRECTRICES_2019",
+                    "numeral": "Estudio hidrológico",
+                    "cita_textual": "amenaza hídrica moderada, periodo de retorno de 500 años",
+                    "pagina_pdf": 43
+                  }
+                ],
+                "valores": {
+                  "tr_anios_lista": [
+                    10,
+                    100,
+                    500
+                  ],
+                  "uso": "delimitación de zonas de inundación"
+                }
+              },
+              {
+                "id": "AMVA-07",
+                "campo": "tr_adicional",
+                "exigencia": "exige",
+                "regla": "Documento Técnico del Acuerdo 009: precipitación efectiva y creciente de diseño para Tr 2,33, 10, 25, 50, 100 y 500 años.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "para los períodos de retorno de 2.33, 10, 25, 50, 100 y 500 años",
+                  "pagina_pdf": 42
+                },
+                "valores": {
+                  "tr_anios_lista": [
+                    2.33,
+                    10,
+                    25,
+                    50,
+                    100,
+                    500
+                  ]
+                },
+                "notas": "Esta lista pide Tr 500 y omite el Tr 5; la hoja de vida F-GAA-11 pide Tr 5 y omite Tr 500 (AMVA-02). Ninguna de las dos fuentes prevalece sobre la otra en lo que dicen: es una diferencia entre fuentes del mismo AMVA que decide el AMVA."
+              },
+              {
+                "id": "AMVA-08",
+                "campo": "numero_metodos_envolvente",
+                "exigencia": "exige",
+                "regla": "La creciente de diseño se estima con al menos cuatro métodos.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "Estimar, mediante al menos cuatro métodos, la creciente de diseño",
+                  "pagina_pdf": 42
+                },
+                "valores": {
+                  "metodos_minimos": 4
+                },
+                "notas": "Contradice la conclusión de R4-NM-2 de que ninguna fuente exige varios métodos: esa conclusión no incluía estas fuentes del AMVA. Un documento interno de 2018 del AMVA pide al menos tres (no es fuente)."
+              },
+              {
+                "id": "AMVA-09",
+                "campo": "metodo_hidrologico",
+                "exigencia": "exige",
+                "regla": "El tiempo de concentración se calcula con al menos cuatro métodos y se escoge el promedio, sin los inapropiados para la morfometría de la cuenca.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "usando al menos, cuatro métodos. Escoger el promedio",
+                  "pagina_pdf": 42
+                },
+                "valores": {
+                  "metodos_minimos": 4
+                }
+              },
+              {
+                "id": "AMVA-10",
+                "campo": "metodo_hidrologico",
+                "exigencia": "permite",
+                "regla": "Un método distinto de los enunciados (ecuación racional, hidrógrafas unitarias, regionalización, Gradex, índice de creciente, frecuencia de registros, modelos) debe justificarse con teoría, datos y memorias de cálculo.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "En caso de utilizar un método diferente a los enunciados",
+                  "pagina_pdf": 43
+                },
+                "notas": "Para cauces, F-GAA-11 (6.1) dice además que una metodología distinta «será evaluada por parte de la Autoridad Ambiental» (misma redacción en la hoja de 2023)."
+              },
+              {
+                "id": "AMVA-11",
+                "campo": "metodo_hidrologico",
+                "exigencia": "permite",
+                "regla": "Metodología distinta a la del estudio hidrológico de F-GAA-11: la Autoridad Ambiental la evalúa para determinar su aceptación.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "6.1 Estudios técnicos",
+                  "cita_textual": "ésta será evaluada por parte de la Autoridad Ambiental",
+                  "pagina_pdf": 3
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "6.1. Estudios técnicos",
+                    "cita_textual": "ésta será evaluada por parte de la Autoridad Ambiental",
+                    "pagina_pdf": 3
+                  }
+                ]
+              },
+              {
+                "id": "AMVA-12",
+                "campo": "informacion_hidrologica",
+                "exigencia": "exige",
+                "regla": "El estudio hidrológico debe especificar los elementos asociados (tiempo de concentración, intensidades de lluvia) y sus suposiciones y criterios.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "6.1 Estudios técnicos",
+                  "cita_textual": "debe especificar todos los elementos asociados como tiempo de concentración",
+                  "pagina_pdf": 3
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "6.1. Estudios técnicos",
+                    "cita_textual": "debe especificar todos los elementos asociados como tiempo de concentración",
+                    "pagina_pdf": 3
+                  }
+                ]
+              },
+              {
+                "id": "AMVA-13",
+                "campo": "frecuencia_maximos",
+                "exigencia": "permite",
+                "regla": "El análisis de frecuencia de registros históricos figura entre los métodos recomendados para caudales máximos; no se exige.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Estudio hidrológico",
+                  "cita_textual": "análisis de frecuencia de registros históricos",
+                  "pagina_pdf": 43
+                }
+              },
+              {
+                "id": "AMVA-14",
+                "campo": "calibracion_validacion",
+                "exigencia": "exige",
+                "regla": "Se debe presentar la calibración del modelo hidráulico.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "6.1 Estudios técnicos",
+                  "cita_textual": "Se debe presentar calibración del modelo hidráulico",
+                  "pagina_pdf": 4
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "6.1. Estudios técnicos",
+                    "cita_textual": "Se debe presentar calibración del modelo hidráulico",
+                    "pagina_pdf": 3
+                  }
+                ],
+                "notas": "Es la calibración del modelo hidráulico; para el modelo hidrológico las fuentes del AMVA no dicen nada."
+              },
+              {
+                "id": "AMVA-15",
+                "campo": "modelacion_hidraulica",
+                "exigencia": "exige",
+                "regla": "Análisis de socavación y diseño de sus obras cuando las intervenciones quedan dentro de la mancha de inundación de los 100 años.",
+                "cita": {
+                  "fuente": "AMVA_F_GAA_11",
+                  "numeral": "6.1 Estudios técnicos",
+                  "cita_textual": "al interior de la mancha de inundación de los 100 años",
+                  "pagina_pdf": 4
+                },
+                "citas_adicionales": [
+                  {
+                    "fuente": "AMVA_HOJA_VIDA_2023",
+                    "numeral": "6.1. Estudios técnicos",
+                    "cita_textual": "al interior de la mancha de inundación de los 100 años",
+                    "pagina_pdf": 3
+                  }
+                ],
+                "valores": {
+                  "tr_anios": 100,
+                  "uso": "mancha de inundación (socavación)"
+                }
+              },
+              {
+                "id": "AMVA-16",
+                "campo": "tr_diseno",
+                "exigencia": "informa",
+                "regla": "Tabla 6 (obras de control de escorrentía, canales recolectores y alcantarillados, no cauces): Tr mínimos de 15, 20, 25 y 100 años según el área tributaria y la complejidad.",
+                "cita": {
+                  "fuente": "AMVA_DIRECTRICES_2019",
+                  "numeral": "Tabla 6",
+                  "cita_textual": "Periodos de retorno mínimos, en años 15 20 25 100",
+                  "pagina_pdf": 44
+                },
+                "valores": {
+                  "tr_minimo_anios_lista": [
+                    15,
+                    20,
+                    25,
+                    100
+                  ],
+                  "alcance": "obras de escorrentía, no cauces"
+                },
+                "notas": "Adaptada de RAS 2000. No aplica a la ocupación de cauces."
+              },
+              {
+                "id": "AMVA-17",
+                "campo": "autoridad",
+                "exigencia": "informa",
+                "regla": "El AMVA solo es autoridad ambiental en Medellín dentro del perímetro urbano: fuera de él no rigen estas reglas del AMVA.",
+                "cita": {
+                  "fuente": "AMVA_RADICADO_020738",
+                  "numeral": "Naturaleza de la presente respuesta",
+                  "cita_textual": "ejerce funciones de autoridad ambiental, es decir solo el perímetro urbano",
+                  "parrafo_docx": 81
+                }
+              }
+            ]
+          },
+          {
+            "id": "fuera_del_perimetro_urbano",
+            "autoridad": "no_establecido",
+            "razon": "Las fuentes leídas no nombran la autoridad ambiental fuera del perímetro urbano de Medellín ni en otros municipios; solo dicen que el AMVA no lo es fuera del perímetro (AMVA-17).",
+            "reglas_vigentes": [
+              "OC-01",
+              "OC-03",
+              "OC-04",
+              "OC-05",
+              "OC-07",
+              "OC-08",
+              "OC-09",
+              "OC-11",
+              "OC-12",
+              "OC-13"
+            ],
+            "nota": "Rigen las reglas MADS de ocupacion_cauce_natural indicadas (guía de acotamiento de rondas hídricas 2018, Anexo III)."
+          }
+        ]
+      }
     },
     {
       "id": "acotamiento_ronda_hidrica",
@@ -1188,13 +1720,44 @@
       "ausente_en_guia_2018": "no se permitirá la construcción de obras"
     }
   ],
+  "diferencias_entre_fuentes_amva": [
+    {
+      "tema": "Lista de períodos de retorno de la creciente",
+      "reglas": [
+        "AMVA-02",
+        "AMVA-07"
+      ],
+      "descripcion": "F-GAA-11 pide Tr 2,33, 5, 10, 25, 50 y 100; el Documento Técnico pide 2,33, 10, 25, 50, 100 y 500. Difieren en el Tr 5 (solo F-GAA-11) y el Tr 500 (solo el Documento Técnico). La lista del motor es la de F-GAA-11."
+    },
+    {
+      "tema": "Lista interna de F-GAA-11",
+      "reglas": [
+        "AMVA-02",
+        "AMVA-03"
+      ],
+      "descripcion": "El estudio hidrológico de 6.1 incluye el Tr 5; el análisis de las secciones del cauce, en la misma sección, no (2,33; 10, 25, 50 y 100). Igual en la hoja de 2023."
+    },
+    {
+      "tema": "Número de métodos",
+      "reglas": [
+        "AMVA-08"
+      ],
+      "descripcion": "El Documento Técnico exige al menos cuatro métodos; F-GAA-11 no fija número y deja que la autoridad evalúe una metodología distinta (AMVA-11)."
+    }
+  ],
   "cambios": [
     {
       "version": "1.0",
       "unidad": "R4-NM-2",
       "fecha": "2026-12-11",
       "cambio": "Creación: Anexo III y numerales 4.2.2.3, 4.2.2.4, 6.1.2.1 a 6.1.2.2.4 de la guía MADS 2018; Resolución 957; Decreto 2245; presentación de la guía de modelación; radicado 020738 completo; referencia a HF_REQUISITOS_NORMA_EPM v1.0."
+    },
+    {
+      "version": "1.1",
+      "unidad": "R4-NM-3",
+      "fecha": "2026-12-11",
+      "cambio": "AMVA como autoridad en ocupacion_cauce_natural dentro del perímetro urbano de Medellín: autoridad_por_jurisdiccion con 17 reglas AMVA-01 a AMVA-17 (F-GAA-11, hoja de vida de 2023 como cita adicional, Documento Técnico del Acuerdo 009 en su edición PDF de 2019, radicado 020738). Fuera del perímetro, siguen las reglas MADS. Fuentes nuevas con su SHA-256 leído del manifiesto de NORMAS_AMVA_OCUPACION; el resto de reglas y citas de la v1.0 no cambia. Corrige R4-NM-2: el Documento Técnico del AMVA sí exige al menos cuatro métodos para la creciente de diseño (AMVA-08)."
     }
   ],
-  "sha256_contenido": "c14cbcfd38dc89056ae632cac6f648f851cf2d8ecfac567cc03f32090eadb770"
+  "sha256_contenido": "1473704754cb06acc5dfc3bc90b918abb2a6c631c363373faf69d7c4573665a5"
 }

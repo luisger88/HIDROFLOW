@@ -1,5 +1,7 @@
 # R4-NM-2 · Marco normativo del caudal de diseño según el propósito de la obra
 
+> **Actualizado en R4-NM-3 (dato v1.1):** `ocupacion_cauce_natural` tiene ahora autoridad por jurisdicción: en el perímetro urbano de Medellín rigen las reglas del AMVA (§6); fuera de él, las reglas MADS de este documento. Lo escrito abajo sobre el radicado 020738 y sobre «ninguna fuente exige varios métodos» sigue valiendo para las fuentes MADS, pero **el Documento Técnico del AMVA sí exige al menos cuatro métodos** (AMVA-08). El texto original de R4-NM-2 se conserva sin cambios.
+
 Rama `ot-hf-r4-valores-fijos`, base `744651a`. 2026-12-11. Solo dato gobernado, prueba y documento: **el motor no cambia en esta unidad**.
 
 ## Fuentes y dato gobernado
@@ -130,3 +132,42 @@ El borrador no es fuente. Cada fila se verifica con un marcador de texto en las 
 3. **Exigencia de AR-T2.** Lo marqué `permite`: la guía dice que el límite «se puede definir» con Tr 15. AR-T5 (lénticos) dice «será» y quedó `exige`.
 4. **AR-M3 frente a ARC II.** Leo «escenario promedio más desfavorable» como una brecha frente al diseño con ARC II, pero la guía no nombra la condición ARC. Queda para decisión de ingeniería.
 5. **Autoridad en la ocupación de cauce.** Las fuentes no dan el régimen del permiso de ocupación de cauce. El único enlace con la autoridad es el caudal ambiental de las captaciones (OC-A1) y la jurisdicción del AMVA del radicado (OC-A2).
+
+## 6. R4-NM-3 · El AMVA como autoridad en `ocupacion_cauce_natural` (dato v1.1)
+
+El dato agrega `autoridad_por_jurisdiccion` al propósito, con dos jurisdicciones:
+- `suelo_urbano_amva`: AMVA, perímetro urbano de Medellín (jurisdicción por AMVA-17 / OC-A2, radicado 020738). Reglas AMVA-01 a AMVA-17.
+- `fuera_del_perimetro_urbano`: autoridad `no_establecido` (las fuentes no la nombran); rigen las reglas MADS OC-01, 03, 04, 05, 07, 08, 09, 11, 12 y 13.
+
+Las reglas del AMVA van aparte de `reglas[]` para no cambiar los Tr del marco MADS (15 y 100), que el motor lee de ahí.
+
+**Fuentes** (SHA-256 leído del `MANIFIESTO_SHA256.csv` de `NORMAS_AMVA_OCUPACION` y recalculado sobre cada archivo; 12 de 12 coinciden):
+- Primaria: F-GAA-11 (versión 01, 13/09/2023), 9 p.
+- Historia: hoja de vida de 2023 (8 p.): coincide en lo hidrológico e hidráulico; se cita como cita adicional.
+- Documento Técnico del Acuerdo 009 (edición PDF de 88 p.; el `.doc` solo se verifica por identidad).
+- Acuerdo 009 de 2012, dos copias con archivo distinto: escaneo sin capa de texto, solo identidad y número de páginas; el articulado no aporta reglas cuantitativas.
+- Seis documentos internos o no normativos quedan registrados con su hash y sin citar (`fuentes_no_normativas_amva`). La clasificación es propuesta y debe confirmarla el responsable.
+
+| Regla | Qué dice | Fuente y página | Motor hoy |
+|---|---|---|---|
+| AMVA-01 | Se ocupa el cauce dentro de la mancha de Tr 100 | F-GAA-11 p. 1 | Fuera de alcance (hidráulica) |
+| AMVA-02 | Estudio hidrológico con Tr 2,33, 5, 10, 25, 50 y 100 | F-GAA-11 p. 3 | **Cumple** (la lista del motor es esa; una prueba la compara) |
+| AMVA-03 | Análisis de secciones con Tr 2,33, 10, 25, 50 y 100 | F-GAA-11 p. 3 | Fuera de alcance |
+| AMVA-04 | Obras en cauces: capacidad para al menos Tr 100 | Doc. Técnico p. 48 | Cumple el caudal; la capacidad es hidráulica |
+| AMVA-05 | Cauces torrenciales: Q de Tr 100 mayorado 40 % | Doc. Técnico p. 43 | No cumple |
+| AMVA-06 / 07 | Zonas de inundación Tr 10, 100, 500; creciente para Tr 2,33, 10, 25, 50, 100 y 500 | Doc. Técnico p. 43 / 42 | No cumple (no hay Tr 500) |
+| AMVA-08 | Creciente de diseño con al menos cuatro métodos | Doc. Técnico p. 42 | No cumple (un solo método, SCS-HU) |
+| AMVA-09 | Tc con al menos cuatro métodos | Doc. Técnico p. 42 | Sin evaluar |
+| AMVA-10, 11 | Método distinto: se justifica / lo evalúa la autoridad | Doc. Técnico p. 43; F-GAA-11 p. 3 | — (permite) |
+| AMVA-12 | Especificar Tc, intensidades y supuestos | F-GAA-11 p. 3 | Sin evaluar |
+| AMVA-13 | Frecuencia de registros históricos: método recomendado | Doc. Técnico p. 43 | — (permite) |
+| AMVA-14, 15 | Calibración del modelo hidráulico; socavación en la mancha de 100 años | F-GAA-11 p. 4 | Fuera de alcance |
+| AMVA-16 | Tabla 6: Tr mínimos 15, 20, 25, 100 según área (escorrentía, no cauces) | Doc. Técnico p. 44 | — (informa) |
+| AMVA-17 | El AMVA es autoridad solo en el perímetro urbano de Medellín | Radicado 020738, párr. 81 | — |
+
+**Diferencias entre fuentes del AMVA** (`diferencias_entre_fuentes_amva`): F-GAA-11 pide Tr 5 y no Tr 500; el Documento Técnico pide Tr 500 y no Tr 5. En F-GAA-11 el segundo viñeto de 6.1 («2,33; 10, 25, 50 y 100») omite el Tr 5 del estudio hidrológico.
+
+**Interpretaciones mías (revisar):**
+1. Tomo F-GAA-11 como lista del trámite y la del motor coincide con ella; no decido cuál prevalece si el AMVA pide ambas.
+2. «Perímetro urbano» y `suelo_urbano_amva` son lo mismo para esta unidad; el radicado dice «solo el perímetro urbano» de Medellín y no habla de otros municipios del Valle.
+3. Los estados `sin_evaluar` (AMVA-09 y AMVA-12) significan que no se verificó contra el código; no que cumplan.

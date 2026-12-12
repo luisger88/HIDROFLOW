@@ -32,8 +32,10 @@ NE = "no_establecido"
 PROPOSITOS = ["ocupacion_cauce_natural", "acotamiento_ronda_hidrica", "alcantarillado_pluvial_epm"]
 RAIZ = os.environ.get("HIDROFLOW_DATA_ROOT")
 CON_FUENTES = pytest.mark.skipif(
-    not (RAIZ and (Path(RAIZ) / "NORMAS_MADS_RONDAS").exists() and (Path(RAIZ) / "NORMAS_AMVA_RONDAS").exists()),
-    reason="sin HIDROFLOW_DATA_ROOT con NORMAS_MADS_RONDAS y NORMAS_AMVA_RONDAS (las fuentes no están en el repo)")
+    not (RAIZ and (Path(RAIZ) / "NORMAS_MADS_RONDAS").exists() and (Path(RAIZ) / "NORMAS_AMVA_RONDAS").exists()
+         and (Path(RAIZ) / "NORMAS_AMVA_OCUPACION").exists()),
+    reason="sin HIDROFLOW_DATA_ROOT con NORMAS_MADS_RONDAS, NORMAS_AMVA_RONDAS y NORMAS_AMVA_OCUPACION (las fuentes no "
+           "están en el repo)")
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
@@ -61,6 +63,8 @@ def b():
 
 def _reglas(doc):
     rs = [r for p in doc["propositos"] for r in p.get("reglas", [])]
+    rs += [r for p in doc["propositos"] for j in p.get("autoridad_por_jurisdiccion", {}).get("jurisdicciones", [])
+           for r in j.get("reglas", [])]
     rad = doc["criterios_amva_radicado_020738"]
     return rs + [rad["naturaleza"]] + rad["lo_que_si_establece"]
 
@@ -96,7 +100,9 @@ def test_fuentes_selladas(doc):
         assert re.fullmatch(r"[0-9a-f]{64}", f["sha256"]), k
         assert f["manifiesto"] == f"{f['carpeta']}/MANIFIESTO_SHA256.csv"
     assert set(doc["fuentes"]) == {"MADS_GUIA_RONDAS_2018", "MADS_RESOLUCION_957_2018", "DECRETO_2245_2017",
-                                   "MADS_GUIA_MODELACION_2018", "AMVA_RADICADO_020738"}
+                                   "MADS_GUIA_MODELACION_2018", "AMVA_RADICADO_020738", "AMVA_F_GAA_11",
+                                   "AMVA_HOJA_VIDA_2023", "AMVA_DIRECTRICES_2019", "AMVA_DIRECTRICES_2012_DOC",
+                                   "AMVA_ACUERDO_009_2012", "AMVA_ACUERDO_009_2012_COPIA_ONEDRIVE"}
     assert set(doc["fuente_excluida"]) == {"AMVA_GUIA_RONDAS_CP_2017"}
 
 
@@ -251,3 +257,95 @@ def test_sin_datos_personales_del_radicado(doc):
     texto = RUTA.read_text(encoding="utf-8")
     fuera = [t for t in sensibles if len(t) > 12 and t in texto]  # > 12: excluye rótulos como «Medellín,»
     assert fuera == []
+
+
+# ------------------------------------------------------------------------------------- R4-NM-3: AMVA por jurisdicción
+
+def _urbano(doc):
+    oc = doc["propositos"][0]
+    return next(j for j in oc["autoridad_por_jurisdiccion"]["jurisdicciones"] if j["id"] == "suelo_urbano_amva")
+
+
+def test_version_e_historial(doc):
+    assert doc["version"] == "1.1" and doc["unidad"] == "R4-NM-3"
+    assert [c["version"] for c in doc["cambios"]] == ["1.0", "1.1"]
+
+
+def test_amva_en_suelo_urbano_y_mads_fuera(doc):
+    js = doc["propositos"][0]["autoridad_por_jurisdiccion"]["jurisdicciones"]
+    assert [j["id"] for j in js] == ["suelo_urbano_amva", "fuera_del_perimetro_urbano"]
+    u, fuera = js
+    assert u["regla_de_jurisdiccion"] == "AMVA-17"
+    assert next(r for r in u["reglas"] if r["id"] == "AMVA-17")["cita"]["fuente"] == "AMVA_RADICADO_020738"
+    assert fuera["autoridad"] == NE and fuera["razon"]
+    ids_mads = {r["id"] for r in doc["propositos"][0]["reglas"]}
+    assert set(fuera["reglas_vigentes"]) <= ids_mads
+
+
+def test_reglas_amva_citan_pagina_de_pdf_de_fuentes_amva(doc):
+    for r in _urbano(doc)["reglas"]:
+        assert r["cita"] != NE, r["id"]
+        for c in [r["cita"]] + r.get("citas_adicionales", []):
+            assert c["fuente"].startswith("AMVA_"), r["id"]
+            assert ("parrafo_docx" in c) == (doc["fuentes"][c["fuente"]]["tipo"] == "docx"), r["id"]
+
+
+def test_lista_de_tr_de_f_gaa_11_y_del_documento_tecnico(doc):
+    reglas = {r["id"]: r for r in _urbano(doc)["reglas"]}
+    assert reglas["AMVA-02"]["valores"]["tr_anios_lista"] == [2.33, 5, 10, 25, 50, 100]
+    assert reglas["AMVA-02"]["cita"]["pagina_pdf"] == 3
+    assert reglas["AMVA-07"]["valores"]["tr_anios_lista"] == [2.33, 10, 25, 50, 100, 500]
+    assert reglas["AMVA-08"]["valores"]["metodos_minimos"] == 4
+    assert reglas["AMVA-05"]["valores"]["mayoracion_porcentaje"] == 40
+
+
+def test_las_reglas_amva_no_estan_en_reglas_mads(doc):
+    """El motor lee reglas[] para los Tr del marco: las del AMVA van aparte y no los cambian."""
+    assert not any(r["id"].startswith("AMVA-") for r in doc["propositos"][0]["reglas"])
+
+
+def test_fuentes_amva_sin_hash_tecleado_en_el_build(b):
+    """El código del build no trae SHA-256 de las fuentes de NORMAS_AMVA_OCUPACION: salen del manifiesto."""
+    for k, f in b.FUENTES_AMVA.items():
+        assert "sha256" not in f and "bytes" not in f, k
+    texto = BUILD.read_text(encoding="utf-8")
+    bloque = texto[texto.index("FUENTES_AMVA = {"): texto.index("FUENTES.update(FUENTES_AMVA)")]
+    bloque += texto[texto.index("FUENTES_NO_NORMATIVAS = {"): texto.index("# ----", texto.index("FUENTES_NO_NORMATIVAS = {"))]
+    assert not re.search(r"[0-9a-fA-F]{64}", bloque)
+
+
+def test_fuentes_no_normativas_clasificadas(doc):
+    ns = doc["fuentes_no_normativas_amva"]
+    assert len(ns) == 6 and all(n["naturaleza"] == "interna" and re.fullmatch(r"[0-9a-f]{64}", n["sha256"]) for n in ns)
+    assert all(f["naturaleza"] in ("normativa", "historica") for k, f in doc["fuentes"].items() if k.startswith("AMVA_")
+               and k != "AMVA_RADICADO_020738")
+
+
+def test_oficio_con_datos_personales_no_se_cita(doc):
+    assert not any("Documentacion" in k for k in doc["fuentes"])
+    assert not any(r["cita"] != NE and "Documentacion" in str(r["cita"]) for r in _reglas(doc))
+
+
+def test_cita_amva_alterada_se_detecta_sin_fuentes_en_la_forma(doc, b, epm):
+    d = copy.deepcopy(doc)
+    r = _urbano(d)["reglas"][0]
+    r["cita"]["cita_textual"] = " ".join(["palabra"] * 15)
+    assert any(r["id"] in e for e in b.validar_forma(d, epm))
+
+
+@CON_FUENTES
+def test_amva_hash_recalculado_contra_manifiesto(doc, b):
+    for k, f in doc["fuentes"].items():
+        if not k.startswith("AMVA_") or k == "AMVA_RADICADO_020738":
+            continue
+        ruta = Path(RAIZ) / f["carpeta"] / f["archivo"]
+        assert hashlib.sha256(ruta.read_bytes()).hexdigest() == f["sha256"], k
+        assert ruta.stat().st_size == f["bytes"], k
+    assert b.verificar_fuentes(Path(RAIZ), doc) == []
+
+
+@CON_FUENTES
+def test_cita_amva_alterada_se_detecta(doc, b):
+    d = copy.deepcopy(doc)
+    _urbano(d)["reglas"][1]["cita"]["cita_textual"] = "crecientes con períodos de retorno de 2.33, 10 y 100 años"
+    assert any("AMVA-02" in e for e in b.verificar_fuentes(Path(RAIZ), d))

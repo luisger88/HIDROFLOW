@@ -61,6 +61,14 @@ cd 01_APP/HIDROFLOW
 node --test proxy/tests/marco_normativo_pr_1.test.cjs
 ```
 
+## R4-NM-3 · AMVA como autoridad en `ocupacion_cauce_natural`
+
+`HF_MARCO_NORMATIVO_PROPOSITO.json` pasa a **v1.1**: `autoridad_por_jurisdiccion` con las reglas AMVA-01 a AMVA-17 (perímetro urbano de Medellín) y, fuera de él, las reglas MADS. Las fuentes están en `01_DEM_HIDRO\NORMAS_AMVA_OCUPACION\` (fuera de git, con su manifiesto); su SHA-256 se lee del manifiesto, no se teclea.
+- [MARCO_POR_PROPOSITO.md](MARCO_POR_PROPOSITO.md) §6: reglas, páginas y estado en el motor.
+- [HALLAZGOS_APP_NORMATIVO.md](HALLAZGOS_APP_NORMATIVO.md): afirmaciones sin fuente en la app, criterios `cumple: true` fijos y el Decreto 1541 (solo diagnóstico).
+- El motor agrega, con `--proposito ocupacion_cauce_natural`, el bloque `autoridad_por_jurisdiccion`. Sin `--proposito` la salida es idéntica byte a byte.
+- Traspaso: `docs/hidrologia/R4_C3/TRASPASO_NM_3.md`.
+
 ## Uso
 
 ```

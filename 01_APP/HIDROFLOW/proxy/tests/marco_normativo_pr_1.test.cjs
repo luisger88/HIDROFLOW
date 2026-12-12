@@ -144,7 +144,7 @@ test('con propósito: el resto de las salidas es idéntico byte a byte a la corr
 test('ocupacion_cauce_natural: Tr 100 (OC-03) exigido, Tr 15 (OC-04) y referencia 100 (OC-05), casos sin Tr', () => {
   const m = CON.ocupacion_cauce_natural.contrato.marco_normativo;
   assert.equal(m.proposito, 'ocupacion_cauce_natural');
-  assert.equal(m.dato.sha256_contenido, 'c14cbcfd38dc89056ae632cac6f648f851cf2d8ecfac567cc03f32090eadb770');
+  assert.equal(m.dato.sha256_contenido, '1473704754cb06acc5dfc3bc90b918abb2a6c631c363373faf69d7c4573665a5');
   assert.deepEqual(m.tr_exigidos.map((x) => [x.regla, x.tr_anios]), [['OC-03', 100], ['OC-04', 15]]);
   assert.deepEqual(m.tr_permitidos.map((x) => [x.regla, x.tr_anios]), [['OC-05', 100]]);
   const oc03 = m.tr_exigidos[0].cita;

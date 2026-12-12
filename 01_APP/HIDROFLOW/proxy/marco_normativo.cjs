@@ -27,9 +27,10 @@ const crypto = require('crypto');
 
 const ARCHIVO_MARCO = 'HF_MARCO_NORMATIVO_PROPOSITO.json';
 const MARCO_ID = 'HF_MARCO_NORMATIVO_PROPOSITO';
-const MARCO_VERSION = '1.0';
-// Sellado con R4-NM-2 (commit 69f30c3). Un cambio del dato exige revisar este módulo.
-const MARCO_SHA256_CONTENIDO = 'c14cbcfd38dc89056ae632cac6f648f851cf2d8ecfac567cc03f32090eadb770';
+const MARCO_VERSION = '1.1';
+// v1.0 sellada con R4-NM-2 (commit 69f30c3: c14cbcfd…eb770); v1.1 con R4-NM-3 (autoridad AMVA por jurisdicción).
+// Un cambio del dato exige revisar este módulo.
+const MARCO_SHA256_CONTENIDO = '1473704754cb06acc5dfc3bc90b918abb2a6c631c363373faf69d7c4573665a5';
 const ARCHIVO_EPM = 'HF_REQUISITOS_NORMA_EPM.json';
 const EPM_ID = 'HF_REQUISITOS_NORMA_EPM';
 const EPM_SHA256_CONTENIDO = '0956c90776f686bd716f04d994c25458e1a749169cad8544058c7b3aaa442641';
@@ -118,6 +119,13 @@ function cargarMarco({ rutaMarco = path.join(dirDatos(), ARCHIVO_MARCO), rutaEpm
       }
     }
   }
+  const jAmva = jurisdiccionAmva(marco.doc);
+  for (const [id, ev] of Object.entries(EVALUACION_MOTOR_AMVA)) {
+    const r = (jAmva?.reglas || []).find((x) => x.id === id);
+    if (!r || r.exigencia !== ev.exigencia) {
+      throw new MarcoNormativoError('DATO_INVALIDO', `${rutaMarco}: la regla ${id} del AMVA no existe o cambió de exigencia`);
+    }
+  }
   for (const [prop, casos] of Object.entries(CASOS_TR_DISENO)) {
     for (const c of casos) {
       if (!reglaDe(marco.doc, prop, c.regla)) {
@@ -135,6 +143,11 @@ function resolverProposito(valor) {
       `--proposito inválido: "${valor}" (lista cerrada de ${MARCO_ID}: ${PROPOSITOS.join(' | ')})`);
   }
   return v;
+}
+
+function jurisdiccionAmva(doc) {
+  const p = doc.propositos.find((x) => x.id === 'ocupacion_cauce_natural');
+  return (p?.autoridad_por_jurisdiccion?.jurisdicciones || []).find((j) => j.id === ID_JURISDICCION_AMVA) || null;
 }
 
 function reglaDe(doc, proposito, id) {
@@ -198,6 +211,25 @@ const EVALUACION_MOTOR = {
     'OC-13': { exigencia: 'exige', estado: 'fuera_de_alcance_motor', razon: 'Separación de pilas y modelo hidráulico: el motor entrega caudales, no modela la hidráulica.' },
   },
 };
+
+// Reglas del AMVA (ocupacion_cauce_natural, dentro del perímetro urbano de Medellín) y lo que hace el motor con cada una.
+// Solo las que el dato marca como "exige". Estados: cumple_motor | no_cumple_motor | fuera_de_alcance_motor | sin_evaluar.
+const R_AMVA_HIDRAULICA = 'Criterio hidráulico: el motor entrega caudales, no modela la hidráulica.';
+const EVALUACION_MOTOR_AMVA = {
+  'AMVA-01': { exigencia: 'exige', estado: 'fuera_de_alcance_motor', razon: 'La mancha de inundación de Tr 100 años es un resultado hidráulico: el motor no la delimita.' },
+  'AMVA-02': { exigencia: 'exige', estado: 'cumple_motor', razon: 'El motor calcula la tormenta y el hidrograma para los Tr 2,33, 5, 10, 25, 50 y 100 años (tormenta_diseno.json); una prueba compara su lista con la del dato.' },
+  'AMVA-03': { exigencia: 'exige', estado: 'fuera_de_alcance_motor', razon: `Secciones características y tipo de flujo: ${R_AMVA_HIDRAULICA}` },
+  'AMVA-04': { exigencia: 'exige', estado: 'cumple_motor', razon: 'El motor entrega el caudal de Tr 100 años; que el canal tenga capacidad para evacuarlo es un criterio hidráulico fuera del motor.' },
+  'AMVA-05': { exigencia: 'exige', estado: 'no_cumple_motor', razon: 'El motor no mayora en 40 % el caudal de Tr 100 años ni clasifica la corriente como torrencial.' },
+  'AMVA-06': { exigencia: 'exige', estado: 'no_cumple_motor', razon: 'El motor no calcula el Tr 500 años (su lista llega a Tr 100) ni delimita zonas de inundación.' },
+  'AMVA-07': { exigencia: 'exige', estado: 'no_cumple_motor', razon: 'El motor no calcula el Tr 500 años: su lista de Tr llega a 100 años.' },
+  'AMVA-08': { exigencia: 'exige', estado: 'no_cumple_motor', razon: 'El motor estima la creciente de diseño con un solo método de transformación lluvia-escorrentía (SCS-CN con hidrograma unitario), no con al menos cuatro.' },
+  'AMVA-09': { exigencia: 'exige', estado: 'sin_evaluar', razon: 'El motor calcula el Tc con varios métodos y adopta su promedio (resumirTc); en esta unidad no se verificó que sean al menos cuatro apropiados para la cuenca.' },
+  'AMVA-12': { exigencia: 'exige', estado: 'sin_evaluar', razon: 'No se verificó en esta unidad que la salida especifique todos los elementos asociados (Tc, intensidades, suposiciones y criterios) en la forma que pide F-GAA-11.' },
+  'AMVA-14': { exigencia: 'exige', estado: 'fuera_de_alcance_motor', razon: `Calibración del modelo hidráulico: ${R_AMVA_HIDRAULICA}` },
+  'AMVA-15': { exigencia: 'exige', estado: 'fuera_de_alcance_motor', razon: `Socavación: ${R_AMVA_HIDRAULICA}` },
+};
+const ID_JURISDICCION_AMVA = 'suelo_urbano_amva';
 
 // Casos de Tr de diseño. tr: número (calculado), o null → "no_establecido_en_fuentes".
 const CASOS_TR_DISENO = {
@@ -348,11 +380,42 @@ function construirMarco({ proposito, cargado, areaKm2, caudalDiseno, caudalArcII
       nota: NOTA_ARC_III,
     };
   }
+  if (proposito === 'ocupacion_cauce_natural') bloque.autoridad_por_jurisdiccion = construirAutoridad(doc);
   return bloque;
+}
+
+/** Autoridad por jurisdicción de ocupacion_cauce_natural: reglas del AMVA con su cita y lo que hace el motor. */
+function construirAutoridad(doc) {
+  const dato = doc.propositos.find((x) => x.id === 'ocupacion_cauce_natural').autoridad_por_jurisdiccion;
+  const urbano = jurisdiccionAmva(doc);
+  const fuera = dato.jurisdicciones.find((j) => j.id !== ID_JURISDICCION_AMVA);
+  return {
+    descripcion: dato.descripcion,
+    jurisdicciones: [
+      {
+        id: urbano.id, autoridad: urbano.autoridad, aplica: urbano.aplica,
+        jurisdiccion_cita: citaDe(doc, urbano.reglas.find((r) => r.id === urbano.regla_de_jurisdiccion)),
+        reglas: urbano.reglas.map((r) => {
+          const ev = EVALUACION_MOTOR_AMVA[r.id];
+          const v = r.valores || {};
+          return {
+            regla: r.id, campo: r.campo, exigencia: r.exigencia, regla_texto: r.regla,
+            ...(v.tr_anios_lista ? { tr_anios_lista: v.tr_anios_lista } : {}),
+            ...(Number.isFinite(v.tr_anios) ? { tr_anios: v.tr_anios } : {}),
+            ...(Number.isFinite(v.tr_minimo_anios) ? { tr_minimo_anios: v.tr_minimo_anios } : {}),
+            ...(r.notas ? { notas: r.notas } : {}),
+            cita: citaDe(doc, r),
+            ...(ev ? { motor: { estado: ev.estado, razon: ev.razon } } : {}),
+          };
+        }),
+      },
+      { id: fuera.id, autoridad: fuera.autoridad, razon: fuera.razon, reglas_vigentes: fuera.reglas_vigentes, nota: fuera.nota },
+    ],
+  };
 }
 
 module.exports = {
   MarcoNormativoError, PROPOSITOS, MARCO_SHA256_CONTENIDO, EPM_SHA256_CONTENIDO, TR_INTERPOLADOS,
   cargarMarco, resolverProposito, trsDelMarco, construirMarco, sha256Contenido, jsonCanonico,
-  variableGumbel, interpolarGumbel, EVALUACION_MOTOR, CASOS_TR_DISENO,
+  variableGumbel, interpolarGumbel, EVALUACION_MOTOR, EVALUACION_MOTOR_AMVA, CASOS_TR_DISENO,
 };

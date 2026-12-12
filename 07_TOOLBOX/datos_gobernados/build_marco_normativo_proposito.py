@@ -129,6 +129,90 @@ FUENTE_EXCLUIDA = {
 }
 
 
+# Fuentes del AMVA para el permiso de ocupación de cauces (R4-NM-3). Su SHA-256 y sus bytes NO se teclean aquí: se leen
+# del MANIFIESTO_SHA256.csv de su carpeta al construir (o, sin las fuentes, del dato ya sellado) y se recalculan sobre
+# el archivo al verificar. La naturaleza (normativa / histórica) es una clasificación propuesta, no una columna del
+# manifiesto: el responsable debe confirmarla.
+CARPETA_OC = "NORMAS_AMVA_OCUPACION"
+_NAT = "propuesta: confirmar con el responsable (el manifiesto no trae columna de naturaleza)"
+FUENTES_AMVA = {
+    "AMVA_F_GAA_11": {
+        "titulo": "Hoja de vida del trámite Permiso de ocupación de cauces, playas y lechos (F-GAA-11, versión 01, "
+                  "fecha del formato 13/09/2023)",
+        "entidad": "Área Metropolitana del Valle de Aburrá", "anio": 2023, "tipo": "pdf", "carpeta": CARPETA_OC,
+        "archivo": "F-GAA-11_Hoja_de_Vida_Ocupacion_Cauces_2024.pdf", "paginas_pdf": 9,
+        "naturaleza": "normativa", "clasificacion": _NAT,
+        "paginacion": "Se cita por página del PDF (el pie «Página N de 9» coincide).",
+        "observacion": "Fuente primaria de los requisitos hidrológicos e hidráulicos del trámite. El archivo se "
+                       "llama «2024» pero el formato lleva fecha 13/09/2023.",
+    },
+    "AMVA_HOJA_VIDA_2023": {
+        "titulo": "Hoja de vida del permiso de ocupación de cauces (sin código de formato; versión anterior a "
+                  "F-GAA-11)",
+        "entidad": "Área Metropolitana del Valle de Aburrá", "anio": 2023, "tipo": "pdf", "carpeta": CARPETA_OC,
+        "archivo": "Hoja_de_Vida_Permiso_Ocupacion_Cauces_AMVA.pdf", "paginas_pdf": 8,
+        "naturaleza": "historica", "clasificacion": _NAT,
+        "paginacion": "Se cita por página del PDF.",
+        "observacion": "Solo historia: en los requisitos hidrológicos e hidráulicos coincide con F-GAA-11 (se cita "
+                       "como cita adicional donde el texto es el mismo). Difiere en lo administrativo.",
+    },
+    "AMVA_DIRECTRICES_2019": {
+        "titulo": "Directrices y lineamientos para la elaboración de los estudios geológicos, geomorfológicos, "
+                  "hidrológicos, hidráulicos, hidrogeológicos y geotécnicos para intervenciones en zonas de ladera, "
+                  "en el Valle de Aburrá (Documento Técnico del Acuerdo Metropolitano 009 de 2012; edición PDF de 88 "
+                  "páginas)",
+        "entidad": "Área Metropolitana del Valle de Aburrá", "anio": 2019, "tipo": "pdf", "carpeta": CARPETA_OC,
+        "archivo": "AM009_Directrices_lineamientos_estudios_2019.pdf", "paginas_pdf": 88,
+        "naturaleza": "normativa", "clasificacion": _NAT,
+        "paginacion": "Se cita por página del PDF (el número impreso al comienzo de la página coincide).",
+        "observacion": "Hace parte del Acuerdo 009 de 2012 (art. 2, parágrafo 1). El año 2019 es el de la edición "
+                       "del PDF según el manifiesto; el Acuerdo es de 2012.",
+    },
+    "AMVA_DIRECTRICES_2012_DOC": {
+        "titulo": "Documento Técnico, directrices y lineamientos, versión REV-DEFINITIVO (.doc)",
+        "entidad": "Área Metropolitana del Valle de Aburrá", "anio": 2012, "tipo": "doc", "carpeta": CARPETA_OC,
+        "archivo": "AM009_2012_Documento_Tecnico_Directrices_REV_DEFINITIVO.doc",
+        "naturaleza": "normativa", "clasificacion": _NAT, "solo_identidad": True,
+        "observacion": "Solo se verifica su identidad (SHA-256 y bytes): no se cita. En el cotejo de R4-NM-3, "
+                       "convertido a texto, coincide con el PDF de 2019 en el texto cotejado, salvo la numeración "
+                       "de capítulos (4.x frente a 2.x) y guiones de fin de línea.",
+    },
+    "AMVA_ACUERDO_009_2012": {
+        "titulo": "Acuerdo Metropolitano 009 de 2012 (25 de mayo de 2012), copia descargada del portal del AMVA",
+        "entidad": "Área Metropolitana del Valle de Aburrá", "anio": 2012, "tipo": "pdf", "carpeta": CARPETA_OC,
+        "archivo": "ACUERDO_METROPOLITANO_009_2012.pdf", "paginas_pdf": 13,
+        "naturaleza": "normativa", "clasificacion": _NAT, "solo_identidad": True,
+        "observacion": "Escaneo sin capa de texto (sin OCR): solo se verifica identidad y número de páginas; no se "
+                       "cita. El articulado no aporta reglas cuantitativas de caudal (paginas_hidrologia.csv de la "
+                       "carpeta): remite al Documento Técnico.",
+    },
+    "AMVA_ACUERDO_009_2012_COPIA_ONEDRIVE": {
+        "titulo": "Acuerdo Metropolitano 009 de 2012, copia de la carpeta de trabajo del AMVA",
+        "entidad": "Área Metropolitana del Valle de Aburrá", "anio": 2012, "tipo": "pdf", "carpeta": CARPETA_OC,
+        "archivo": "AM009_2012_Acuerdo_copia_OneDrive.pdf", "paginas_pdf": 13,
+        "naturaleza": "normativa", "clasificacion": _NAT, "solo_identidad": True,
+        "observacion": "Copia del Acuerdo con archivo distinto al anterior (568 459 frente a 568 450 bytes). Su "
+                       "contenido no se comparó con el de la otra copia por costo; las diferencias observadas son "
+                       "de encabezado del PDF (versión, ID del trailer y fecha de modificación). No se cita.",
+    },
+}
+FUENTES.update(FUENTES_AMVA)
+
+# Documentos de la carpeta que NO son fuente de reglas: clasificación propuesta (interna). Su identidad se lee del
+# manifiesto; no se citan. Documentacion_solicitud_permiso_2024 es un oficio a un solicitante concreto: no se cita.
+FUENTES_NO_NORMATIVAS = {
+    "Requisitos_Estudios_basicos_diseno_hidraulico_2018.docx": "Documento interno de 2018; pide al menos tres "
+        "metodologías, lo que contradice las cuatro del Documento Técnico: no se usa para el número de métodos.",
+    "Requisitos_Ocupacion_cauce_tecnicos_2018.docx": "Documento interno de 2018.",
+    "Requisitos_minimos_2024.docx": "Texto con forma de respuesta de un asistente; sin autoría institucional.",
+    "Anexo2_Propuesta_ocupacion_cauce_2022.pdf": "Propuesta de ajuste de trámites (socialización 2022) que agrega "
+        "Tr 2; es una propuesta, no una norma vigente.",
+    "Estandarizacion_permiso_ocupacion_cauce_2021.docx": "Lista de enlaces.",
+    "Documentacion_solicitud_permiso_2024.pdf": "Oficio dirigido a un solicitante concreto; contiene datos "
+        "personales y no se cita ni se transcribe.",
+}
+
+
 # ------------------------------------------------------------------------------------------------- propósitos y campos
 
 PROPOSITOS = {
@@ -284,6 +368,156 @@ def ocupacion_cauce() -> list[dict]:
               "Número de métodos hidrológicos o envolvente de métodos para el caudal de diseño de la ocupación.",
               razon=NE_FUENTES + "."),
     ]
+
+
+FG, H23, DT = "AMVA_F_GAA_11", "AMVA_HOJA_VIDA_2023", "AMVA_DIRECTRICES_2019"
+NUM_EST = "6.1 Estudios técnicos"
+NUM_EST23 = "6.1. Estudios técnicos"   # la hoja de 2023 numera «6.1.»
+NUM_DESC = "2. Descripción del Trámite o Servicio"
+NUM_DT_HID = "Estudio hidrológico"
+NUM_DT_CAUCES = "Consideraciones específicas para intervención de cauces"
+# Lista de Tr del estudio hidrológico de F-GAA-11 (p. 3): es la que el motor calcula (hf_hydro_cli.cjs, Trs).
+TR_ESTUDIO_AMVA = [2.33, 5, 10, 25, 50, 100]
+
+
+def reglas_amva() -> list[dict]:
+    """Reglas del AMVA como autoridad del permiso de ocupación de cauces en el perímetro urbano de Medellín."""
+    P = "AMVA"
+    return [
+        regla(f"{P}-01", "alcance", "exige",
+              "Se ocupa el cauce cuando las obras están dentro de la mancha de inundación de Tr 100 años; las obras "
+              "aéreas con bases fuera de la mancha igual solicitan permiso para verificar el gálibo.",
+              cita(FG, NUM_DESC, 1, "dentro de la mancha de inundación para un período de retorno de 100 años"),
+              adicionales=[cita(H23, NUM_DESC, 1, "dentro de la mancha de inundación para un período de retorno de "
+                                                   "100 años")],
+              valores={"tr_anios": 100, "uso": "criterio de ocupación del cauce (mancha de inundación)"}),
+        regla(f"{P}-02", "tr_diseno", "exige",
+              "Estudio hidrológico de la cuenca con los caudales de las crecientes de Tr 2,33, 5, 10, 25, 50 y 100 "
+              "años.",
+              cita(FG, NUM_EST, 3, "crecientes con períodos de retorno de 2.33, 5, 10, 25, 50 y 100 años"),
+              adicionales=[cita(H23, NUM_EST23, 3, "crecientes con períodos de retorno de 2.33, 5, 10, 25, 50 y 100 "
+                                                 "años")],
+              valores={"tr_anios_lista": TR_ESTUDIO_AMVA},
+              notas="El segundo viñeto de 6.1 pide el análisis hidrológico para «2,33; 10, 25, 50 y 100 años» y "
+                    "omite el Tr 5 de este estudio (inconsistencia interna de F-GAA-11 y de la hoja de 2023)."),
+        regla(f"{P}-03", "tr_adicional", "exige",
+              "Sección característica del cauce y tipo de flujo, con el análisis hidrológico de las condiciones para "
+              "Tr 2,33, 10, 25, 50 y 100 años, considerando la proyección de la ocupación.",
+              cita(FG, NUM_EST, 3, "periodo de retorno de 2,33; 10, 25, 50 y 100 años"),
+              adicionales=[cita(H23, NUM_EST23, 3, "periodo de retorno de 2,33; 10, 25, 50 y 100 años")],
+              valores={"tr_anios_lista": [2.33, 10, 25, 50, 100]}),
+        regla(f"{P}-04", "tr_diseno", "exige",
+              "Obras hidráulicas en cauces: los estudios hidrológicos deben garantizar que el canal tenga capacidad "
+              "para evacuar, al menos, el caudal de Tr 100 años.",
+              cita(DT, NUM_DT_CAUCES, 48, "al menos, el caudal correspondiente a un periodo de retorno de 100 años"),
+              valores={"tr_minimo_anios": 100, "obras": "obras hidráulicas en cauces"}),
+        regla(f"{P}-05", "tr_diseno", "exige",
+              "En cauces torrenciales, los caudales de Tr 100 años se mayoran en un 40 % (criterio del POMCA).",
+              cita(DT, NUM_DT_HID, 43, "deben ser mayorados en un 40%"),
+              valores={"tr_anios": 100, "mayoracion_porcentaje": 40,
+                       "condicion": "cauces con características torrenciales"},
+              notas="La misma mayoración aparece en la p. 48 («En cauces con comportamiento torrencial se debe "
+                    "mayorar en 40%») y en la delimitación de zonas de inundación de amenaza alta."),
+        regla(f"{P}-06", "tr_adicional", "exige",
+              "Delimitación de zonas de inundación: cauce a banca llena con Tr 10 años; amenaza hídrica alta con "
+              "Tr 100 años (mayorado 40 % en cauces torrenciales); amenaza moderada con Tr 500 años.",
+              cita(DT, NUM_DT_HID, 43, "amenaza hídrica alta, periodo de retorno de 100 años"),
+              adicionales=[cita(DT, NUM_DT_HID, 43, "Cauce a banca llena, periodo de retorno de 10 años"),
+                           cita(DT, NUM_DT_HID, 43, "amenaza hídrica moderada, periodo de retorno de 500 años")],
+              valores={"tr_anios_lista": [10, 100, 500], "uso": "delimitación de zonas de inundación"}),
+        regla(f"{P}-07", "tr_adicional", "exige",
+              "Documento Técnico del Acuerdo 009: precipitación efectiva y creciente de diseño para Tr 2,33, 10, 25, "
+              "50, 100 y 500 años.",
+              cita(DT, NUM_DT_HID, 42, "para los períodos de retorno de 2.33, 10, 25, 50, 100 y 500 años"),
+              valores={"tr_anios_lista": [2.33, 10, 25, 50, 100, 500]},
+              notas="Esta lista pide Tr 500 y omite el Tr 5; la hoja de vida F-GAA-11 pide Tr 5 y omite Tr 500 "
+                    "(AMVA-02). Ninguna de las dos fuentes prevalece sobre la otra en lo que dicen: es una "
+                    "diferencia entre fuentes del mismo AMVA que decide el AMVA."),
+        regla(f"{P}-08", "numero_metodos_envolvente", "exige",
+              "La creciente de diseño se estima con al menos cuatro métodos.",
+              cita(DT, NUM_DT_HID, 42, "Estimar, mediante al menos cuatro métodos, la creciente de diseño"),
+              valores={"metodos_minimos": 4},
+              notas="Contradice la conclusión de R4-NM-2 de que ninguna fuente exige varios métodos: esa conclusión "
+                    "no incluía estas fuentes del AMVA. Un documento interno de 2018 del AMVA pide al menos tres "
+                    "(no es fuente)."),
+        regla(f"{P}-09", "metodo_hidrologico", "exige",
+              "El tiempo de concentración se calcula con al menos cuatro métodos y se escoge el promedio, sin los "
+              "inapropiados para la morfometría de la cuenca.",
+              cita(DT, NUM_DT_HID, 42, "usando al menos, cuatro métodos. Escoger el promedio"),
+              valores={"metodos_minimos": 4}),
+        regla(f"{P}-10", "metodo_hidrologico", "permite",
+              "Un método distinto de los enunciados (ecuación racional, hidrógrafas unitarias, regionalización, "
+              "Gradex, índice de creciente, frecuencia de registros, modelos) debe justificarse con teoría, datos y "
+              "memorias de cálculo.",
+              cita(DT, NUM_DT_HID, 43, "En caso de utilizar un método diferente a los enunciados"),
+              notas="Para cauces, F-GAA-11 (6.1) dice además que una metodología distinta «será evaluada por parte "
+                    "de la Autoridad Ambiental» (misma redacción en la hoja de 2023)."),
+        regla(f"{P}-11", "metodo_hidrologico", "permite",
+              "Metodología distinta a la del estudio hidrológico de F-GAA-11: la Autoridad Ambiental la evalúa para "
+              "determinar su aceptación.",
+              cita(FG, NUM_EST, 3, "ésta será evaluada por parte de la Autoridad Ambiental"),
+              adicionales=[cita(H23, NUM_EST23, 3, "ésta será evaluada por parte de la Autoridad Ambiental")]),
+        regla(f"{P}-12", "informacion_hidrologica", "exige",
+              "El estudio hidrológico debe especificar los elementos asociados (tiempo de concentración, intensidades "
+              "de lluvia) y sus suposiciones y criterios.",
+              cita(FG, NUM_EST, 3, "debe especificar todos los elementos asociados como tiempo de concentración"),
+              adicionales=[cita(H23, NUM_EST23, 3, "debe especificar todos los elementos asociados como tiempo de "
+                                                 "concentración")]),
+        regla(f"{P}-13", "frecuencia_maximos", "permite",
+              "El análisis de frecuencia de registros históricos figura entre los métodos recomendados para caudales "
+              "máximos; no se exige.",
+              cita(DT, NUM_DT_HID, 43, "análisis de frecuencia de registros históricos")),
+        regla(f"{P}-14", "calibracion_validacion", "exige",
+              "Se debe presentar la calibración del modelo hidráulico.",
+              cita(FG, NUM_EST, 4, "Se debe presentar calibración del modelo hidráulico"),
+              adicionales=[cita(H23, NUM_EST23, 3, "Se debe presentar calibración del modelo hidráulico")],
+              notas="Es la calibración del modelo hidráulico; para el modelo hidrológico las fuentes del AMVA no "
+                    "dicen nada."),
+        regla(f"{P}-15", "modelacion_hidraulica", "exige",
+              "Análisis de socavación y diseño de sus obras cuando las intervenciones quedan dentro de la mancha de "
+              "inundación de los 100 años.",
+              cita(FG, NUM_EST, 4, "al interior de la mancha de inundación de los 100 años"),
+              adicionales=[cita(H23, NUM_EST23, 3, "al interior de la mancha de inundación de los 100 años")],
+              valores={"tr_anios": 100, "uso": "mancha de inundación (socavación)"}),
+        regla(f"{P}-16", "tr_diseno", "informa",
+              "Tabla 6 (obras de control de escorrentía, canales recolectores y alcantarillados, no cauces): Tr "
+              "mínimos de 15, 20, 25 y 100 años según el área tributaria y la complejidad.",
+              cita(DT, "Tabla 6", 44, "Periodos de retorno mínimos, en años 15 20 25 100"),
+              valores={"tr_minimo_anios_lista": [15, 20, 25, 100], "alcance": "obras de escorrentía, no cauces"},
+              notas="Adaptada de RAS 2000. No aplica a la ocupación de cauces."),
+        regla(f"{P}-17", "autoridad", "informa",
+              "El AMVA solo es autoridad ambiental en Medellín dentro del perímetro urbano: fuera de él no rigen "
+              "estas reglas del AMVA.",
+              cita(RAD, "Naturaleza de la presente respuesta", RAD_JURISDICCION,
+                   "ejerce funciones de autoridad ambiental, es decir solo el perímetro urbano")),
+    ]
+
+
+# Reglas de ocupacion_cauce_natural (MADS) que rigen fuera del perímetro urbano de Medellín.
+REGLAS_FUERA_PERIMETRO = ["OC-01", "OC-03", "OC-04", "OC-05", "OC-07", "OC-08", "OC-09", "OC-11", "OC-12", "OC-13"]
+
+
+def autoridad_por_jurisdiccion() -> dict:
+    return {
+        "descripcion": "La autoridad que fija el caudal de diseño de la ocupación del cauce depende de dónde está la "
+                       "obra. Las reglas del AMVA van aparte de reglas[] porque no son un propósito distinto: el "
+                       "motor las lee por jurisdicción.",
+        "jurisdicciones": [
+            {"id": "suelo_urbano_amva",
+             "autoridad": "Área Metropolitana del Valle de Aburrá (AMVA)",
+             "aplica": "Obras que ocupan el cauce dentro del perímetro urbano de Medellín, donde el AMVA ejerce como "
+                       "autoridad ambiental.",
+             "regla_de_jurisdiccion": "AMVA-17",
+             "reglas": reglas_amva()},
+            {"id": "fuera_del_perimetro_urbano",
+             "autoridad": NE,
+             "razon": "Las fuentes leídas no nombran la autoridad ambiental fuera del perímetro urbano de Medellín "
+                      "ni en otros municipios; solo dicen que el AMVA no lo es fuera del perímetro (AMVA-17).",
+             "reglas_vigentes": REGLAS_FUERA_PERIMETRO,
+             "nota": "Rigen las reglas MADS de ocupacion_cauce_natural indicadas (guía de acotamiento de rondas "
+                     "hídricas 2018, Anexo III)."},
+        ],
+    }
 
 
 def acotamiento_ronda() -> list[dict]:
@@ -490,7 +724,7 @@ def alcantarillado_epm(epm: dict) -> dict:
 def propositos(epm: dict) -> list[dict]:
     return [
         {"id": "ocupacion_cauce_natural", "descripcion": PROPOSITOS["ocupacion_cauce_natural"],
-         "reglas": ocupacion_cauce()},
+         "reglas": ocupacion_cauce(), "autoridad_por_jurisdiccion": autoridad_por_jurisdiccion()},
         {"id": "acotamiento_ronda_hidrica", "descripcion": PROPOSITOS["acotamiento_ronda_hidrica"],
          "reglas": acotamiento_ronda()},
         {"id": "alcantarillado_pluvial_epm", "descripcion": PROPOSITOS["alcantarillado_pluvial_epm"],
@@ -583,6 +817,23 @@ DIFERENCIAS_CP_2017 = [
 ]
 
 
+DIFERENCIAS_AMVA = [
+    {"tema": "Lista de períodos de retorno de la creciente",
+     "reglas": ["AMVA-02", "AMVA-07"],
+     "descripcion": "F-GAA-11 pide Tr 2,33, 5, 10, 25, 50 y 100; el Documento Técnico pide 2,33, 10, 25, 50, 100 y "
+                    "500. Difieren en el Tr 5 (solo F-GAA-11) y el Tr 500 (solo el Documento Técnico). La lista del "
+                    "motor es la de F-GAA-11."},
+    {"tema": "Lista interna de F-GAA-11",
+     "reglas": ["AMVA-02", "AMVA-03"],
+     "descripcion": "El estudio hidrológico de 6.1 incluye el Tr 5; el análisis de las secciones del cauce, en la "
+                    "misma sección, no (2,33; 10, 25, 50 y 100). Igual en la hoja de 2023."},
+    {"tema": "Número de métodos",
+     "reglas": ["AMVA-08"],
+     "descripcion": "El Documento Técnico exige al menos cuatro métodos; F-GAA-11 no fija número y deja que la "
+                    "autoridad evalúe una metodología distinta (AMVA-11)."},
+]
+
+
 # ------------------------------------------------------------------------------------------------------ documento
 
 def leer_epm() -> dict:
@@ -590,6 +841,14 @@ def leer_epm() -> dict:
     if epm.get("sha256_contenido") != cc.sha256_contenido(epm):
         raise MarcoError("HF_REQUISITOS_NORMA_EPM: sha256_contenido no corresponde al contenido")
     return epm
+
+
+def reglas_de(p: dict) -> list[dict]:
+    """Reglas de un propósito, con las del AMVA por jurisdicción si las tiene."""
+    out = list(p.get("reglas", []))
+    for j in p.get("autoridad_por_jurisdiccion", {}).get("jurisdicciones", []):
+        out += j.get("reglas", [])
+    return out
 
 
 def resumen(props: list[dict]) -> dict:
@@ -608,18 +867,23 @@ def resumen(props: list[dict]) -> dict:
     return out
 
 
-def documento() -> dict:
+def documento(sello: dict) -> dict:
+    """sello: {clave_fuente_amva: {"sha256", "bytes"}} (del manifiesto o del dato ya sellado)."""
     epm = leer_epm()
     props = propositos(epm)
     return {
         "identificador": ID,
-        "version": "1.0",
-        "unidad": "R4-NM-2",
+        "version": "1.1",
+        "unidad": "R4-NM-3",
         "fecha": "2026-12-11",
         "descripcion": "Marco normativo del caudal de diseño según el propósito de la obra. Solo lectura de las "
                        "fuentes; no cambia el motor. Lo que hace hoy el motor y las brechas: "
                        "docs/hidrologia/R4_NM/MARCO_POR_PROPOSITO.md.",
-        "fuentes": {k: {**v, "manifiesto": f"{v['carpeta']}/MANIFIESTO_SHA256.csv"} for k, v in FUENTES.items()},
+        "fuentes": {k: {**v, **sello.get(k, {}), "manifiesto": f"{v['carpeta']}/MANIFIESTO_SHA256.csv"}
+                    for k, v in FUENTES.items()},
+        "fuentes_no_normativas_amva": [{"archivo": a, "carpeta": CARPETA_OC, "naturaleza": "interna",
+                                        "clasificacion": _NAT, "nota": n, **sello.get(a, {})}
+                                       for a, n in FUENTES_NO_NORMATIVAS.items()],
         "fuente_excluida": {k: {**v, "manifiesto": f"{v['carpeta']}/MANIFIESTO_SHA256.csv"}
                             for k, v in FUENTE_EXCLUIDA.items()},
         "reglas_del_dato": {
@@ -637,11 +901,20 @@ def documento() -> dict:
         "resumen": resumen(props),
         "criterios_amva_radicado_020738": criterios_radicado(),
         "diferencias_borrador_2017": DIFERENCIAS_CP_2017,
+        "diferencias_entre_fuentes_amva": DIFERENCIAS_AMVA,
         "cambios": [
             {"version": "1.0", "unidad": "R4-NM-2", "fecha": "2026-12-11",
              "cambio": "Creación: Anexo III y numerales 4.2.2.3, 4.2.2.4, 6.1.2.1 a 6.1.2.2.4 de la guía MADS 2018; "
                        "Resolución 957; Decreto 2245; presentación de la guía de modelación; radicado 020738 completo; "
                        "referencia a HF_REQUISITOS_NORMA_EPM v1.0."},
+            {"version": "1.1", "unidad": "R4-NM-3", "fecha": "2026-12-11",
+             "cambio": "AMVA como autoridad en ocupacion_cauce_natural dentro del perímetro urbano de Medellín: "
+                       "autoridad_por_jurisdiccion con 17 reglas AMVA-01 a AMVA-17 (F-GAA-11, hoja de vida de 2023 "
+                       "como cita adicional, Documento Técnico del Acuerdo 009 en su edición PDF de 2019, radicado "
+                       "020738). Fuera del perímetro, siguen las reglas MADS. Fuentes nuevas con su SHA-256 leído "
+                       "del manifiesto de NORMAS_AMVA_OCUPACION; el resto de reglas y citas de la v1.0 no cambia. "
+                       "Corrige R4-NM-2: el Documento Técnico del AMVA sí exige al menos cuatro métodos para la "
+                       "creciente de diseño (AMVA-08)."},
         ],
     }
 
@@ -717,7 +990,7 @@ def textos_docx(ruta: Path) -> tuple[list[str], str]:
 def todas_las_citas(doc: dict) -> list[tuple[str, dict]]:
     out = []
     for p in doc["propositos"]:
-        for r in p.get("reglas", []):
+        for r in reglas_de(p):
             if r["cita"] != NE:
                 out += [(r["id"], c) for c in [r["cita"]] + r.get("citas_adicionales", [])]
     rad = doc["criterios_amva_radicado_020738"]
@@ -730,9 +1003,12 @@ def verificar_fuentes(raiz: Path, doc: dict) -> list[str]:
     """Errores de la verificación contra las fuentes (lista vacía = todo bien)."""
     textos, errores = {}, []
     for k, f in FUENTES.items():
-        ruta = verificar_identidad(raiz, f)
+        # SHA-256 y bytes sellados: los del dato que se verifica (para las fuentes del AMVA no se teclean en el código)
+        ruta = verificar_identidad(raiz, {**f, **{c: doc["fuentes"][k][c] for c in ("sha256", "bytes")}})
         if f["tipo"] == "pdf":
             textos[k] = paginas_pdf(ruta, f["paginas_pdf"])
+        elif f["tipo"] == "doc":
+            continue
         else:
             cuerpo, todo = textos_docx(ruta)
             if len(cuerpo) != f["parrafos_docx"]:
@@ -757,6 +1033,10 @@ def verificar_fuentes(raiz: Path, doc: dict) -> list[str]:
         ventana = " ".join(t[max(0, i - 3): i + 1]).lower()
         if c["fuente"] != GM and numeral.lower() not in ventana:
             errores.append(f"{id_}: el numeral {numeral} no aparece en las páginas {max(1, i - 2)}-{i + 1}")
+    man = leer_manifiesto(raiz / CARPETA_OC)
+    for n in doc["fuentes_no_normativas_amva"]:
+        if man.get(n["archivo"]) != {"sha256": n["sha256"], "bytes": n["bytes"]}:
+            errores.append(f"{n['archivo']}: SHA-256 o bytes distintos del manifiesto")
     cp = FUENTE_EXCLUIDA["AMVA_GUIA_RONDAS_CP_2017"]
     t_cp = paginas_pdf(verificar_identidad(raiz, cp), cp["paginas_pdf"])
     for d in doc["diferencias_borrador_2017"]:
@@ -775,7 +1055,7 @@ def validar_forma(doc: dict, epm: dict | None = None) -> list[str]:
     ids_prop = [p["id"] for p in doc["propositos"]]
     if ids_prop != list(PROPOSITOS):
         errores.append(f"propósitos {ids_prop} distintos de la lista cerrada {list(PROPOSITOS)}")
-    reglas = [r for p in doc["propositos"] for r in p.get("reglas", [])]
+    reglas = [r for p in doc["propositos"] for r in reglas_de(p)]
     rad = doc["criterios_amva_radicado_020738"]
     reglas += [rad["naturaleza"]] + rad["lo_que_si_establece"]
     ids = [r["id"] for r in reglas]
@@ -803,6 +1083,12 @@ def validar_forma(doc: dict, epm: dict | None = None) -> list[str]:
             if not c.get("cita_textual") or len(c["cita_textual"].split()) > MAX_PALABRAS_CITA:
                 errores.append(f"{r['id']}: cita vacía o de 15 palabras o más")
     for p in doc["propositos"]:
+        for j in p.get("autoridad_por_jurisdiccion", {}).get("jurisdicciones", []):
+            ids_p = {r["id"] for r in p["reglas"]}
+            if "reglas" in j and j["regla_de_jurisdiccion"] not in {r["id"] for r in j["reglas"]}:
+                errores.append(f"{p['id']}/{j['id']}: falta la regla de jurisdicción")
+            if "reglas_vigentes" in j and not set(j["reglas_vigentes"]) <= ids_p:
+                errores.append(f"{p['id']}/{j['id']}: reglas_vigentes inexistentes")
         if "reglas" in p:
             faltan = sorted(set(CAMPOS) - {r["campo"] for r in p["reglas"]})
             if faltan:
@@ -831,6 +1117,24 @@ def raiz_por_defecto() -> Path | None:
     return Path(r) if r else None
 
 
+def sello_amva(raiz: Path | None) -> dict:
+    """SHA-256 y bytes de las fuentes de NORMAS_AMVA_OCUPACION: del manifiesto si hay fuentes; si no, del dato ya
+    sellado (solo para --comprobar sin fuentes). Nunca teclados en el código."""
+    nombres = {v["archivo"]: k for k, v in FUENTES_AMVA.items()} | {a: a for a in FUENTES_NO_NORMATIVAS}
+    if raiz is not None and (raiz / CARPETA_OC / "MANIFIESTO_SHA256.csv").exists():
+        man = leer_manifiesto(raiz / CARPETA_OC)
+        faltan = sorted(set(nombres) - set(man))
+        if faltan:
+            raise MarcoError(f"{CARPETA_OC}/MANIFIESTO_SHA256.csv no trae: {faltan}")
+        return {nombres[a]: man[a] for a in nombres}
+    if not RUTA.exists():
+        raise MarcoError("sin fuentes y sin dato sellado: no hay de dónde leer el SHA-256 de las fuentes del AMVA")
+    ant = json.loads(RUTA.read_text(encoding="utf-8"))
+    out = {k: {c: ant["fuentes"][k][c] for c in ("sha256", "bytes")} for k in FUENTES_AMVA}
+    out |= {n["archivo"]: {"sha256": n["sha256"], "bytes": n["bytes"]} for n in ant["fuentes_no_normativas_amva"]}
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=f"Construye {ID}.json")
     ap.add_argument("--salida", default=str(RUTA))
@@ -841,7 +1145,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         epm = leer_epm()
-        doc = cc.con_hash(documento())
+        raiz = a.data_root or raiz_por_defecto()
+        doc = cc.con_hash(documento(sello_amva(raiz)))
     except MarcoError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
@@ -850,7 +1155,6 @@ def main(argv=None) -> int:
         for e in forma:
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
-    raiz = a.data_root or raiz_por_defecto()
     ok_fuentes = raiz is not None and all((raiz / f["carpeta"] / f["archivo"]).exists() for f in FUENTES.values())
     if not ok_fuentes and not a.comprobar:
         print("ERROR: para escribir se requieren las fuentes (defina HIDROFLOW_DATA_ROOT o --data-root).",
