@@ -32,6 +32,13 @@ La norma es el PDF con SHA-256 `f2d6f9e3428015ebc3b39b4181fcb2bcfbcc9c06edc34d05
 - 13 son del dominio `alcantarillado_urbano`, que el motor no tiene implementado;
 - 10 están en el dominio del motor (`cuenca_natural` y `general`).
 
+## R4-NM-2 · Marco normativo por propósito
+
+[MARCO_POR_PROPOSITO.md](MARCO_POR_PROPOSITO.md) y `HF_MARCO_NORMATIVO_PROPOSITO.json` (v1.0, con `build_marco_normativo_proposito.py` y `test_marco_normativo_proposito.py`):
+- lista cerrada de propósitos: `ocupacion_cauce_natural`, `acotamiento_ronda_hidrica` y `alcantarillado_pluvial_epm` (este último por referencia a este dato);
+- fuentes: guía MADS de rondas 2018, Resolución 957, Decreto 2245, guía de modelación y radicado AMVA 020738;
+- traspaso: `docs/hidrologia/R4_C3/TRASPASO_NM_2.md`.
+
 ## Uso
 
 ```
